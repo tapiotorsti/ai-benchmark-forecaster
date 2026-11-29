@@ -125,6 +125,70 @@ def test_dashboard_queries(repo, project, synth):
 # --- Laskenta -------------------------------------------------------------------------
 
 
+@pytest.fixture
+def params_repo(project, tmp_path):
+    path = tmp_path / "copy.duckdb"
+    shutil.copy(project["db"], path)
+    r = Repository.connect(path)
+    yield r
+    r.close()
+
+
+def test_n_models_fit_and_best_score_use_run_models(params_repo, project):
+    """A37: karsittu malli ja poikkeama eivät ole mukana, vaikka malli olisi toisessa ajossa."""
+    r, run = params_repo, project["run_id"]
+    params = r.get_benchmark_params(run)
+    n_obs = r._one("SELECT n_observations FROM irt_runs WHERE run_id = ?", [run])[0]
+    assert params["n_models_fit"].sum() == n_obs
+    bid, n_before = params.select("benchmark_id", "n_models_fit").row(0)
+    obs = r.get_observation_matrix(exclude_outliers=True).filter(pl.col("benchmark_id") == bid)
+    fitted = set(r.get_models_overview(run, "overall")["model_id"])
+    obs = obs.filter(pl.col("model_id").is_in(list(fitted))).sort(
+        ["y", "model_id"], descending=[True, False]
+    )
+    top = obs["model_id"].to_list()
+    assert n_before == len(top)
+    # Toinen ajo, jossa kaikki mallit ovat; tästä ajosta karsitaan paras, toinen on poikkeama
+    r._run(
+        "INSERT INTO irt_runs (run_id, domain, created_at) VALUES ('other', 'math', '2020-01-01')"
+    )
+    r._run(
+        "INSERT INTO capability_scores (run_id, model_id, domain, theta) "
+        "SELECT 'other', model_id, 'math', theta FROM capability_scores WHERE run_id = ?",
+        [run],
+    )
+    r._run("DELETE FROM capability_scores WHERE run_id = ? AND model_id = ?", [run, top[0]])
+    r.set_outliers([(top[1], bid)])
+    pick = pl.col("benchmark_id") == bid
+    row = r.get_benchmark_params(run).filter(pick).row(0, named=True)
+    assert row["n_models_fit"] == n_before - 2
+    assert row["best_score"] == pytest.approx(obs["y"][2])
+    other = r.get_benchmark_params(run, "other").filter(pick).row(0, named=True)
+    assert other["best_score"] == pytest.approx(obs["y"][0])
+    assert other["n_models_fit"] == n_before - 2  # a ja b tulevat ajosta run
+
+
+def test_best_score_averages_sources(params_repo, project):
+    """A9: lähteiden keskiarvo, ei maksimi yli lähteiden."""
+    r, run = params_repo, project["run_id"]
+    bid = r.get_benchmark_params(run)["benchmark_id"][0]
+    r._run("UPDATE evaluations SET normalized_score = 0.6 WHERE benchmark_id = ?", [bid])
+    r._run(
+        "INSERT INTO evaluations SELECT * REPLACE (eval_id || '_2' AS eval_id, "
+        "'second' AS source_name, 0.8 AS normalized_score) FROM evaluations WHERE benchmark_id = ?",
+        [bid],
+    )
+    # Saman lähteen heikompi versio ei vaikuta (versioiden paras tulos)
+    r._run(
+        "INSERT INTO evaluations SELECT * REPLACE (eval_id || '_v' AS eval_id, "
+        "'weaker' AS model_version, 0.1 AS normalized_score) FROM evaluations "
+        "WHERE benchmark_id = ? AND source_name = 'second'",
+        [bid],
+    )
+    best = r.get_benchmark_params(run).filter(pl.col("benchmark_id") == bid)["best_score"][0]
+    assert best == pytest.approx(0.7)
+
+
 def test_model_detail_matches_irt_prediction(repo, project):
     run = project["run_id"]
     models = repo.get_models_overview(run)

@@ -207,14 +207,16 @@ def _interpretation_section(it: dict | None) -> list[str]:
         beyond = it["beyond_ceiling_p50"]
         beyond90 = [m for m in it["beyond_ceiling_p90"] if m not in beyond]
         others = ", ".join(f"{c['name']} θ {_f(c['theta'])}" for c in ce.get("candidates", [])[1:])
+        margins = ", ".join(f"{m} kk {v:+.2f} θ" for m, v in it["margin_p50"].items())
         lines += [
             "θ on suhteellinen asteikko ankkurien (GPT-4 kesäkuu 2023 = 0, GPT-5 = 3.5) "
-            "suhteen; testin logit-tulos on a·(θ − b). "
+            "suhteen; testin arvausrajalla korjatun tuloksen logit on a·(θ − b). "
             f"**Mitattavuusraja θ {_f(ce['theta'])}**: testi, jolla raja on korkein "
             f"({ce['name']}, a {_f(ce['a'])}, b {_f(ce['b'])}, {ce['n_models']} mallia), "
             f"saavuttaa siinä odotetusti noin {_pct(ce['score_at_ceiling'])} katostaan (raja = "
             f"suurin b + {ce['k']:g}/a testeistä, joilla a ≥ {ce['min_a']:g} ja vähintään "
-            f"{ce['min_models']} mallia ilman poikkeamia). Rajan yläpuolella hyvin mitatut "
+            f"{ce['min_models']} ajossa ollutta mallia ilman poikkeamia). "
+            "Rajan yläpuolella hyvin mitatut "
             "testit erottelevat enää heikosti, joten θ-ennusteen tarkistaminen nykyisillä "
             "testeillä on epävarmaa: toteutuminen riippuu myös siitä, ilmestyykö vaikeampia "
             "testejä ja kytkeytyvätkö ne asteikkoon. Raja on sopimus, ei havaittu taitekohta. "
@@ -222,11 +224,18 @@ def _interpretation_section(it: dict | None) -> list[str]:
             "keskivirhe) ei ole mukana, ja se riippuu yhdestä testistä"
             + (f" (seuraavat ehdokkaat: {others})" if others else "")
             + ". Lähellä rajaa oleva P50 voi vaihtaa puolta ajosta toiseen jo siksi, että "
-            "horisontti lasketaan ajopäivästä; raja itse muuttuu, kun IRT-ajo vaihtuu.",
+            "horisontti lasketaan ajopäivästä ja bootstrap riippuu "
+            "siemenestä; raja itse muuttuu, kun IRT-ajo vaihtuu.",
             "",
             "- " + (
-                f"**P50 ylittää rajan horisonteilla {', '.join(f'{m} kk' for m in beyond)}.**"
-                if beyond else "P50 ei ylitä rajaa millään horisontilla."
+                f"**Jo nykyrintama (θ {_f(it['current_theta'])}) on rajan yläpuolella.** "
+                if it["current_beyond_ceiling"] else ""
+            ) + (
+                f"**P50 ylittää rajan horisonteilla {', '.join(f'{m} kk' for m in beyond)}**"
+                if beyond else "P50 ei ylitä rajaa millään horisontilla"
+            ) + (
+                f" (P50 − raja: {margins}). Bootstrap-kohinan tai rajan oman epävarmuuden "
+                "kokoinen ero ei ole merkitsevä."
             ) + (
                 f" P90 ylittää sen myös horisonteilla {', '.join(f'{m} kk' for m in beyond90)}."
                 if beyond90 else ""
@@ -240,7 +249,11 @@ def _interpretation_section(it: dict | None) -> list[str]:
             "Odotettu tulos vertailutesteillä (osuus testin katosta, IRT-kaava "
             "c + (1 − c)·σ(a(θ − b)) rintamamallille, jonka θ on ennusteen P50 [P10 – P90]). "
             "Luvut ovat mallin odotusarvoja, eivät havaittuja tuloksia (vertaa sarakkeeseen "
-            '"paras havaittu"; se voi olla rintamaa heikomman mallin tulos). Väli kuvaa '
+            '"paras havaittu"; se voi olla rintamaa heikomman mallin tulos). '
+            "Vertailu ei ole riippumaton tarkistus, koska samat tulokset määräävät testin "
+            "parametrit. Käännös koskee havaittuja ennätyksiä, joissa on rintamavalinnan harha "
+            "(A31, seuraava osio): kun harha on positiivinen, korjatut tulokset ovat "
+            "matalampia. Prosentit on pyöristetty. Väli kuvaa "
             "θ-ennusteen epävarmuutta, ei testikohtaista hajontaa käyrän ympärillä eikä testin "
             "parametrien epävarmuutta. Käännös perii IRT-mallin oletukset; rajan yläpuolella se "
             "on ekstrapolaatio. Kyllääntynyt testi on jo nykyrintamalla oman rajansa "

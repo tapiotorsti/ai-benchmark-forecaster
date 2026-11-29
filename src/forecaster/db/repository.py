@@ -512,31 +512,53 @@ class Repository:
             [run_id, domain],
         )
 
-    def get_benchmark_params(self, run_id: str) -> pl.DataFrame:
+    def get_benchmark_params(self, run_id: str, score_run_id: str | None = None) -> pl.DataFrame:
         """IRT-parametrit + metatiedot + kattavuus (mallien määrä) + liputetut poikkeamat.
 
-        n_models_fit ja best_score lasketaan ilman poikkeamiksi liputettuja tuloksia (A37)."""
+        n_models_fit: ajossa mukana olleet mallit, joilla on testissä tulos, jota ei ole
+        liputettu poikkeamaksi. best_score: näiden mallien paras tulos (A37), lähteet
+        yhdistettynä kuten IRT:n havainnoissa (A9). score_run_id: best_score tämän ajon
+        malleista (osa-alueella sen oma ajo); n_models_fit kuvaa aina ajoa run_id, josta
+        a ja b tulevat. Molemmat lasketaan nykyisistä tuloksista ja poikkeamalipuista."""
         return self._pl(
             """
             WITH cov AS (
                 SELECT benchmark_id, count(DISTINCT model_id) AS n_models,
                        count(DISTINCT model_id) FILTER (WHERE is_outlier) AS n_outliers,
-                       count(DISTINCT model_id) FILTER (WHERE NOT is_outlier) AS n_models_fit,
-                       max(normalized_score) FILTER (WHERE NOT is_outlier) AS best_score
+                       count(DISTINCT model_id) FILTER (
+                           WHERE NOT is_outlier AND model_id IN (
+                               SELECT model_id FROM capability_scores WHERE run_id = ?
+                           )
+                       ) AS n_models_fit
                 FROM evaluations GROUP BY benchmark_id
+            ),
+            per_source AS (
+                SELECT model_id, benchmark_id, source_name, max(normalized_score) AS y
+                FROM evaluations
+                WHERE NOT is_outlier AND model_id IN (
+                    SELECT model_id FROM capability_scores WHERE run_id = ?
+                )
+                GROUP BY ALL
+            ),
+            per_model AS (
+                SELECT model_id, benchmark_id, avg(y) AS y FROM per_source GROUP BY ALL
+            ),
+            best AS (
+                SELECT benchmark_id, max(y) AS best_score FROM per_model GROUP BY benchmark_id
             )
             SELECT p.benchmark_id, b.name, b.domain, b.guessing_floor, b.weight,
                    b.contamination_risk, b.release_date, p.difficulty_b, p.discrimination_a,
                    coalesce(cov.n_models, 0) AS n_models,
                    coalesce(cov.n_outliers, 0) AS n_outliers,
                    coalesce(cov.n_models_fit, 0) AS n_models_fit,
-                   cov.best_score
+                   best.best_score
             FROM benchmark_irt_params p JOIN benchmarks b USING (benchmark_id)
             LEFT JOIN cov USING (benchmark_id)
+            LEFT JOIN best USING (benchmark_id)
             WHERE p.run_id = ?
             ORDER BY p.difficulty_b
             """,
-            [run_id],
+            [run_id, score_run_id or run_id, run_id],
         )
 
     def get_outliers(self) -> pl.DataFrame:

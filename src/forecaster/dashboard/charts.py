@@ -85,8 +85,8 @@ def overview(
 
     x_start, x_end: näytettävä aikaväli (sivun liukusäädin). y-akseli rajataan välin
     pisteisiin ja kaistaan, jotta tiheä kärki erottuu.
-    ceiling: mitattavuusraja (A37) vaakaviivana; sen yläpuolista ennustetta ei voi
-    tarkistaa nykyisillä testeillä.
+    ceiling: mitattavuusraja (A37) vaakaviivana; sen yläpuolella ennusteen
+    tarkistaminen nykyisillä testeillä on epävarmaa.
     """
     fig = go.Figure()
     if band is not None and band.height:

@@ -5,7 +5,7 @@ import math
 import polars as pl
 import pytest
 
-from forecaster.dashboard.data import interpretation_table
+from forecaster.dashboard.data import ceiling_warning, interpretation_table
 from forecaster.models.forecast_run import _interpretation_section
 from forecaster.models.interpret import (
     expected_score,
@@ -128,3 +128,54 @@ def test_interpretation_report_section():
     assert _interpretation_section(None) == []
     none = interpret_forecast(horizons, 5.8, PARAMS, [], min_a=5.0)  # ei rajaa, ei vertailuja
     assert none["ceiling"] is None and none["beyond_ceiling_p50"] == []
+
+
+H = [{"months": 12, "prediction_p10_p50_p90": [4.0, 4.5, 5.0]}]
+
+
+def _one(a, b, n=20, bid="x"):
+    return (bid, bid.upper(), "math", a, b, 0.0, n, n, 0.5)
+
+
+@pytest.mark.parametrize(("k", "lim"), [(2.0, 4.0), (1.0, 3.5)])
+def test_saturation_and_ceiling_use_k(k, lim):
+    """a = 2, b = 3: raja b + k/a. Rajalla ei vielä kyllääntynyt eikä ylitys (aito >)."""
+    p = _params([_one(2.0, 3.0)])
+    for theta, over in [(3.2, False), (lim, False), (lim + 0.01, True)]:
+        it = interpret_forecast(H, theta, p, ["x"], k=k)
+        assert it["ceiling"]["theta"] == lim
+        assert it["references"][0]["saturated"] is over
+        assert it["current_beyond_ceiling"] is over
+        assert it["margin_p50"] == {12: pytest.approx(4.5 - lim)}
+
+
+def test_thresholds_are_inclusive_and_ties_deterministic():
+    p = _params([_one(1.0, 3.0, 15, "bb"), _one(1.0, 3.0, 15, "aa")])
+    ce = measurable_ceiling(p, min_a=1.0, min_models=15)
+    assert [c["benchmark_id"] for c in ce["candidates"]] == ["aa", "bb"]
+    assert interpret_forecast(H, 1.0, p, ["aa"], min_a=1.0)["references"][0]["weak"] is False
+    assert interpret_forecast(H, 1.0, p, ["aa"], min_a=1.1)["references"][0]["weak"] is True
+    assert measurable_ceiling(p, min_models=16) is None
+
+
+def test_null_guessing_floor_is_zero():
+    p = _params([_one(1.0, 3.0)]).with_columns(guessing_floor=pl.lit(None, dtype=pl.Float64))
+    assert measurable_ceiling(p)["c"] == 0.0
+
+
+def test_ceiling_warning_texts():
+    p = _params([_one(2.0, 3.0)])
+    assert ceiling_warning(interpret_forecast(H, 3.0, p, [], k=4.0)) is None  # raja 5.0
+    future = ceiling_warning(interpret_forecast(H, 3.0, p, []))  # raja 4.0
+    assert "+12 kk (+0.50 θ)" in future and "muita ehdokkaita ei ole" in future
+    now = ceiling_warning(interpret_forecast(H, 4.2, p, []))
+    assert now.startswith("Jo nykyrintama (θ 4.20)") and "kohinan" not in now
+    assert "kohinan" in future
+    above = _interpretation_section(interpret_forecast(H, 4.2, p, []))
+    assert any("Jo nykyrintama (θ 4.20)" in x for x in above)
+    below = _interpretation_section(interpret_forecast(H, 3.0, p, [], k=4.0))
+    assert any("ei ylitä" in x and "12 kk -0.50 θ" in x for x in below)
+    two = ceiling_warning(
+        interpret_forecast(H, 3.0, _params([_one(2.0, 3.0), _one(2, 1, 20, "y")]), [])
+    )
+    assert "seuraava ehdokas Y, θ 2.00" in two

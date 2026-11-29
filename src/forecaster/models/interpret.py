@@ -1,7 +1,8 @@
 """6.4 (A37): θ-ennusteiden tulkinta.
 
 θ on suhteellinen asteikko ankkurien (GPT-4 kesäkuu 2023 = 0, GPT-5 = 3.5) suhteen: testin
-logit-tulos on a·(θ − b), joten "θ/vuosi" ei sellaisenaan kerro, mitä malli osaa. Tässä
+arvausrajalla korjatun tuloksen logit on a·(θ − b), joten "θ/vuosi" ei sellaisenaan
+kerro, mitä malli osaa. Tässä
 ennuste käännetään odotetuksi tulokseksi kiinteillä vertailutesteillä (IRT-kaava
 c + (1 − c)·σ(a(θ − b)), osuus testin katosta) ja lasketaan mitattavuusraja: θ, jossa se hyvin
 mitattu testi, jolla raja on korkein, on kyllääntymässä (odotettu tulos c + (1 − c)·σ(k),
@@ -52,7 +53,8 @@ def measurable_ceiling(
     n_candidates: int = 3,
 ) -> dict | None:
     """Mitattavuusraja: suurin b + k/a testeistä, joiden erottelukyky a ≥ min_a ja joilla on
-    vähintään min_models mallia (yksittäinen harvoin ajettu tai heikosti erotteleva testi ei
+    vähintään min_models ajossa ollutta mallia ilman poikkeamia (yksittäinen
+    harvoin ajettu tai heikosti erotteleva testi ei
     riitä). Rajalla testin odotettu tulos on c + (1 − c)·σ(k). Palauttaa myös seuraavat
     ehdokkaat, koska raja riippuu usein yhdestä testistä ja hyppää, jos se putoaa pois."""
     p = _params(params, domain).filter((pl.col("a") >= min_a) & (pl.col("n_models") >= min_models))
@@ -146,6 +148,13 @@ def interpret_forecast(
     return {
         "ceiling": ceiling,
         "current_theta": current_theta,
+        "current_beyond_ceiling": lim is not None and current_theta > lim,
+        # P50 − raja (θ): ero on tulkittava, kun P50 on lähellä rajaa
+        "margin_p50": {
+            h["months"]: h["prediction_p10_p50_p90"][1] - lim
+            for h in horizons
+            if lim is not None and h["prediction_p10_p50_p90"][1] is not None
+        },
         "beyond_ceiling_p50": beyond(1),
         "beyond_ceiling_p90": beyond(2),
         "references": refs,

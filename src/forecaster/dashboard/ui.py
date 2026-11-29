@@ -69,9 +69,9 @@ def models(token, run_id: str, domain: str) -> pl.DataFrame:
 
 
 @st.cache_resource(show_spinner=False)
-def benchmark_params(token, run_id: str) -> pl.DataFrame:
+def benchmark_params(token, run_id: str, score_run_id: str | None = None) -> pl.DataFrame:
     with _repo(token) as r:
-        return r.get_benchmark_params(run_id)
+        return r.get_benchmark_params(run_id, score_run_id)
 
 
 @st.cache_resource(show_spinner=False)

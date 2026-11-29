@@ -91,7 +91,8 @@ TERMS: dict[str, str] = {
     ),
     "ceiling": (
         "Mitattavuusraja (A37): suurin θ, jossa jokin hyvin mitattu testi (erottelukyky a ≥ 1, "
-        "vähintään 15 mallia; asetukset tiedostossa config/forecast.yaml) on noin 88 %:ssa "
+        "vähintään 15 ajossa ollutta mallia ilman poikkeamia; asetukset tiedostossa "
+        "config/forecast.yaml) on noin 88 %:ssa "
         "arvausrajan ja katon välisestä matkasta. Sen yläpuolella hyvin mitatut testit "
         "erottelevat enää heikosti, joten θ-ennusteen tarkistaminen nykyisillä testeillä on "
         "epävarmaa. Raja on sopimus, ei havaittu taitekohta; se riippuu usein yhdestä testistä, "
@@ -101,7 +102,10 @@ TERMS: dict[str, str] = {
         "Odotettu tulos = osuus testin katosta IRT-kaavalla c + (1 − c)·σ(a(θ − b)) mallille, "
         "jonka θ on rintaman nykyarvo tai ennusteen P50. Se on mallin odotusarvo, ei havaittu "
         'tulos: vertaa sarakkeeseen "Paras havaittu" (se voi olla rintamaa heikomman mallin '
-        "tulos). Käännös perii IRT-mallin oletukset "
+        "tulos). Vertailu ei ole riippumaton tarkistus, koska samat tulokset määräävät testin "
+        "parametrit. Käännös koskee havaittuja ennätyksiä, joissa on rintamavalinnan "
+        "harha (A31): kun harha on positiivinen, korjatut tulokset ovat matalampia, ja kun "
+        "se on negatiivinen, korkeampia. Käännös perii IRT-mallin oletukset "
         "(yksi kyvykkyysulottuvuus, testin parametrit nykyisestä ajosta), eikä se sisällä testin "
         "parametrien epävarmuutta. Mitattavuusrajan yläpuolella se on ekstrapolaatio. "
         "Kyllääntynyt testi on jo nykyrintamalla oman rajansa yläpuolella, joten se ei kerro "
@@ -122,7 +126,8 @@ PAGE_GUIDES: dict[str, str] = {
   samana; se ei ennakoi tulevia muutoksia vauhdissa.
 - **θ:n yksikkö** on suhteellinen: kokonaiskyvykkyydessä GPT-4 (kesäkuu 2023) = 0 ja
   GPT-5 = 3.5 (osa-alueilla GPT-5:n θ poikkeaa tästä). Konkreettisemmin ennuste näkyy osiossa
-  "Mitä ennuste tarkoittaa vertailutesteillä" odotettuna tuloksena tunnetuilla testeillä.
+  "Mitä ennuste tarkoittaa vertailutesteillä" odotettuna tuloksena tunnetuilla testeillä,
+  jos osa-alueella on vertailutestejä.
 - **Mitattavuusraja** (katkopisteviiva): sen yläpuolella hyvin mitatut testit erottelevat enää
   heikosti, joten sinne ulottuvan ennusteen tarkistaminen nykyisillä testeillä on epävarmaa.
   Raja on sopimus ja riippuu usein yhdestä testistä.

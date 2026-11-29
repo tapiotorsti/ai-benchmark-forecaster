@@ -61,7 +61,8 @@ comparison_top_k: 3
 # Tulkinta (6.4, A37, päätös 2026-11-25): θ-ennuste käännetään odotetuksi tulokseksi (osuus
 # testin katosta) näillä vertailutesteillä, ja raportti ja dashboard varoittavat, kun ennuste
 # ylittää mitattavan alueen: suurin b + k/a testeistä, joilla erottelukyky a ≥ min_a ja
-# vähintään min_models mallia ilman poikkeamia (k = 2 → rajan määräävän testin odotettu tulos
+# vähintään min_models ajossa ollutta mallia ilman poikkeamia
+# (k = 2 → rajan määräävän testin odotettu tulos
 # ~88 % arvausrajan ja katon välisestä matkasta; raja on sopimus, ei havaittu taitekohta).
 # Eivät muuta ennustetta.
 reference_benchmarks: [hle, remote_labor_index, frontiermath_t4_v2, weirdml_v3]

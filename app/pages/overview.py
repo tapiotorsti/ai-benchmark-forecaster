@@ -62,22 +62,10 @@ if fc:
             f"huipun harha {sb['current_frontier_bias']:+.2f} θ.",
             help=term("selection_bias"),
         )
-    it = data.interpretation(fc, ui.benchmark_params(token, all_runs["overall"]),
-                             ui.forecast_file(), domain)  # fmt: skip
-    ce = it["ceiling"]
-    if ce and it["beyond_ceiling_p50"]:
-        nxt = ce["candidates"][1] if len(ce["candidates"]) > 1 else None
-        st.warning(
-            f"Ennusteen P50 ylittää mitattavuusrajan (θ {ce['theta']:.1f}) horisonteilla "
-            + ", ".join(f"+{m} kk" for m in it["beyond_ceiling_p50"])
-            + f". Rajalla {ce['name']} on noin {100 * ce['score_at_ceiling']:.0f} %:ssa "
-            "katostaan, ja sen yläpuolella hyvin mitatut testit erottelevat enää heikosti, joten "
-            "ennusteen tarkistaminen nykyisillä testeillä on epävarmaa. Raja on sopimus, ja se "
-            "riippuu yhdestä testistä"
-            + (f" (seuraava ehdokas {nxt['name']}, θ {nxt['theta']:.1f})" if nxt else "")
-            + ".",
-            icon=":material/warning:",
-        )
+    params = ui.benchmark_params(token, all_runs["overall"], run_id)
+    it = data.interpretation(fc, params, ui.forecast_file(), domain)
+    if warning := data.ceiling_warning(it):
+        st.warning(warning, icon=":material/warning:")
 else:
     it = None
     st.info("Tälle osa-alueelle ei voi laskea ennustetta: rintamassa on liian vähän pisteitä.")
@@ -119,7 +107,9 @@ if it and it["references"]:
             column_config={
                 "name": "Testi",
                 "best_observed": st.column_config.ProgressColumn(
-                    "Paras havaittu", help="Paras toteutunut tulos (ilman poikkeamia).", **pct
+                    "Paras havaittu",
+                    help="Näkymän ajossa olevien mallien paras tulos (ilman poikkeamia).",
+                    **pct,
                 ),
                 "current": st.column_config.ProgressColumn(
                     "Nykyrintama (odotettu)", help="IRT-mallin odotusarvo rintaman θ:lle.", **pct

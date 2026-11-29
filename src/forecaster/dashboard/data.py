@@ -77,6 +77,37 @@ def interpretation(
     )  # fmt: skip
 
 
+def ceiling_warning(it: dict) -> str | None:
+    """Yleiskuvan varoitus mitattavuusrajasta (A37) tai None, kun mikään ei ylitä rajaa."""
+    ce = it["ceiling"]
+    if not ce or not (it["current_beyond_ceiling"] or it["beyond_ceiling_p50"]):
+        return None
+    lim = f"mitattavuusrajan (θ {ce['theta']:.2f})"
+    if it["current_beyond_ceiling"]:
+        head = f"Jo nykyrintama (θ {it['current_theta']:.2f}) on {lim} yläpuolella."
+    else:
+        head = f"Ennusteen P50 ylittää {lim} horisonteilla " + (
+            ", ".join(f"+{m} kk ({it['margin_p50'][m]:+.2f} θ)" for m in it["beyond_ceiling_p50"])
+            + "."
+        )
+    nxt = ce["candidates"][1] if len(ce["candidates"]) > 1 else None
+    other = (
+        f"seuraava ehdokas {nxt['name']}, θ {nxt['theta']:.2f}"
+        if nxt
+        else "muita ehdokkaita ei ole"
+    )
+    return (
+        f"{head} Rajalla {ce['name']} on odotetusti noin {100 * ce['score_at_ceiling']:.0f} "
+        "%:ssa katostaan, ja sen yläpuolella hyvin mitatut testit erottelevat enää heikosti, "
+        "joten ennusteen tarkistaminen nykyisillä testeillä on epävarmaa. Raja on sopimus, ja "
+        f"sen määrää yksi testi ({other})."
+    ) + (
+        ""
+        if it["current_beyond_ceiling"]
+        else " Bootstrap-kohinan tai rajan oman epävarmuuden kokoinen ero ei ole merkitsevä."
+    )
+
+
 def interpretation_table(it: dict) -> pl.DataFrame:
     """Vertailutestit riveinä: testi, paras havaittu tulos, nykyrintaman odotettu tulos ja
     horisonttien P50 (osuus katosta)."""
