@@ -20,6 +20,7 @@ from dataclasses import dataclass, field, replace
 import polars as pl
 
 from forecaster.db.repository import Repository
+from forecaster.models.covariance import cluster_covariance
 from forecaster.models.irt_engine import IRTConfig, IRTResult, fit_irt, store_result
 from forecaster.models.quality import detect_outliers, prune_sparse
 
@@ -139,10 +140,15 @@ def _run_overall(repo: Repository, cfg: IRTConfig, pcfg: PipelineConfig) -> FitS
         "n_flagged": f.flagged.height,
         "n_excluded": len(f.excluded),
     }
+    domains = dict(repo.get_benchmark_domains().select("benchmark_id", "domain").iter_rows())
+    cov = cluster_covariance(f.obs, f.result, domains)  # A38: mallien vertailu
     # Kaikki laskettu → kirjoitus atomisesti (keskeytys ei jätä lippuja ilman ajoa)
     with repo.transaction():
         repo.set_outliers(f.excluded)
         run_id = store_result(repo, f.result, f.obs, "overall", extra)
+        if cov is not None:
+            repo.save_theta_covariance(run_id, f.result.model_ids, cov.theta)
+            repo.save_item_covariance(run_id, f.result.benchmark_ids, cov.items)
     return FitSummary(run_id, "overall", f.result, f.obs, sorted(f.dropped_models),
                       sorted(f.dropped_benchmarks), f.flagged)  # fmt: skip
 

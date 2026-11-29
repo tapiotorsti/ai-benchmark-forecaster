@@ -25,6 +25,7 @@ from forecaster.models.synthetic import SyntheticSpec, generate
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 AS_OF = date(2026, 1, 1)
+COVARIANCE_TABLES = ["theta_covariance", "benchmark_irt_covariance"]
 
 
 @pytest.fixture(scope="module")
@@ -75,10 +76,14 @@ def repo(project):
 
 @pytest.mark.parametrize(
     ("old", "dropped"),
-    [(1, ["ingest_unknown_names", "pipeline_runs"]), (2, ["pipeline_runs"])],
+    [
+        (1, ["ingest_unknown_names", "pipeline_runs", *COVARIANCE_TABLES]),
+        (2, ["pipeline_runs", *COVARIANCE_TABLES]),
+        (3, COVARIANCE_TABLES),
+    ],
 )
 def test_additive_schema_migration(tmp_path, old, dropped):
-    """Versiot 1 ja 2 päivittyvät nykyiseen ajamalla schema.sql uudelleen (vain uusia tauluja)."""
+    """Versiot 1–3 päivittyvät nykyiseen ajamalla schema.sql uudelleen (vain uusia tauluja)."""
     db = tmp_path / "old.duckdb"
     r = Repository.connect(db)
     r.init_db()
@@ -87,8 +92,8 @@ def test_additive_schema_migration(tmp_path, old, dropped):
     r._run("DELETE FROM schema_version")
     r._run("INSERT INTO schema_version (version) VALUES (?)", [old])
     assert r.schema_version() == old
-    assert r.init_db() == SCHEMA_VERSION == 3
-    assert r.schema_version() == 3
+    assert r.init_db() == SCHEMA_VERSION == 4
+    assert r.schema_version() == 4
     assert all(r.has_table(t) for t in dropped)
     r.close()
 

@@ -14,15 +14,17 @@ from importlib.resources import files
 from pathlib import Path
 
 import duckdb
+import numpy as np
 import polars as pl
 
 from forecaster.config import BenchmarkConfig
 from forecaster.db.models import AliasRow, EvaluationRow, ModelRow, PriceRow
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 # Versiot, joista päivitys onnistuu ajamalla schema.sql uudelleen (vain uusia tauluja,
 # kaikki IF NOT EXISTS). 1 → 2: ingest_unknown_names. 2 → 3: pipeline_runs.
-ADDITIVE_MIGRATIONS_FROM = {1, 2}
+# 3 → 4: theta_covariance, benchmark_irt_covariance.
+ADDITIVE_MIGRATIONS_FROM = {1, 2, 3}
 EPSILON = 1e-3  # määrittely 4.1
 
 
@@ -559,6 +561,53 @@ class Repository:
             ORDER BY p.difficulty_b
             """,
             [run_id, score_run_id or run_id, run_id],
+        )
+
+    def save_theta_covariance(self, run_id: str, model_ids: Sequence[str], cov) -> None:
+        """Korvaa aiemman kovarianssin (A38: vain uusin overall-ajo säilytetään)."""
+        low = np.asarray(cov, dtype="<f8")[np.tril_indices(len(model_ids))]
+        self._run("DELETE FROM theta_covariance")
+        self._run(
+            "INSERT INTO theta_covariance VALUES (?, ?, ?)",
+            [run_id, list(model_ids), low.tobytes()],
+        )
+
+    def get_theta_covariance(self, run_id: str) -> tuple[list[str], np.ndarray] | None:
+        """(model_ids, N × N -kovarianssi) tai None, jos ajolle ei ole tallennettu sitä."""
+        if not self.has_table("theta_covariance"):  # kanta ennen skeemaa 4, lukutila
+            return None
+        row = self._one(
+            "SELECT model_ids, lower_triangle FROM theta_covariance WHERE run_id = ?", [run_id]
+        )
+        if row is None:
+            return None
+        ids = list(row[0])
+        cov = np.zeros((len(ids), len(ids)))
+        cov[np.tril_indices(len(ids))] = np.frombuffer(row[1], dtype="<f8")
+        return ids, cov + np.tril(cov, -1).T
+
+    def save_item_covariance(self, run_id: str, benchmark_ids: Sequence[str], cov) -> None:
+        """cov: M × 3 (Var b, Var a, Cov(a, b))."""
+        rows = [(run_id, b, *map(float, v)) for b, v in zip(benchmark_ids, cov, strict=True)]
+        if rows:
+            df = pl.DataFrame(
+                rows,
+                schema=["run_id", "benchmark_id", "var_b", "var_a", "cov_ab"],
+                orient="row",
+            )
+            self._upsert("benchmark_irt_covariance", df, ["run_id", "benchmark_id"])
+
+    def get_item_covariance(self, run_id: str) -> pl.DataFrame:
+        """benchmark_id, var_b, var_a, cov_ab (tyhjä, jos ajolle ei ole tallennettu)."""
+        if not self.has_table("benchmark_irt_covariance"):
+            return pl.DataFrame(
+                schema={"benchmark_id": pl.String, "var_b": pl.Float64, "var_a": pl.Float64,
+                        "cov_ab": pl.Float64}
+            )  # fmt: skip
+        return self._pl(
+            "SELECT benchmark_id, var_b, var_a, cov_ab FROM benchmark_irt_covariance "
+            "WHERE run_id = ?",
+            [run_id],
         )
 
     def get_outliers(self) -> pl.DataFrame:

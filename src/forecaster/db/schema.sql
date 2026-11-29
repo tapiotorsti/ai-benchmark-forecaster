@@ -158,3 +158,21 @@ CREATE TABLE IF NOT EXISTS forecast_runs (
     params_json VARCHAR,
     result_json VARCHAR
 );
+
+-- 11. θ-kovarianssi (A38): alakolmio riveittäin, float64 little-endian, NaN = yhden osa-alueen malli. Vain uusin laskettu
+--     kovarianssi säilytetään (johdettu data, noin 0.5 Mt).
+CREATE TABLE IF NOT EXISTS theta_covariance (
+    run_id VARCHAR PRIMARY KEY,
+    model_ids VARCHAR[] NOT NULL,
+    lower_triangle BLOB NOT NULL
+);
+
+-- 12. Testiparametrien kovarianssi (A38), säilytetään ajoittain.
+CREATE TABLE IF NOT EXISTS benchmark_irt_covariance (
+    run_id VARCHAR NOT NULL,
+    benchmark_id VARCHAR NOT NULL,
+    var_b DOUBLE NOT NULL,
+    var_a DOUBLE NOT NULL,
+    cov_ab DOUBLE NOT NULL,
+    PRIMARY KEY (run_id, benchmark_id)
+);
