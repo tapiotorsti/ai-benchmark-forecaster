@@ -30,14 +30,17 @@ TERMS: dict[str, str] = {
         "Ryhmä alkaa sen parhaasta mallista ja jatkuu ensimmäiseen siitä erottuvaan malliin "
         "(P vähintään asetus comparison_level, oletuksena 0.95). Erottamattomuus ei ole "
         "transitiivista, joten raja on osin sopimus: eri ryhmien mallit voivat olla "
-        "erottamattomia. Tyhjä: malli ei ole vertailussa, koska sen tulokset ovat yhdeltä "
-        "osa-alueelta tai sen CR3-keskivirhe on liian suuri (A38)."
+        "erottamattomia, ja saman ryhmän kaksi muuta mallia voivat "
+        "erottua toisistaan. Tyhjä: malli ei ole vertailussa, koska sen tulokset ovat yhdeltä "
+        "osa-alueelta tai sen CR3-keskivirhe on liian suuri (A38). Raja voi ylittyä myös mallilla, "
+        "jota ei ole merkitty epävarmaksi, koska se merkintä perustuu SE-sarakkeeseen."
     ),
     "pairwise": (
         "P(θ_i > θ_j) klusterirobustista kovarianssista (A38): saman mallin tulokset samalla "
         "osa-alueella ovat yksi rypäs, koska ne poikkeavat yhdessä. Normaaliapproksimaatio. "
         "Simulaatiossa 30 parhaan mallin todennäköisyydet olivat varovaisia keskialueella (noin "
-        "65 % toteutui 72–73 %:ssa pareista), eikä muiden mallien todennäköisyyksiä ole "
+        "65 % toteutui 72–73 %:ssa pareista) ja yli 99 %:n alueella hieman "
+        "ylivarmoja, eikä muiden mallien todennäköisyyksiä ole "
         "mitattu. Luku kuvaa tulosten epävarmuutta yhdellä kyvykkyysasteikolla, ei paremmuutta "
         "yksittäisessä tehtävässä, eikä se korjaa kärjen valikoitumista (A31). Kahden ankkurin "
         "järjestys on varma sopimuksesta."
@@ -175,7 +178,8 @@ PAGE_GUIDES: dict[str, str] = {
 """,
     "models": """
 - **Taulukko:** mallien kyvykkyys θ ja sen keskivirhe SE. Älä päättele
-  kahden mallin järjestystä SE:istä, sillä mallien virheet korreloivat.
+  kahden mallin järjestystä SE:istä, sillä mallien virheet korreloivat ja
+  taulukon SE (HC3) ei ole sama kuin vertailun keskivirhe (CR3).
 - **Ryhmä ja sijaväli** (A38): ryhmän mallit eivät erotu sen parhaasta mallista. Leveä sijaväli
   tarkoittaa epävarmaa järjestystä. Kärjen ulkopuolella sijavälit ovat simulaation mukaan liian
   kapeita. Tyhjä: malli ei ole vertailussa.

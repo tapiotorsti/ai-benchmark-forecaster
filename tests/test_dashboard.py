@@ -349,16 +349,41 @@ def test_with_comparison_columns():
 
 def test_pair_text_orders_and_judges():
     models, cov = _comparison_case()
-    c = data.comparison(models, cov, True, load_forecast()).result
+    v = data.comparison(models, cov, True, load_forecast())
     names = {"a": "Malli A", "b": "Malli B", "e": "Malli E"}
-    far = data.pair_text(c, "e", "a", names)
-    assert far == data.pair_text(c, "a", "e", names)  # valintajärjestys ei vaikuta
-    assert far.startswith("Malli A on kyvykkäämpi kuin Malli E todennäköisyydellä yli 99.9 %")
-    assert "(θ-ero 2.10): eroteltavissa (kynnys 95 %)." in far
-    near = data.pair_text(c, "b", "a", names)  # Φ(0.1 / √0.02) = 76.0 %
-    assert near.startswith("Malli A on") and "76.0 %" in near and ": ei eroteltavissa" in near
-    edge = replace(c, prob=np.full((3, 3), 0.95))
-    assert ": eroteltavissa" in data.pair_text(edge, "a", "b", names)  # raja kuuluu mukaan
+    far = data.pair_text(v, "e", "a", names)
+    assert far == data.pair_text(v, "a", "e", names)  # valintajärjestys ei vaikuta
+    assert far.startswith("Arvio: Malli A on θ-asteikolla ylempänä kuin Malli E")
+    assert "yli 99 % (θ-ero 2.10), eroteltavissa (kynnys 95 %)." in far
+    near = data.pair_text(v, "b", "a", names)  # Φ(0.1 / √0.02) = 76.02 %
+    assert near.startswith("Arvio: Malli A on") and "76.0 %" in near
+    assert ", ei eroteltavissa" in near
+
+
+@pytest.mark.parametrize(
+    ("p", "shown", "ok"),
+    [(0.95, "95.0 %", True), (0.94999, "94.9 %", False), (0.9549, "95.5 %", True),
+     (0.99, "99.0 %", True), (0.9901, "yli 99 %", True), (0.5, "50.0 %", False)],
+)  # fmt: skip
+def test_pair_text_rounding_never_contradicts_verdict(p, shown, ok):
+    models, cov = _comparison_case()
+    v = data.comparison(models, cov, True, load_forecast())
+    prob = np.array([[0.5, p, 1.0], [1 - p, 0.5, 1.0], [0.0, 0.0, 0.5]])
+    v = replace(v, result=replace(v.result, prob=prob))
+    text = data.pair_text(v, "a", "b", {"a": "A", "b": "B"})
+    assert f"todennäköisyydellä {shown} " in text
+    assert (", eroteltavissa" in text) is ok
+
+
+def test_pair_text_of_two_anchors_is_a_convention():
+    models, (ids, cov) = _comparison_case()
+    for k in (0, 4):  # a ja e kiinteitä
+        cov[k, k] = 0.0
+    v = data.comparison(models, (ids, cov), True, load_forecast())
+    names = {"a": "A", "b": "B", "e": "E"}
+    assert v.fixed == {"a", "e"}
+    assert "sopimus" in data.pair_text(v, "a", "e", names)
+    assert "todennäköisyydellä" in data.pair_text(v, "a", "b", names)  # vain toinen ankkuri
 
 
 def _models_page():
@@ -400,7 +425,7 @@ def test_models_page_pair_comparison(project, tmp_path, monkeypatch):
     at = _models_page()
     assert all(o.startswith("Nimi ") for o in at.selectbox(key="pair_a").options)
     a, b = at.selectbox(key="pair_a"), at.selectbox(key="pair_b")
-    assert len(at.text) == 1 and "kyvykkäämpi kuin" in at.text[0].value
+    assert len(at.text) == 1 and "θ-asteikolla ylempänä kuin" in at.text[0].value
     first = at.text[0].value
     last = a.options[-1]
     at.selectbox(key="pair_b").select_index(len(b.options) - 1).run()

@@ -210,11 +210,12 @@ def with_saturation(params: pl.DataFrame, theta_max: float) -> pl.DataFrame:
 
 @dataclass(frozen=True)
 class ComparisonView:
-    """Vertailu ja siitä pois jätettyjen mallien määrät syittäin."""
+    """Vertailu, siitä pois jätettyjen mallien määrät syittäin ja kiinteät ankkurit."""
 
     result: Comparison
     n_single_domain: int
     n_high_se: int
+    fixed: frozenset[str]  # ankkurit, joiden θ on kiinteä (nollavarianssi)
 
 
 def comparison(
@@ -224,7 +225,8 @@ def comparison(
     ff: ForecastFile,
 ) -> ComparisonView | None:
     """Vertailu overall-ajon malleista. SE-raja koskee CR3-keskivirhettä kuten validoinnissa.
-    None: kovarianssia ei ole, ajo ei konvergoinut tai vertailtavia malleja on alle kaksi."""
+    None: kovarianssia ei ole, ajo ei konvergoinut, kovarianssin malli puuttuu ajosta tai
+    vertailtavia malleja on alle kaksi."""
     if cov is None or not converged:
         return None
     ids, c = cov
@@ -238,7 +240,8 @@ def comparison(
         return None
     th = np.array([theta[m] for m in ids])
     cmp = compare_models(ids, th, c, ff.comparison_level, ff.max_theta_se, ff.seed)
-    return ComparisonView(cmp, int((~finite).sum()), int(finite.sum()) - len(cmp.model_ids))
+    fixed = frozenset(m for m, v in zip(ids, var, strict=True) if v == 0)
+    return ComparisonView(cmp, int((~finite).sum()), int(finite.sum()) - len(cmp.model_ids), fixed)
 
 
 def with_comparison(
@@ -264,18 +267,25 @@ def with_comparison(
     return out.join(df, on="model_id", how="left", maintain_order="left")
 
 
-def pair_text(cmp: Comparison, a: str, b: str, names: dict[str, str]) -> str:
-    """Kahden mallin vertailu sanallisesti, todennäköisempi ensin (tasan: ensin valittu)."""
+def pair_text(view: ComparisonView, a: str, b: str, names: dict[str, str]) -> str:
+    """Kahden mallin vertailu sanallisesti, todennäköisempi ensin (tasan: ensin valittu).
+    Yli 99 %:n arvoja ei eritellä, koska ne ovat simulaatiossa hieman ylivarmoja, ja kynnyksen
+    alle jäävä luku pyöristetään alaspäin, jottei se näytä yltävän kynnykseen."""
+    cmp = view.result
     i, j = cmp.model_ids.index(a), cmp.model_ids.index(b)
     if cmp.prob[i, j] < cmp.prob[j, i]:
         i, j = j, i
-    p, d = float(cmp.prob[i, j]), float(cmp.theta[i] - cmp.theta[j])
-    pct = "yli 99.9 %" if p > 0.999 else f"{100 * p:.1f} %"
-    verdict = "eroteltavissa" if p >= cmp.level else "ei eroteltavissa"
     first, second = names[cmp.model_ids[i]], names[cmp.model_ids[j]]
+    if {a, b} <= view.fixed:
+        return f"{first} ja {second} ovat ankkureita: niiden järjestys on sopimus, ei mittaustulos."
+    p, d = float(cmp.prob[i, j]), float(cmp.theta[i] - cmp.theta[j])
+    ok = p >= cmp.level
+    shown = 100 * p if ok else math.floor(1000 * p) / 10
+    pct = "yli 99 %" if p > 0.99 else f"{shown:.1f} %"
+    verdict = "eroteltavissa" if ok else "ei eroteltavissa"
     return (
-        f"{first} on kyvykkäämpi kuin {second} todennäköisyydellä {pct} (θ-ero {d:.2f}): "
-        f"{verdict} (kynnys {100 * cmp.level:g} %)."
+        f"Arvio: {first} on θ-asteikolla ylempänä kuin {second} todennäköisyydellä {pct} "
+        f"(θ-ero {d:.2f}), {verdict} (kynnys {100 * cmp.level:g} %)."
     )
 
 

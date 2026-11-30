@@ -65,8 +65,8 @@ st.caption(
 )
 if cmp is None:
     st.caption(
-        "Ryhmiä ja sijavälejä ei näytetä: ajolle ei ole tallennettu kovarianssia, ajo ei "
-        "konvergoinut tai vertailtavia malleja on alle kaksi."
+        "Ryhmiä ja sijavälejä ei näytetä: ajolle ei ole tallennettu kovarianssia (tai se ei "
+        "vastaa ajon malleja), ajo ei konvergoinut tai vertailtavia malleja on alle kaksi."
     )
 else:
     st.caption(
@@ -89,7 +89,11 @@ if cmp is not None:
     if first == second:
         st.info("Valitse kaksi eri mallia.")
     else:
-        st.text(data.pair_text(cmp.result, first, second, label))
+        st.text(data.pair_text(cmp, first, second, label))
+    st.caption(
+        "Todennäköisyys koskee θ:aa yhdellä asteikolla, ja sitä on testattu simulaatiolla vain "
+        "30 korkeimman mallin joukossa."
+    )
 
 st.subheader("Mallikohtainen näkymä")
 names = dict(zip(models["display_name"], models["model_id"], strict=True))
