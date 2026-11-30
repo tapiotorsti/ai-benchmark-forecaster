@@ -4,9 +4,11 @@ import numpy as np
 import polars as pl
 import pytest
 import torch
+from pydantic import ValidationError
 from scipy.stats import norm
 from synthetic_db import pick_anchors, seed_repo
 
+from forecaster.config import ForecastFile, load_forecast
 from forecaster.db.repository import Repository
 from forecaster.models import covariance
 from forecaster.models.comparison import (
@@ -363,3 +365,13 @@ def test_rank_quantiles_are_observed_ranks():
     lo, hi = rank_intervals(theta, cov, 0.95, n_draws=2, seed=0)
     np.testing.assert_array_equal(lo, ranks.min(axis=0))
     np.testing.assert_array_equal(hi, ranks.max(axis=0))
+
+
+def test_comparison_level_setting():
+    """Tuotannon taso on päätös (2026-11-29), ja sallitut arvot ovat samat kuin vertailussa."""
+    ff = load_forecast()
+    assert ff.comparison_level == 0.95
+    base = ff.model_dump()
+    for bad in (0.5, 1.0):
+        with pytest.raises(ValidationError):
+            ForecastFile.model_validate({**base, "comparison_level": bad})

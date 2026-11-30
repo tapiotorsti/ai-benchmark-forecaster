@@ -226,6 +226,9 @@ class ForecastFile(_Strict):
     measurability_k: float = Field(default=2.0, gt=0)
     measurability_min_a: float = Field(default=1.0, gt=0)
     measurability_min_models: int = Field(default=15, ge=1)
+    # Mallien vertailu (A38): kaksi mallia on eroteltavissa, kun P(θ_i > θ_j) ≥ taso.
+    # Ei muuta ennustetta (ei menetelmäversioon).
+    comparison_level: float = Field(default=0.95, gt=0.5, lt=1)
     cost_targets: list[CostTarget] = Field(default_factory=list)
 
 

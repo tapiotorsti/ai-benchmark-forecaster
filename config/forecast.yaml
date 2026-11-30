@@ -69,6 +69,10 @@ reference_benchmarks: [hle, remote_labor_index, frontiermath_t4_v2, weirdml_v3]
 measurability_k: 2.0
 measurability_min_a: 1.0
 measurability_min_models: 15
+# Mallien vertailu (A38, päätös 2026-11-29): kaksi mallia on eroteltavissa, kun P(θ_i > θ_j) ≥
+# taso. Sijaväli leikkaa saman osuuden kummastakin päästä (0.95 → nimellisesti 90 %:n väli).
+# Ei muuta ennustetta.
+comparison_level: 0.95
 
 cost_targets:
   - {label: GPT-4, model_id: gpt-4-jun-2023}
