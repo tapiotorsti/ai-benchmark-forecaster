@@ -7,6 +7,7 @@
 
 import shutil
 import time
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -346,6 +347,20 @@ def test_with_comparison_columns():
     assert empty.columns[-3:] == ["n_domains", "tier", "rank"]
 
 
+def test_pair_text_orders_and_judges():
+    models, cov = _comparison_case()
+    c = data.comparison(models, cov, True, load_forecast()).result
+    names = {"a": "Malli A", "b": "Malli B", "e": "Malli E"}
+    far = data.pair_text(c, "e", "a", names)
+    assert far == data.pair_text(c, "a", "e", names)  # valintajärjestys ei vaikuta
+    assert far.startswith("Malli A on kyvykkäämpi kuin Malli E todennäköisyydellä yli 99.9 %")
+    assert "(θ-ero 2.10): eroteltavissa (kynnys 95 %)." in far
+    near = data.pair_text(c, "b", "a", names)  # Φ(0.1 / √0.02) = 76.0 %
+    assert near.startswith("Malli A on") and "76.0 %" in near and ": ei eroteltavissa" in near
+    edge = replace(c, prob=np.full((3, 3), 0.95))
+    assert ": eroteltavissa" in data.pair_text(edge, "a", "b", names)  # raja kuuluu mukaan
+
+
 def _models_page():
     from streamlit.testing.v1 import AppTest
 
@@ -375,6 +390,26 @@ def test_models_page_shows_tiers_and_excluded_counts(project, tmp_path, monkeypa
     assert "1, joiden klusterirobusti" in text
 
 
+def test_models_page_pair_comparison(project, tmp_path, monkeypatch):
+    root = tmp_path / "proj"
+    shutil.copytree(project["root"], root)
+    r = Repository.connect(root / "data" / "benchmark.duckdb")
+    r._run("UPDATE models SET display_name = 'Nimi ' || model_id")  # nimi ≠ tunniste
+    r.close()
+    monkeypatch.setenv("FORECASTER_ROOT", str(root))
+    at = _models_page()
+    assert all(o.startswith("Nimi ") for o in at.selectbox(key="pair_a").options)
+    a, b = at.selectbox(key="pair_a"), at.selectbox(key="pair_b")
+    assert len(at.text) == 1 and "kyvykkäämpi kuin" in at.text[0].value
+    first = at.text[0].value
+    last = a.options[-1]
+    at.selectbox(key="pair_b").select_index(len(b.options) - 1).run()
+    assert not at.exception
+    assert last in at.text[0].value and at.text[0].value != first
+    at.selectbox(key="pair_b").select_index(0).run()
+    assert not at.text and any("kaksi eri mallia" in i.value for i in at.info)
+
+
 @pytest.mark.parametrize("case", ["no_covariance", "not_converged", "old_schema"])
 def test_models_page_without_comparison(project, tmp_path, monkeypatch, case):
     root = tmp_path / "proj"
@@ -392,6 +427,7 @@ def test_models_page_without_comparison(project, tmp_path, monkeypatch, case):
     at = _models_page()
     assert at.dataframe[0].value["tier"].isna().all()
     assert any("Ryhmiä ja sijavälejä ei näytetä" in c.value for c in at.caption)
+    assert not any(s.value == "Kahden mallin ero" for s in at.subheader)
 
 
 # --- Hyväksymiskriteerit: sivut (Streamlit AppTest) ------------------------------------

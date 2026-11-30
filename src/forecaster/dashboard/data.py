@@ -264,6 +264,21 @@ def with_comparison(
     return out.join(df, on="model_id", how="left", maintain_order="left")
 
 
+def pair_text(cmp: Comparison, a: str, b: str, names: dict[str, str]) -> str:
+    """Kahden mallin vertailu sanallisesti, todennäköisempi ensin (tasan: ensin valittu)."""
+    i, j = cmp.model_ids.index(a), cmp.model_ids.index(b)
+    if cmp.prob[i, j] < cmp.prob[j, i]:
+        i, j = j, i
+    p, d = float(cmp.prob[i, j]), float(cmp.theta[i] - cmp.theta[j])
+    pct = "yli 99.9 %" if p > 0.999 else f"{100 * p:.1f} %"
+    verdict = "eroteltavissa" if p >= cmp.level else "ei eroteltavissa"
+    first, second = names[cmp.model_ids[i]], names[cmp.model_ids[j]]
+    return (
+        f"{first} on kyvykkäämpi kuin {second} todennäköisyydellä {pct} (θ-ero {d:.2f}): "
+        f"{verdict} (kynnys {100 * cmp.level:g} %)."
+    )
+
+
 # --- Kustannukset -------------------------------------------------------------------------
 
 

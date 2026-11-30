@@ -75,6 +75,22 @@ else:
         f"{cmp.n_high_se}, joiden klusterirobusti keskivirhe (CR3) on yli {max_se:g}."
     )
 
+if cmp is not None:
+    st.subheader("Kahden mallin ero", help=term("pairwise"))
+    label = dict(models.select("model_id", "display_name").iter_rows())
+    ids = cmp.result.model_ids
+
+    def shown_name(m: str) -> str:
+        return label.get(m, m)
+
+    c1, c2 = st.columns(2)
+    first = c1.selectbox("Ensimmäinen malli", ids, index=0, format_func=shown_name, key="pair_a")
+    second = c2.selectbox("Toinen malli", ids, index=1, format_func=shown_name, key="pair_b")
+    if first == second:
+        st.info("Valitse kaksi eri mallia.")
+    else:
+        st.text(data.pair_text(cmp.result, first, second, label))
+
 st.subheader("Mallikohtainen näkymä")
 names = dict(zip(models["display_name"], models["model_id"], strict=True))
 default = shown["display_name"][0] if shown.height else models["display_name"][0]

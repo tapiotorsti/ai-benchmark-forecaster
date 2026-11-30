@@ -33,6 +33,15 @@ TERMS: dict[str, str] = {
         "erottamattomia. Tyhjä: malli ei ole vertailussa, koska sen tulokset ovat yhdeltä "
         "osa-alueelta tai sen CR3-keskivirhe on liian suuri (A38)."
     ),
+    "pairwise": (
+        "P(θ_i > θ_j) klusterirobustista kovarianssista (A38): saman mallin tulokset samalla "
+        "osa-alueella ovat yksi rypäs, koska ne poikkeavat yhdessä. Normaaliapproksimaatio. "
+        "Simulaatiossa 30 parhaan mallin todennäköisyydet olivat varovaisia keskialueella (noin "
+        "65 % toteutui 72–73 %:ssa pareista), eikä muiden mallien todennäköisyyksiä ole "
+        "mitattu. Luku kuvaa tulosten epävarmuutta yhdellä kyvykkyysasteikolla, ei paremmuutta "
+        "yksittäisessä tehtävässä, eikä se korjaa kärjen valikoitumista (A31). Kahden ankkurin "
+        "järjestys on varma sopimuksesta."
+    ),
     "rank_interval": (
         "Mallin sija vertailluista malleista, kun θ:iden epävarmuus ja korrelaatiot otetaan "
         "huomioon (oletuksena 5.–95. persentiili, nimellisesti 90 %). Simulaatiossa väli kattoi "
@@ -170,6 +179,8 @@ PAGE_GUIDES: dict[str, str] = {
 - **Ryhmä ja sijaväli** (A38): ryhmän mallit eivät erotu sen parhaasta mallista. Leveä sijaväli
   tarkoittaa epävarmaa järjestystä. Kärjen ulkopuolella sijavälit ovat simulaation mukaan liian
   kapeita. Tyhjä: malli ei ole vertailussa.
+- **Kahden mallin ero:** todennäköisyys, että toinen malli on kyvykkäämpi, kun mallien virheiden
+  korrelaatio otetaan huomioon. Valittavana ovat vain vertailussa olevat mallit.
 - **Epävarma:** mallit, joiden SE ylittää asetuksen `max_theta_se` (oletuksena 1). Niiden θ on
   heikosti määrätty. Tyypillisesti tuloksia on vain muutama ja ne ovat heikosti erottelevista
   testeistä. Ne jätetään pois ennusteista.
