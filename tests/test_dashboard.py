@@ -290,6 +290,110 @@ def test_chart_builders(repo, project):
     assert len(charts.cost(monthly, hz, 0.1, "x").data) == 4
 
 
+# --- Mallien vertailu (A38) -------------------------------------------------------------
+
+
+def _comparison_case():
+    """Kuusi mallia: c yhdeltä osa-alueelta (NaN), d:n ja f:n CR3-SE (1.5 ja 3) yli rajan 1."""
+    models = pl.DataFrame({"model_id": ["e", "f", "d", "c", "b", "a"],
+                           "theta": [0.0, 7.0, 9.0, 8.0, 2.0, 2.1]})  # fmt: skip
+    cov = np.diag([0.01, 0.01, np.nan, 2.25, 0.01, 9.0])  # järjestys a, b, c, d, e, f
+    cov[2, :] = cov[:, 2] = np.nan
+    return models, (list("abcdef"), cov)
+
+
+def test_comparison_view_filters_and_counts():
+    ff = load_forecast()
+    models, cov = _comparison_case()
+    v = data.comparison(models, cov, True, ff)
+    assert v.result.model_ids == ["a", "b", "e"]
+    assert (v.n_single_domain, v.n_high_se) == (1, 2)
+    assert v.result.level == ff.comparison_level
+    assert list(v.result.tier) == [1, 1, 2]
+    strict = ff.model_copy(update={"comparison_level": 0.7})
+    assert list(data.comparison(models, cov, True, strict).result.tier) == [1, 2, 3]
+    assert data.comparison(models, cov, True, ff.model_copy(update={"max_theta_se": 2.0})
+                           ).result.model_ids == ["d", "a", "b", "e"]  # fmt: skip
+
+
+def test_comparison_view_is_absent_when_it_cannot_be_trusted():
+    ff = load_forecast()
+    models, cov = _comparison_case()
+    assert data.comparison(models, None, True, ff) is None
+    assert data.comparison(models, cov, False, ff) is None
+    assert data.comparison(models, cov, None, ff) is None
+    assert data.comparison(models.filter(pl.col("model_id") != "a"), cov, True, ff) is None
+    all_nan = (cov[0], np.full((6, 6), np.nan))
+    assert data.comparison(models, all_nan, True, ff) is None  # ei ValueError
+    one = cov[1].copy()
+    one[0, 0] = one[1, 1] = 9.0
+    assert data.comparison(models, (cov[0], one), True, ff) is None  # vain e jäljellä
+
+
+def test_with_comparison_columns():
+    models, cov = _comparison_case()
+    params = pl.DataFrame({"benchmark_id": ["x", "y", "z"], "domain": ["math", "coding", "math"]})
+    obs = pl.DataFrame({"model_id": list("aabbc"), "benchmark_id": list("xyxzx")})
+    view = data.comparison(models, cov, True, load_forecast())
+    t = data.with_comparison(models, view, obs, params)
+    assert t["model_id"].to_list() == models["model_id"].to_list()  # järjestys säilyy
+    rows = {r["model_id"]: r for r in t.to_dicts()}
+    assert rows["c"]["tier"] is None and rows["d"]["rank"] is None
+    assert (rows["a"]["rank"], rows["e"]["rank"]) == ("1–2", "3")
+    assert (rows["a"]["n_domains"], rows["b"]["n_domains"]) == (2, 1)
+    empty = data.with_comparison(models, None, obs, params)
+    assert empty["tier"].null_count() == empty["rank"].null_count() == 6
+    assert empty.columns[-3:] == ["n_domains", "tier", "rank"]
+
+
+def _models_page():
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "models.py"), default_timeout=120)
+    at.run()
+    assert not at.exception, at.exception
+    return at
+
+
+def test_models_page_shows_tiers_and_excluded_counts(project, tmp_path, monkeypatch):
+    root = tmp_path / "proj"
+    shutil.copytree(project["root"], root)
+    r = Repository.connect(root / "data" / "benchmark.duckdb")
+    ids, cov = r.get_theta_covariance(project["run_id"])
+    cov = np.eye(len(ids)) * 0.04
+    cov[:2, :] = cov[:, :2] = np.nan  # kaksi yhdeltä osa-alueelta, yksi liian epävarma
+    cov[5, 5] = 4.0
+    r.save_theta_covariance(project["run_id"], ids, cov)
+    r.close()
+    monkeypatch.setenv("FORECASTER_ROOT", str(root))
+    at = _models_page()
+    df = at.dataframe[0].value
+    n = len(ids) - 3
+    assert df["tier"].notna().sum() == df["rank"].notna().sum() == n
+    text = " ".join(c.value for c in at.caption)
+    assert f"on {n} mallia. Pois on jätetty 2, joiden tulokset" in text
+    assert "1, joiden klusterirobusti" in text
+
+
+@pytest.mark.parametrize("case", ["no_covariance", "not_converged", "old_schema"])
+def test_models_page_without_comparison(project, tmp_path, monkeypatch, case):
+    root = tmp_path / "proj"
+    shutil.copytree(project["root"], root)
+    r = Repository.connect(root / "data" / "benchmark.duckdb")
+    if case == "no_covariance":
+        r._run("DELETE FROM theta_covariance")
+    elif case == "not_converged":
+        r._run("UPDATE irt_runs SET converged = false WHERE domain = 'overall'")
+    else:
+        for t in COVARIANCE_TABLES:
+            r._run(f"DROP TABLE {t}")
+    r.close()
+    monkeypatch.setenv("FORECASTER_ROOT", str(root))
+    at = _models_page()
+    assert at.dataframe[0].value["tier"].isna().all()
+    assert any("Ryhmiä ja sijavälejä ei näytetä" in c.value for c in at.caption)
+
+
 # --- Hyväksymiskriteerit: sivut (Streamlit AppTest) ------------------------------------
 
 PAGES = ["overview", "models", "benchmarks", "costs", "simulator", "data_quality"]

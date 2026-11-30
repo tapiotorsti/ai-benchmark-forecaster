@@ -75,6 +75,21 @@ def benchmark_params(token, run_id: str, score_run_id: str | None = None) -> pl.
 
 
 @st.cache_resource(show_spinner=False)
+def _comparison_cached(token, run_id: str, level: float, max_se: float, seed: int):
+    """Asetukset ovat avaimessa, jotta niiden muutos mitätöi välimuistin."""
+    with _repo(token) as r:
+        cov = r.get_theta_covariance(run_id)
+        info = r.get_run_info(run_id)
+    ff = forecast_file()
+    return data.comparison(models(token, run_id, "overall"), cov, info and info["converged"], ff)
+
+
+def comparison(token, run_id: str) -> data.ComparisonView | None:
+    ff = forecast_file()
+    return _comparison_cached(token, run_id, ff.comparison_level, ff.max_theta_se, ff.seed)
+
+
+@st.cache_resource(show_spinner=False)
 def observations(token, exclude_outliers: bool) -> pl.DataFrame:
     with _repo(token) as r:
         return r.get_observation_matrix("overall", exclude_outliers=exclude_outliers)

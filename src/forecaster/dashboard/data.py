@@ -12,6 +12,7 @@ import numpy as np
 import polars as pl
 
 from forecaster.config import ForecastFile
+from forecaster.models.comparison import Comparison, compare_models
 from forecaster.models.forecaster import (
     ForecastConfig,
     add_months,
@@ -202,6 +203,65 @@ def with_saturation(params: pl.DataFrame, theta_max: float) -> pl.DataFrame:
     a = params["discrimination_a"].to_numpy()
     b = params["difficulty_b"].to_numpy()
     return params.with_columns(saturation=pl.Series(1 / (1 + np.exp(-a * (theta_max - b)))))
+
+
+# --- Mallien vertailu (A38) ----------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ComparisonView:
+    """Vertailu ja siitä pois jätettyjen mallien määrät syittäin."""
+
+    result: Comparison
+    n_single_domain: int
+    n_high_se: int
+
+
+def comparison(
+    models: pl.DataFrame,
+    cov: tuple[list[str], np.ndarray] | None,
+    converged: bool | None,
+    ff: ForecastFile,
+) -> ComparisonView | None:
+    """Vertailu overall-ajon malleista. SE-raja koskee CR3-keskivirhettä kuten validoinnissa.
+    None: kovarianssia ei ole, ajo ei konvergoinut tai vertailtavia malleja on alle kaksi."""
+    if cov is None or not converged:
+        return None
+    ids, c = cov
+    theta = dict(models.select("model_id", "theta").iter_rows())
+    if not set(ids) <= set(theta):
+        return None
+    var = np.diag(c)
+    finite = np.isfinite(var)
+    n_kept = int((finite & (var <= ff.max_theta_se**2)).sum())
+    if n_kept < 2:
+        return None
+    th = np.array([theta[m] for m in ids])
+    cmp = compare_models(ids, th, c, ff.comparison_level, ff.max_theta_se, ff.seed)
+    return ComparisonView(cmp, int((~finite).sum()), int(finite.sum()) - len(cmp.model_ids))
+
+
+def with_comparison(
+    models: pl.DataFrame, view: ComparisonView | None, obs: pl.DataFrame, params: pl.DataFrame
+) -> pl.DataFrame:
+    """Sarakkeet tier, rank ("4–9") ja n_domains. tier ja rank ovat null malleille, jotka eivät
+    ole vertailussa."""
+    n_dom = (
+        obs.join(params.select("benchmark_id", "domain"), on="benchmark_id")
+        .group_by("model_id")
+        .agg(n_domains=pl.col("domain").n_unique().cast(pl.Int64))
+    )
+    out = models.join(n_dom, on="model_id", how="left", maintain_order="left")
+    if view is None:
+        return out.with_columns(
+            tier=pl.lit(None, dtype=pl.Int64), rank=pl.lit(None, dtype=pl.String)
+        )
+    c = view.result
+    ranks = [
+        str(lo) if lo == hi else f"{lo}–{hi}" for lo, hi in zip(c.rank_lo, c.rank_hi, strict=True)
+    ]
+    df = pl.DataFrame({"model_id": c.model_ids, "tier": c.tier.astype(np.int64), "rank": ranks})
+    return out.join(df, on="model_id", how="left", maintain_order="left")
 
 
 # --- Kustannukset -------------------------------------------------------------------------

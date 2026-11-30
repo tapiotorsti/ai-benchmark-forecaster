@@ -26,6 +26,24 @@ TERMS: dict[str, str] = {
         "testeistä. Noin kolmanneksella osa tuloksista on arvausrajalla, ja suurin SE on "
         "tällainen tapaus. Mallit jätetään pois ennusteista (A18)."
     ),
+    "tier": (
+        "Ryhmä alkaa sen parhaasta mallista ja jatkuu ensimmäiseen siitä erottuvaan malliin "
+        "(P vähintään asetus comparison_level, oletuksena 0.95). Erottamattomuus ei ole "
+        "transitiivista, joten raja on osin sopimus: eri ryhmien mallit voivat olla "
+        "erottamattomia. Tyhjä: malli ei ole vertailussa, koska sen tulokset ovat yhdeltä "
+        "osa-alueelta tai sen CR3-keskivirhe on liian suuri (A38)."
+    ),
+    "rank_interval": (
+        "Mallin sija vertailluista malleista, kun θ:iden epävarmuus ja korrelaatiot otetaan "
+        "huomioon (oletuksena 5.–95. persentiili, nimellisesti 90 %). Simulaatiossa väli kattoi "
+        "oikean sijan 30 parhaalla mallilla 93–94 %:ssa, kaikilla vertailluilla malleilla "
+        "87–89 %:ssa ja kahden osa-alueen malleilla noin 84–85 %:ssa tapauksista, eli kärjen "
+        "ulkopuolella väli on liian kapea (A38)."
+    ),
+    "n_domains": (
+        "Osa-alueet, joilta mallilla on tuloksia (poistetut poikkeamat pois lukien). Kun niitä "
+        "on kaksi, vertailun epävarmuus on arvioitu vain kahdesta ryppäästä ja on siksi epätarkka."
+    ),
     "frontier": (
         "Rintama (Pareto): malli, jonka θ ylitti kaikkien aiemmin julkaistujen mallien θ:n. "
         "Saman päivän julkaisuista vain paras."
@@ -147,8 +165,11 @@ PAGE_GUIDES: dict[str, str] = {
   - Osa-alueiden θ on laskettu kokonaisasteikon testiparametreilla.
 """,
     "models": """
-- **Taulukko:** mallien kyvykkyys θ ja sen keskivirhe SE. Kahden mallin järjestys on epävarma,
-  jos niiden θ-ero on SE:iden suuruusluokkaa.
+- **Taulukko:** mallien kyvykkyys θ ja sen keskivirhe SE. Älä päättele
+  kahden mallin järjestystä SE:istä, sillä mallien virheet korreloivat.
+- **Ryhmä ja sijaväli** (A38): ryhmän mallit eivät erotu sen parhaasta mallista. Leveä sijaväli
+  tarkoittaa epävarmaa järjestystä. Kärjen ulkopuolella sijavälit ovat simulaation mukaan liian
+  kapeita. Tyhjä: malli ei ole vertailussa.
 - **Epävarma:** mallit, joiden SE ylittää asetuksen `max_theta_se` (oletuksena 1). Niiden θ on
   heikosti määrätty. Tyypillisesti tuloksia on vain muutama ja ne ovat heikosti erottelevista
   testeistä. Ne jätetään pois ennusteista.

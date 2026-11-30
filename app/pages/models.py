@@ -15,6 +15,10 @@ max_se = ui.forecast_file().max_theta_se
 models = ui.models(token, run_id, "overall").with_columns(
     uncertain=pl.col("theta_se").fill_null(0.0) > max_se
 )
+cmp = ui.comparison(token, run_id)
+models = data.with_comparison(
+    models, cmp, ui.observations(token, exclude_outliers=True), ui.benchmark_params(token, run_id)
+)
 
 q = st.text_input("Hae mallia", placeholder="esim. claude, gpt-5, llama")
 shown = models
@@ -30,11 +34,14 @@ ui.table(
         "release_date",
         "theta",
         "theta_se",
+        "tier",
+        "rank",
         "uncertain",
         "n_benchmarks",
+        "n_domains",
         "is_open_weights",
     ),
-    ["display_name", "theta", "theta_se", "uncertain"],
+    ["display_name", "theta", "theta_se", "tier", "rank"],
     "models",
     alt="Mallien kyvykkyys ja keskivirhe",
     height=360,
@@ -44,8 +51,11 @@ ui.table(
         "release_date": "Julkaistu",
         "theta": st.column_config.NumberColumn("θ", format="%.2f", help=term("theta")),
         "theta_se": st.column_config.NumberColumn("SE", format="%.2f", help=term("theta_se")),
+        "tier": st.column_config.NumberColumn("Ryhmä", help=term("tier")),
+        "rank": st.column_config.TextColumn("Sijaväli", help=term("rank_interval")),
         "uncertain": st.column_config.CheckboxColumn("Epävarma", help=term("uncertain")),
         "n_benchmarks": "Benchmarkeja",
+        "n_domains": st.column_config.NumberColumn("Osa-alueita", help=term("n_domains")),
         "is_open_weights": "Avoimet painot",
     },
 )
@@ -53,6 +63,17 @@ st.caption(
     f"{shown.height} / {models.height} mallia, järjestetty θ:n mukaan. "
     f"Epävarmoja (SE > {max_se:g}): {int(models['uncertain'].sum())}."
 )
+if cmp is None:
+    st.caption(
+        "Ryhmiä ja sijavälejä ei näytetä: ajolle ei ole tallennettu kovarianssia, ajo ei "
+        "konvergoinut tai vertailtavia malleja on alle kaksi."
+    )
+else:
+    st.caption(
+        f"Ryhmissä ja sijaväleissä on {len(cmp.result.model_ids)} mallia. Pois on jätetty "
+        f"{cmp.n_single_domain}, joiden tulokset ovat yhdeltä osa-alueelta, ja "
+        f"{cmp.n_high_se}, joiden klusterirobusti keskivirhe (CR3) on yli {max_se:g}."
+    )
 
 st.subheader("Mallikohtainen näkymä")
 names = dict(zip(models["display_name"], models["model_id"], strict=True))
