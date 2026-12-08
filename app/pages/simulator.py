@@ -14,6 +14,7 @@ st.markdown(
     "Tulosta verrataan tallennettuun ajoon. Tietokantaan ei kirjoiteta."
 )
 ui.page_guide("simulator")
+ui.license_note()  # ennen st.stop()-kohtia: näkyy myös ennen uudelleensovitusta
 token = ui.require_db()
 run_id = ui.overall_run(token)
 models = ui.models(token, run_id, "overall")

@@ -48,6 +48,12 @@ class Paths(_Strict):
     def db_path(self) -> Path:
         return self.data_dir / "benchmark.duckdb"
 
+    @property
+    def public_db_path(self) -> Path:
+        """Julkisen version kanta (`forecaster export-public`). Erillinen
+        polku, jotta julkaisuhaaran tiedosto ei koskaan ylikirjoita paikallista kantaa."""
+        return self.root / "public" / "benchmark.duckdb"
+
 
 def find_project_root(start: Path | None = None) -> Path:
     """Projektin juuri: ympäristömuuttuja tai lähin `pyproject.toml` ylöspäin."""

@@ -67,6 +67,7 @@ Projekti kokoaa AI-mallien benchmark-tulokset DuckDB:hen, sijoittaa mallit yhtei
 - `POLARS_MAX_THREADS=1` on pakollinen ennen polarsin tuontia (A22), muuten prosessi kaatuu Streamlitin säikeissä. Älä poista asetusta `app/dashboard.py`:stä, CLI:stä tai `tests/conftest.py`:stä.
 - Välimuisti käyttää `st.cache_resource`a. Avaimena on kannan muokkausaika, joten uusi `fit` tai `ingest` mitätöi välimuistin. Älä muokkaa välimuistista saatuja olioita paikallaan.
 - Sivutestit (`tests/test_dashboard.py`) käyttävät Streamlitin `AppTest`ia synteettisellä tiedostokannalla.
+- Julkinen versio: `forecaster export-public` → `public/benchmark.duckdb`, julkaisu `scripts/publish_public.py` haaraan `public-data` (Streamlit Community Cloud, pusku vain käsin `--push`). Uusi taulu lisätään joko `PUBLIC_EXPORT_TABLES`- tai `PUBLIC_EXPORT_EXCLUDED`-luetteloon (`repository.py`). Hintoihin perustuva sivu lisätään joukkoon `LOCAL_ONLY_PAGES` (`ui.py`). Julkiseen kantaan saa viedä vain dataa, jonka lisenssi sallii julkaisun. Julkisen tilan tekstit ("vain Epoch AI:n data", lisenssiteksti) olettavat, että kaikki tulokset tulevat Epochilta; vienti pysähtyy muuhun tuloslähteeseen, ja uuden lähteen kanssa tekstit ja vienti päivitetään yhdessä.
 
 ## Päivitys ja CI (K7)
 - `forecaster update` (`src/forecaster/update.py`) ajaa koko putken ja tallentaa tuloksen tauluun `pipeline_runs`. Se ajetaan omalla koneella ajastettuna (`scripts/schedule_update.ps1`), ei GitHub Actionsissa (A23). Actions ajaa vain lintin ja testit (`.github/workflows/ci.yml`).

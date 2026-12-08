@@ -17,6 +17,11 @@ data/raw/*
 !data/raw/.gitkeep
 data/*.duckdb
 data/*.duckdb.wal
+# Julkinen vientikanta (forecaster export-public) julkaistaan vain public-data-haarassa
+# (scripts/publish_public.py, työkansio data/public_site)
+public/
+data/public_site/
+data/public_export.duckdb
 # Päivitysajojen lokit (voivat sisältää paikallisia polkuja virheilmoituksissa)
 data/logs/
 *.parquet

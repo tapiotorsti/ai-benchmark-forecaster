@@ -27,6 +27,38 @@ SCHEMA_VERSION = 4
 ADDITIVE_MIGRATIONS_FROM = {1, 2, 3}
 EPSILON = 1e-3  # määrittely 4.1
 
+# Julkinen kanta: vain Epoch AI:n aineisto (CC BY 4.0) ja siitä johdetut
+# tulokset. Taulu → WHERE-ehto (None = kaikki rivit), viiteavainten mukaisessa järjestyksessä.
+# Jokainen skeeman taulu on joko tässä tai joukossa PUBLIC_EXPORT_EXCLUDED (testi valvoo), jotta
+# uusi taulu ei päädy julkiseen kantaan huomaamatta.
+PUBLIC_EXPORT_TABLES: dict[str, str | None] = {
+    "models": None,  # malliluettelo tulee Epochin metatiedoista
+    "benchmarks": None,
+    "model_aliases": "source_name = 'epoch_ai'",
+    "evaluations": "source_name = 'epoch_ai'",
+    "irt_runs": None,
+    "capability_scores": None,
+    "benchmark_irt_params": None,
+    # vain kyvykkyysennusteet: ei kustannusennusteita eikä niiden backtestejä
+    "forecast_runs": "split_part(run_id, ':', 2) IN "
+    "('capability', 'prospective', 'backtest_capability', 'backtest_rolling')",
+    "theta_covariance": None,
+    "benchmark_irt_covariance": None,
+}
+# model_prices: llm-prices (ei lisenssiä) ja OpenRouter (käyttöehdot kieltävät jakamisen).
+# pipeline_runs ja ingest-loki: ylläpitonäkymä (Datan laatu -sivu ei ole julkisessa versiossa),
+# ja hälytyksissä ja tuntemattomissa nimissä on hintalähteiden mallinimiä.
+PUBLIC_EXPORT_EXCLUDED = {
+    "schema_version",
+    "model_prices",
+    "pipeline_runs",
+    "ingest_runs",
+    "ingest_quarantine",
+    "ingest_unknown_names",
+}
+# Julkisessa kannassa ei saa esiintyä näitä merkkijonoja (tarkistetaan viennin lopuksi).
+PUBLIC_FORBIDDEN_TEXT = ("llm_prices", "openrouter", "blended_cost")
+
 
 class SchemaVersionError(RuntimeError):
     pass
@@ -761,3 +793,78 @@ class Repository:
             )
         ]
         return {t: self._one(f"SELECT count(*) FROM {t}")[0] for t in tables}
+
+    # --- Julkinen kanta ------------------------------------------------
+
+    def export_public(self, src_path: Path | str) -> dict[str, int]:
+        """Kopioi lähdekannasta julkaistavissa oleva osa tähän (uuteen, tyhjään) kantaan.
+
+        Ks. PUBLIC_EXPORT_TABLES. Lisää taulun public_export (vientiaika), josta dashboard
+        tunnistaa julkisen tilan. Palauttaa rivimäärät tauluittain. Virhe, jos kohde ei ole
+        tyhjä, lähteen skeemaversio poikkeaa tai tulokseen jää hintalähteiden nimiä.
+        """
+        if self.schema_version() is not None:
+            raise ValueError("Julkisen kannan vienti vaatii tyhjän kohdekannan")
+        self.init_db()
+        path = str(Path(src_path).resolve()).replace("'", "''")
+        self._run(f"ATTACH '{path}' AS src (READ_ONLY)")
+        try:
+            src_version = self._one("SELECT max(version) FROM src.schema_version")[0]
+            if src_version != SCHEMA_VERSION:
+                raise SchemaVersionError(
+                    f"Lähdekanta on skeemaversiossa {src_version}, koodi {SCHEMA_VERSION}"
+                )
+            # IRT-ajot ja ennusteet kopioidaan kokonaan, ja julkisen version tekstit sanovat
+            # "vain Epoch AI:n data": muu tuloslähde tekisi molemmista vääriä.
+            other = [r[0] for r in self._run(
+                "SELECT DISTINCT source_name FROM src.evaluations "
+                "WHERE source_name <> 'epoch_ai' ORDER BY 1"
+            )]  # fmt: skip
+            if other:
+                raise ValueError(
+                    f"Lähdekannassa on muita tuloslähteitä kuin Epoch AI ({', '.join(other)}). "
+                    "IRT-ajot on sovitettu myös niillä, joten julkista kantaa ei viedä."
+                )
+            with self.transaction():
+                for table, where in PUBLIC_EXPORT_TABLES.items():
+                    cond = f" WHERE {where}" if where else ""
+                    self._run(f"INSERT INTO main.{table} BY NAME SELECT * FROM src.{table}{cond}")
+                self._run(
+                    "CREATE TABLE main.public_export (exported_at TIMESTAMP NOT NULL, "
+                    "schema_version INTEGER NOT NULL)"
+                )
+                self._run(
+                    "INSERT INTO main.public_export VALUES (CURRENT_TIMESTAMP::TIMESTAMP, ?)",
+                    [SCHEMA_VERSION],
+                )
+        finally:
+            self._run("DETACH src")
+        self._check_public_text()
+        return {t: self._one(f"SELECT count(*) FROM main.{t}")[0] for t in PUBLIC_EXPORT_TABLES}
+
+    def _check_public_text(self) -> None:
+        """Varmistus: mikään merkkijonosarake ei mainitse hintalähdettä."""
+        cols = self._run(
+            "SELECT table_name, column_name FROM information_schema.columns "
+            "WHERE table_catalog = current_database() AND table_schema = 'main' "
+            "AND data_type = 'VARCHAR'"
+        )
+        for table, col in cols:
+            for text in PUBLIC_FORBIDDEN_TEXT:
+                n = self._one(
+                    f'SELECT count(*) FROM main.{table} WHERE "{col}" ILIKE ?', [f"%{text}%"]
+                )[0]
+                if n:
+                    raise ValueError(f"Julkiseen kantaan jäi '{text}': {table}.{col} ({n} riviä)")
+
+    def public_export_info(self) -> dict | None:
+        """Julkisen kannan vientitiedot, tai None, jos kanta on tavallinen (ei julkinen)."""
+        if not self.has_table("public_export"):
+            return None
+        row = self._one(
+            "SELECT exported_at, schema_version, (SELECT max(created_at) FROM irt_runs "
+            "WHERE domain = 'overall') FROM public_export LIMIT 1"
+        )
+        if row is None:
+            return None
+        return {"exported_at": row[0], "schema_version": row[1], "irt_at": row[2]}

@@ -46,6 +46,7 @@ pytest -m slow              # Monte Carlo -validoinnit (~30 s)
 | `backtest-vintage` | valmis: ajankohtaan sidottu backtest. IRT sovitetaan jokaiselle lähtöpäivälle uudelleen vain niillä tuloksilla, jotka olivat Epochin datapaketissa sinä päivänä (arkistoidut tilannekuvat Internet Archivesta, ladataan kansioon `data/raw/epoch_ai_archive/`), ja tulosta verrataan tavalliseen backtestiin. Kirjoittaa `docs/backtest_ajankohta.md`. `--origins auto` (oletus: lähtöpäivinä tilannekuvien päivät) tai `3,6,9` (kk taaksepäin; tilannekuva voi silloin olla viikkoja vanha), `--no-fetch`, `--n-boot` |
 | `dashboard` | valmis: Streamlit-sovellus, jossa on 6 sivua: Yleiskuva, Mallit, Benchmarkit, Kustannukset, Simulaattori ja Datan laatu. Vaatii `fit`-ajon. Tietokanta avataan vain lukutilassa. Päivitysten hälytykset näkyvät jokaisen sivun yläreunassa. `--port`, `--address` |
 | `update` | valmis: koko päivitys yhdellä komennolla: haku, tuonti, IRT (kokonaisuus ja osa-alueet), ennusteet ja tarkistukset. Hälyttää, jos haku tai tuonti kaatuu, tulee uusia tunnistamattomia nimiä tai IRT ei konvergoi. Paluukoodi 1 kriittisestä virheestä. Loki: `data/logs/` |
+| `export-public` | valmis: vie julkaistavan osan kannasta tiedostoon `public/benchmark.duckdb` (ks. [Julkinen dashboard](#julkinen-dashboard)). `--out` |
 
 ## Automaattinen päivitys
 
@@ -72,13 +73,22 @@ Dashboard kuuntelee oletuksena vain omaa konetta (`127.0.0.1:8501`). Omille lait
 
 Pysäytys: dashboard suljetaan painamalla Ctrl+C sen ikkunassa, ja jako lopetetaan komennolla `tailscale serve reset`. Käynnissä oleva dashboard vie noin 0,5 GB muistia eikä tyhjäkäynnillä kuormita prosessoria. Laskenta tapahtuu vain sivuja avattaessa: yleiskuvan ensimmäinen lataus kestää noin 13 s ja simulaattorin sovitus noin 5 s.
 
+## Julkinen dashboard
+
+Dashboardista on julkaistavissa versio, jossa on vain Epoch AI:n data (CC BY 4.0) ja siitä lasketut tulokset: kyvykkyysasteikko, rintamaennuste, mallien vertailu, benchmarkit ja simulaattori. Siinä ei ole hintoja, kustannusennusteita eikä Datan laatu -sivua (ks. [Data ja lisenssit](#data-ja-lisenssit)).
+
+- `forecaster export-public` kirjoittaa julkisen kannan tiedostoon `public/benchmark.duckdb`. Mukana ovat Epochin tulokset, aliakset ja metatiedot (mallit, testit) sekä niistä lasketut IRT-ajot, θ-kovarianssi ja kyvykkyysennusteet backtesteineen ja toteumaseurantoineen. Vienti kopioi vain sallitut taulut (`PUBLIC_EXPORT_TABLES`). Se pysähtyy virheeseen, jos kannassa on muita tuloslähteitä kuin Epoch AI tai jos jossain tekstisarakkeessa esiintyy hintalähteen tunniste (`llm_prices`, `openrouter`) tai `blended_cost`.
+- Dashboard käyttää julkista kantaa, kun paikallista kantaa `data/benchmark.duckdb` ei ole, ja piilottaa silloin Kustannukset- ja Datan laatu -sivut.
+- `python scripts/publish_public.py` rakentaa haaran `public-data` (main + julkinen kanta + `requirements.txt`) erilliseen työkansioon `data/public_site`. `--push` puskee haaran GitHubiin. Haarassa on aina vain yksi datacommit mainin päällä, joten pusku korvaa edellisen (`--force`).
+- Streamlit Community Cloud: haara `public-data`, pääskripti `app/dashboard.py`, Python 3.12.
+
 ## Data ja lisenssit
 
 Koodi on MIT-lisensoitu (ks. [LICENSE](LICENSE)). Repo ei sisällä ladattua dataa; se haetaan komennolla `forecaster ingest all` kansioon `data/` (ei versionhallinnassa).
 
 | Lähde | Käyttö | Lisenssi |
 |---|---|---|
-| [Epoch AI](https://epoch.ai/data) | benchmark-tulokset, mallien metatiedot | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Diagnostiikkaraportit (`docs/irt_diagnostiikka.md`, `docs/datakokeilu_epoch_ai.md`, `docs/validointi.md`) on johdettu tästä datasta (normalisointi, aggregointi, IRT-sovitus), ja lähdemaininta on jokaisen raportin alussa |
+| [Epoch AI](https://epoch.ai/data) | benchmark-tulokset, mallien metatiedot | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Diagnostiikkaraportit (`docs/irt_diagnostiikka.md`, `docs/datakokeilu_epoch_ai.md`, `docs/validointi.md`) on johdettu tästä datasta (normalisointi, aggregointi, IRT-sovitus), ja lähdemaininta on jokaisen raportin alussa. Julkinen kanta (haara `public-data`) sisältää tämän datan ja siitä lasketut tulokset, ja julkinen dashboard mainitsee lähteen jokaisella sivulla |
 | [Internet Archive](https://web.archive.org/) | Epochin datapaketin vanhat versiot (`backtest-vintage`) | sama data kuin yllä (Epoch AI, CC BY 4.0). Arkistosta käytetään vain tietoa siitä, mitkä tulokset olivat julkaistuja kunakin päivänä. `docs/backtest_ajankohta.md` on johdettu tästä datasta, ja lähdemaininta on raportin alussa |
 | [OpenRouter](https://openrouter.ai/) | nykyhinnat (API) | [käyttöehdot](https://openrouter.ai/terms): ehdot kieltävät tietojen automaattisen keräämisen ja kopioinnin sekä aineiston siirron muille (kohdat 7 ja 12). Siksi kerättyjä hintoja ei julkaista, ja ne pysyvät paikallisessa kannassa. Ehdot eivät mainitse suoraan johdettuja tilastoja |
 | [simonw/llm-prices](https://github.com/simonw/llm-prices) | hintahistoria | **ei lisenssiä**, joten vain paikalliseen käyttöön. Siksi `docs/ennusteet.md` generoidaan paikallisesti eikä se ole repossa, eikä dashboardia julkaista verkkoon tällä datalla |

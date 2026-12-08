@@ -17,7 +17,9 @@ def pick_anchors(data: SyntheticData) -> dict[str, float]:
     return {lo[1]: lo[0], hi[1]: hi[0]}
 
 
-def seed_repo(data: SyntheticData, obs=None, path=":memory:") -> Repository:
+def seed_repo(
+    data: SyntheticData, obs=None, path=":memory:", source_name: str = "synthetic"
+) -> Repository:
     """Kanta (oletus muistinvarainen): benchmarkit vuorotellen coding/math, mallit
     julkaisujärjestyksessä."""
     obs = data.obs if obs is None else obs
@@ -42,7 +44,7 @@ def seed_repo(data: SyntheticData, obs=None, path=":memory:") -> Repository:
     )  # fmt: skip
     repo.upsert_evaluations(
         [
-            EvaluationRow(model_id=m, benchmark_id=j, raw_score=y, source_name="synthetic")
+            EvaluationRow(model_id=m, benchmark_id=j, raw_score=y, source_name=source_name)
             for m, j, y in obs.select("model_id", "benchmark_id", "y").iter_rows()
         ]
     )

@@ -61,6 +61,7 @@ pytest -m slow              # Monte Carlo validations (~30 s)
 | `backtest-vintage` | Point-in-time backtest. The IRT model is refitted for every origin using only the results that were in Epoch's data package on that day (archived snapshots from the Internet Archive, downloaded to `data/raw/epoch_ai_archive/`), and the result is compared with the ordinary backtest. Writes `docs/backtest_ajankohta.md`. Options: `--origins auto` (default: the snapshot dates are the origins) or `3,6,9` (months back; the snapshot can then be weeks old), `--no-fetch`, `--n-boot`. |
 | `dashboard` | Streamlit app with six pages. Requires a `fit` run. Opens the database read-only and shows update alerts at the top of every page. Options: `--port`, `--address`. |
 | `update` | The full pipeline in one command: fetch, import, IRT (overall and per domain), forecasts and health checks. Alerts on failed fetches or imports, new unrecognised model names and non-converging fits. Exit code 1 on a critical failure. Logs: `data/logs/`. |
+| `export-public` | Exports the publishable part of the database to `public/benchmark.duckdb` (see [Public dashboard](#public-dashboard)). Option: `--out`. |
 
 ## Automatic updates
 
@@ -89,13 +90,22 @@ By default the dashboard listens only on the local machine (`127.0.0.1:8501`). T
 
 To stop, press Ctrl+C in the dashboard window and run `tailscale serve reset`. A running dashboard uses about 0.5 GB of memory and no CPU while idle. Work happens only when pages load: the first overview load takes about 13 s, and a simulator refit about 5 s.
 
+## Public dashboard
+
+A version of the dashboard can be published that contains only Epoch AI data (CC BY 4.0) and the results computed from it: the capability scale, the frontier forecast, model comparisons, benchmarks and the simulator. It has no prices, no cost forecasts and no data quality page (see [Data and licences](#data-and-licences)).
+
+- `forecaster export-public` writes the public database to `public/benchmark.duckdb`. It contains Epoch's results, aliases and metadata (models, benchmarks), plus the IRT runs, the θ covariance and the capability forecasts computed from them, with their backtests and forecast tracking. The export copies only the allowed tables (`PUBLIC_EXPORT_TABLES`). It stops with an error if the database holds results from any source other than Epoch AI, or if any text column contains a price-source identifier (`llm_prices`, `openrouter`) or `blended_cost`.
+- The dashboard uses the public database when the local database `data/benchmark.duckdb` does not exist, and then hides the Costs and Data quality pages.
+- `python scripts/publish_public.py` builds the `public-data` branch (main + the public database + `requirements.txt`) in a separate working folder, `data/public_site`. `--push` pushes the branch to GitHub. The branch always holds a single data commit on top of main, so each push replaces the previous one (`--force`).
+- Streamlit Community Cloud: branch `public-data`, main file `app/dashboard.py`, Python 3.12.
+
 ## Data and licences
 
 The code is MIT-licensed (see [LICENSE](LICENSE)). The repository contains no downloaded data. Data is fetched with `forecaster ingest all` (or `update`) into `data/`, which is not version-controlled.
 
 | Source | Used for | Licence / terms |
 |---|---|---|
-| [Epoch AI](https://epoch.ai/data) | benchmark results, model metadata | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The diagnostic reports (`docs/irt_diagnostiikka.md`, `docs/datakokeilu_epoch_ai.md`, `docs/validointi.md`) are derived from this data (normalised, aggregated, IRT-fitted), and each one carries an attribution at the top. |
+| [Epoch AI](https://epoch.ai/data) | benchmark results, model metadata | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The diagnostic reports (`docs/irt_diagnostiikka.md`, `docs/datakokeilu_epoch_ai.md`, `docs/validointi.md`) are derived from this data (normalised, aggregated, IRT-fitted), and each one carries an attribution at the top. The public database (branch `public-data`) contains this data and the results computed from it, and the public dashboard credits the source on every page. |
 | [Internet Archive](https://web.archive.org/) | earlier versions of Epoch's data package (`backtest-vintage`) | The same data as above (Epoch AI, CC BY 4.0). The archive is used only to tell which results were published on a given day. `docs/backtest_ajankohta.md` is derived from this data and carries an attribution at the top. |
 | [OpenRouter](https://openrouter.ai/) | current prices (API) | [Terms of service](https://openrouter.ai/terms). The terms prohibit automated collection and copying of information and transferring the materials to others (sections 7 and 12). Collected prices are therefore not published and stay in the local database. The terms do not explicitly address derived statistics. |
 | [simonw/llm-prices](https://github.com/simonw/llm-prices) | price history | **No licence**, so local use only. For this reason `docs/ennusteet.md` is generated locally and kept out of the repository, and the dashboard is not published online with this data. |

@@ -540,6 +540,42 @@ def update(
         raise typer.Exit(code=1)
 
 
+@app.command("export-public")
+def export_public(
+    out: Annotated[
+        Path | None,
+        typer.Option(help="Kohdetiedosto (oletus: public/benchmark.duckdb projektin juuressa)"),
+    ] = None,
+    root: RootOption = None,
+) -> None:
+    """Vie julkaistava osa kannasta: vain Epoch AI -data ja siitä johdetut tulokset.
+
+    Ei hintoja, kustannusennusteita eikä päivityslokia. Dashboard tunnistaa
+    viedyn kannan ja piilottaa Kustannukset- ja Datan laatu -sivut. Kohde korvataan.
+    """
+    from forecaster.db.repository import Repository, SchemaVersionError
+
+    paths = get_paths(root)
+    target = out or paths.public_db_path
+    if target.resolve() == paths.db_path.resolve():
+        typer.secho("Kohde ei voi olla lähdekanta.", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1)
+    tmp = target.with_name(target.name + ".tmp")
+    tmp.unlink(missing_ok=True)
+    try:
+        with Repository.connect(tmp) as repo:
+            counts = repo.export_public(paths.db_path)
+    except (SchemaVersionError, ValueError) as exc:
+        tmp.unlink(missing_ok=True)
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+    tmp.replace(target)
+    typer.echo(f"Julkinen kanta: {target} ({target.stat().st_size / 1e6:.1f} Mt)")
+    for table, n in counts.items():
+        typer.echo(f"  {table:<26} {n}")
+    typer.secho("OK", fg=typer.colors.GREEN)
+
+
 @app.command()
 def dashboard(
     port: Annotated[int, typer.Option(help="Portti")] = 8501,

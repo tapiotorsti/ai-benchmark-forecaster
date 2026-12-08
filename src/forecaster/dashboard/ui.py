@@ -30,9 +30,15 @@ def paths() -> Paths:
     return get_paths(Path(root) if root else None)
 
 
+def db_path() -> Path:
+    """Paikallinen kanta, tai julkinen kanta, jos paikallista ei ole (Streamlit Cloud)."""
+    p = paths()
+    return p.public_db_path if not p.db_path.exists() and p.public_db_path.exists() else p.db_path
+
+
 def db_token() -> tuple[str, float]:
     """(polku, muokkausaika) – muuttuu, kun kantaan kirjoitetaan."""
-    p = paths().db_path
+    p = db_path()
     mtimes = [f.stat().st_mtime for f in (p, p.with_name(p.name + ".wal")) if f.exists()]
     return str(p), max(mtimes, default=0.0)
 
@@ -48,6 +54,37 @@ def require_db() -> tuple[str, float]:
                  "ja `forecaster fit`.")  # fmt: skip
         st.stop()
     return token
+
+
+@st.cache_resource(show_spinner=False)
+def _public_info_cached(token) -> dict | None:
+    with _repo(token) as r:
+        return r.public_export_info()
+
+
+# Sivut: tiedosto (app/pages/) → (otsikko, ikoni). Julkisesta versiosta pois hintasivu ja
+# ylläpitosivu.
+PAGES = {
+    "overview.py": ("Yleiskuva", ":material/show_chart:"),
+    "models.py": ("Mallit", ":material/smart_toy:"),
+    "benchmarks.py": ("Benchmarkit", ":material/quiz:"),
+    "costs.py": ("Kustannukset", ":material/payments:"),
+    "simulator.py": ("Simulaattori", ":material/tune:"),
+    "data_quality.py": ("Datan laatu", ":material/fact_check:"),
+}
+LOCAL_ONLY_PAGES = {"costs.py", "data_quality.py"}
+
+
+def page_files(public: bool) -> dict[str, tuple[str, str]]:
+    return {f: v for f, v in PAGES.items() if not (public and f in LOCAL_ONLY_PAGES)}
+
+
+def public_info() -> dict | None:
+    """Julkisen kannan vientitiedot, tai None (paikallinen kanta tai ei kantaa).
+
+    Julkisessa tilassa ei ole hintoja eikä ylläpitosivuja."""
+    token = db_token()
+    return None if token[1] == 0.0 else _public_info_cached(token)
 
 
 @st.cache_resource(show_spinner=False)
@@ -178,6 +215,14 @@ def status_banner() -> None:
     token = db_token()
     if token[1] == 0.0:
         return
+    if (pub := public_info()) is not None:
+        st.caption(
+            "Julkinen versio: vain Epoch AI:n benchmark-data, ei hintoja eikä "
+            "kustannusennusteita. "
+            + (f"IRT-sovitus {pub['irt_at']:%Y-%m-%d}, " if pub["irt_at"] else "")
+            + f"julkinen kanta viety {pub['exported_at']:%Y-%m-%d}."
+        )
+        return
     show = {
         "critical": lambda m: st.error(m, icon=":material/error:"),
         "warning": lambda m: st.warning(m, icon=":material/warning:"),
@@ -242,6 +287,14 @@ def page_guide(page: str) -> None:
 
 
 def license_note() -> None:
+    if public_info() is not None:
+        st.caption(
+            "Data: Epoch AI, https://epoch.ai/data, lisenssi CC BY 4.0 "
+            "(https://creativecommons.org/licenses/by/4.0/). Tulokset on normalisoitu, ja "
+            "θ-arvot, ennusteet ja vertailut on laskettu tästä datasta (IRT-sovitus). "
+            "θ-asteikko: GPT-4 (kesäkuu 2023) = 0, GPT-5 = 3.5."
+        )
+        return
     st.caption(
         "Data: Epoch AI (CC BY 4.0), OpenRouter, simonw/llm-prices (ei lisenssiä – vain "
         "paikalliseen käyttöön). θ-asteikko: GPT-4 (kesäkuu 2023) = 0, GPT-5 = 3.5."
