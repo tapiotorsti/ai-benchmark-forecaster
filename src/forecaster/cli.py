@@ -22,6 +22,7 @@ from forecaster.config import (
     load_benchmarks,
     load_epoch_benchmarks,
     load_model_aliases,
+    load_vendor_prices,
 )
 
 app = typer.Typer(
@@ -73,6 +74,7 @@ def check_config(root: RootOption = None) -> None:
         anchors = load_anchors(paths)
         epoch = load_epoch_benchmarks(paths)
         aliases = load_model_aliases(paths)
+        vendor = load_vendor_prices(paths)
         check_benchmark_id_conflicts(benchmarks, epoch)
     except (FileNotFoundError, ValidationError, ValueError) as exc:
         typer.secho(f"Konfiguraatio virheellinen:\n{exc}", fg=typer.colors.RED, err=True)
@@ -83,6 +85,8 @@ def check_config(root: RootOption = None) -> None:
     typer.echo(f"Omat benchmarkit:  {len(benchmarks.benchmarks)}")
     typer.echo(f"Epoch-benchmarkit: {len(epoch.benchmarks)} ({', '.join(domains)})")
     typer.echo(f"Käsin aliakset:    {len(aliases.aliases)}")
+    n_vendor = sum(len(f.prices) for f in vendor)
+    typer.echo(f"Omat hinnat:       {n_vendor} riviä, {len(vendor)} tiedostoa")
     typer.echo(
         f"Ankkurit:        {len(anchors.anchors)} (tila: {anchors.mode}) - "
         + ", ".join(f"{a.model_id}={a.theta:g}" for a in anchors.anchors)
@@ -121,7 +125,8 @@ def init_db(root: RootOption = None) -> None:
 @app.command()
 def ingest(
     source: Annotated[
-        str, typer.Argument(help="Lähde: epoch_ai | openrouter | llm_prices | internal | all")
+        str,
+        typer.Argument(help="Lähde: epoch_ai | openrouter | llm_prices | vendor | internal | all"),
     ] = "all",
     from_path: Annotated[
         Path | None,
@@ -133,16 +138,16 @@ def ingest(
     ] = None,
     root: RootOption = None,
 ) -> None:
-    """Hae data lähteistä tietokantaan. 'all' = epoch_ai + openrouter + llm_prices.
+    """Hae data lähteistä tietokantaan. 'all' = epoch_ai + openrouter + llm_prices + vendor.
 
     LiveBench-tulokset tulevat Epochin aineiston mukana (epoch_benchmarks.yaml).
     """
     from datetime import date
 
     from forecaster.db.repository import Repository
-    from forecaster.ingest import epoch_ai, internal, llm_prices, openrouter
+    from forecaster.ingest import epoch_ai, internal, llm_prices, openrouter, vendor_prices
 
-    valid = {"epoch_ai", "openrouter", "llm_prices", "internal", "all"}
+    valid = {"epoch_ai", "openrouter", "llm_prices", "vendor", "internal", "all"}
     if source not in valid:
         typer.secho(f"Tuntematon lähde '{source}'. Vaihtoehdot: {sorted(valid)}", err=True)
         raise typer.Exit(code=1)
@@ -169,6 +174,8 @@ def ingest(
             if source in ("llm_prices", "all"):
                 hist = from_path or llm_prices.fetch(paths, today)
                 reports.append(llm_prices.ingest(repo, paths, hist))
+            if source in ("vendor", "all"):
+                reports.append(vendor_prices.ingest(repo, paths))
             if source == "internal":
                 reports.append(internal.ingest(repo, paths, from_path))
         except Exception as exc:
@@ -299,6 +306,34 @@ def forecast(
         typer.echo(f"Hinta {label}: " + (f"puoliintuu {hm:.1f} kk" if ok else fc["status"]))
     for w in res.warnings:
         typer.secho(f"Varoitus: {w}", fg=typer.colors.YELLOW, err=True)
+    typer.echo(f"Raportti: {out}")
+
+
+@app.command("price-audit")
+def price_audit(
+    n_draws: Annotated[int, typer.Option(help="θ-bootstrapin drawit")] = 200,
+    root: RootOption = None,
+) -> None:
+    """Mitkä mallit ja kuukaudet vaikuttavat kustannusennusteeseen, ja vertailu omaan
+    hintakantaan → docs/hinta_auditointi.md (vain paikallinen)."""
+    from forecaster.config import load_forecast
+    from forecaster.db.repository import Repository
+    from forecaster.models.price_audit import run_price_audit, write_audit_report
+
+    paths = get_paths(root)
+    ff = load_forecast(paths)
+    with Repository.connect(paths.db_path, read_only=True) as repo:
+        try:
+            res = run_price_audit(repo, ff, n_draws=n_draws)
+        except ValueError as exc:
+            typer.secho(f"Auditointi epäonnistui: {exc}", fg=typer.colors.RED, err=True)
+            raise typer.Exit(code=1) from exc
+    out = paths.root / "docs" / "hinta_auditointi.md"
+    write_audit_report(res, out)
+    for prio in (1, 2, 3):
+        sub = res.table.filter(res.table["priority"] == prio)
+        typer.echo(f"Prioriteetti {prio}: {sub.height} mallia, omia hintoja "
+                   f"{int(sub['has_own'].sum())}")  # fmt: skip
     typer.echo(f"Raportti: {out}")
 
 

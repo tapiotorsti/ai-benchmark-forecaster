@@ -27,7 +27,7 @@ from typing import Literal
 
 from forecaster.config import Paths, load_anchors, load_benchmarks, load_forecast
 from forecaster.db.repository import Repository
-from forecaster.ingest import epoch_ai, llm_prices, openrouter
+from forecaster.ingest import epoch_ai, llm_prices, openrouter, vendor_prices
 from forecaster.ingest.base import IngestReport
 
 Level = Literal["critical", "warning", "info"]
@@ -57,6 +57,7 @@ DEFAULT_SOURCES: tuple[Source, ...] = (
     Source("epoch_ai", epoch_ai.fetch, lambda r, p, f, d: epoch_ai.ingest(r, p, f)),
     Source("openrouter", openrouter.fetch, lambda r, p, f, d: openrouter.ingest(r, p, f, d)),
     Source("llm_prices", llm_prices.fetch, lambda r, p, f, d: llm_prices.ingest(r, p, f)),
+    Source("vendor", vendor_prices.fetch, lambda r, p, f, d: vendor_prices.ingest(r, p, f)),
 )
 
 

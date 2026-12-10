@@ -250,6 +250,50 @@ class ManualPricesFile(_Strict):
     prices: list[ManualPrice] = Field(default_factory=list)
 
 
+class VendorPrice(_Strict):
+    """Oman hintakannan rivi: hinta valmistajan tai nimetyn isännän julkisesta
+    hinnastosta tai julkaisutiedotteesta. USD / 1M tokenia."""
+
+    model_id: str = Field(min_length=1)
+    input: float = Field(ge=0)
+    output: float = Field(ge=0)
+    # Alkupäivä on pakollinen, paitsi julkaisuhinnalle (launch: true → mallin julkaisupäivä).
+    # Hinnastosta luettu nykyhinta ilman päivää siirtäisi hinnan julkaisuun ja vääristäisi
+    # hintaennätykset.
+    valid_from: date | None = None
+    launch: bool = False
+    source: str = Field(pattern=r"^https?://")  # alkuperäinen hinnasto tai tiedote
+    archive: str | None = Field(default=None, pattern=r"^https?://")  # esim. Wayback-tilannekuva
+    host: str | None = None  # avoin malli ilman valmistajan API:a: isännän nimi
+    status: Literal["verified", "unverified"] = "unverified"
+    checked: date | None = None  # milloin luku luettiin lähteestä
+    note: str | None = None
+
+    @model_validator(mode="after")
+    def _verified_needs_date(self) -> VendorPrice:
+        if self.status == "verified" and self.checked is None:
+            raise ValueError(f"{self.model_id}: status verified vaatii checked-päivän")
+        if (self.valid_from is None) != self.launch:
+            raise ValueError(
+                f"{self.model_id}: anna joko valid_from tai launch: true (ei molempia)"
+            )
+        return self
+
+
+class VendorPricesFile(_Strict):
+    provider: str = Field(min_length=1)
+    prices: list[VendorPrice] = Field(default_factory=list)
+
+
+def load_vendor_prices(paths: Paths | None = None) -> list[VendorPricesFile]:
+    """Kaikki config/vendor_prices/*.yaml (yksi tiedosto valmistajaa tai isäntää kohden)."""
+    paths = paths or get_paths()
+    folder = paths.config_dir / "vendor_prices"
+    if not folder.is_dir():
+        return []
+    return [VendorPricesFile.model_validate(_read_yaml(f)) for f in sorted(folder.glob("*.yaml"))]
+
+
 def load_manual_prices(paths: Paths | None = None) -> ManualPricesFile:
     paths = paths or get_paths()
     path = paths.config_dir / "manual_prices.yaml"

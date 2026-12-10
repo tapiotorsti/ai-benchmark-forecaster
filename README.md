@@ -38,7 +38,7 @@ pytest -m slow              # Monte Carlo -validoinnit (~30 s)
 |---|---|
 | `check-config` | valmis |
 | `init-db` | valmis: luo `data/benchmark.duckdb` ja synkronoi benchmarkit |
-| `ingest` | valmis: `ingest all` (Epoch + OpenRouter + llm-prices), `ingest epoch_ai --from <kansio>`, `ingest llm_prices --from <json>`, `ingest internal --from <csv>` |
+| `ingest` | valmis: `ingest all` (Epoch + OpenRouter + llm-prices + oma hintakanta `vendor`), `ingest epoch_ai --from <kansio>`, `ingest llm_prices --from <json>`, `ingest internal --from <csv>` |
 | `aliases` | valmis: ehdottaa hintalähteiden (OpenRouter, llm-prices) tunnistamattomille nimille vastinetta malleista, joilla on θ mutta ei hintaa. Hylkää ehdokkaat, joiden versio, koko tai variantti (mini, flash, …) eroaa, ja varoittaa liukuvista nimistä, eri valmistajasta ja suuresta päivä-erosta. Tulostaa valmiit rivit tiedostoon `config/model_aliases.yaml`; tarkista ne käsin. `--source`, `--all-models`, `--top`, `--min-score` |
 | `fit` | valmis: karsinta → sovitus → poikkeamat → uudelleensovitus. `--report` kirjoittaa `docs/irt_diagnostiikka.md` (`--stability none\|key\|all`), `--domain <osa-alue>` linkitetään overall-asteikkoon, `--min-obs`, `--no-outliers`, `--no-anchors` |
 | `forecast` | valmis: rintamatrendi, kustannusten puoliintumisaika (tasot määritellään tiedostossa `config/forecast.yaml`), backtest ja aiempien ennusteiden toteutuminen. Tulos kirjoitetaan tiedostoon `docs/ennusteet.md` (paikallinen, ei repossa). Asetukset ovat tiedostossa `config/forecast.yaml` |
@@ -97,6 +97,7 @@ Koodi on MIT-lisensoitu (ks. [LICENSE](LICENSE)). Repo ei sisällä ladattua dat
 | [OpenRouter](https://openrouter.ai/) | nykyhinnat (API) | [käyttöehdot](https://openrouter.ai/terms): ehdot kieltävät tietojen automaattisen keräämisen ja kopioinnin sekä aineiston siirron muille (kohdat 7 ja 12). Siksi kerättyjä hintoja ei julkaista, ja ne pysyvät paikallisessa kannassa. Ehdot eivät mainitse suoraan johdettuja tilastoja |
 | [simonw/llm-prices](https://github.com/simonw/llm-prices) | hintahistoria | **ei lisenssiä**, joten vain paikalliseen käyttöön. Siksi `docs/ennusteet.md` generoidaan paikallisesti eikä se ole repossa, eikä dashboardia julkaista verkkoon tällä datalla |
 | `config/manual_prices.yaml` | vanhojen versioiden julkaisuhinnat | käsin koottu palveluntarjoajien hinnastoista |
+| `config/vendor_prices/*.yaml` | oma hintakanta: hinnat valmistajien omista hinnastoista ja hintatiedotteista (avoimille malleille ilman valmistajan rajapintaa nimetyn isännän hinnastosta, ei OpenRouter tai llm-prices; isäntä merkitty riville) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Jokaisella rivillä on lähde-URL, mahdollinen arkistolinkki ja tila (`verified` = luettu lähteestä, päiväys `checked`; muuten tarkistamaton). Paikallisessa ennusteessa oma hinta ohittaa muut hintalähteet mallin ensimmäisestä omasta alkupäivästä alkaen; myös tarkistamattomat rivit ovat käytössä |
 
 Kolmannen osapuolen tiedostot: `.claude/skills/developing-with-streamlit/` on Streamlitin agenttiohje (Streamlit Inc. / Snowflake Inc., Apache License 2.0). Tiedostot ovat muuttamattomia, ja lisenssin teksti on samassa kansiossa (`LICENSE`).
 

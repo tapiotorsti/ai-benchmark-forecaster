@@ -402,9 +402,11 @@ def license_note() -> None:
         return
     st.caption(
         tr(
-            "Data: Epoch AI (CC BY 4.0), OpenRouter, simonw/llm-prices (ei lisenssiä – vain "
-            "paikalliseen käyttöön). θ-asteikko: GPT-4 (kesäkuu 2023) = 0, GPT-5 = 3.5.",
-            "Data: Epoch AI (CC BY 4.0), OpenRouter, simonw/llm-prices (no licence – local "
-            "use only). θ scale: GPT-4 (June 2023) = 0, GPT-5 = 3.5.",
+            "Data: Epoch AI (CC BY 4.0), OpenRouter, oma hintakanta (CC0), simonw/llm-prices "
+            "(ei lisenssiä – vain paikalliseen käyttöön). θ-asteikko: GPT-4 (kesäkuu 2023) = 0, "
+            "GPT-5 = 3.5.",
+            "Data: Epoch AI (CC BY 4.0), OpenRouter, own price collection (CC0), "
+            "simonw/llm-prices (no licence – local use only). θ scale: GPT-4 (June 2023) = 0, "
+            "GPT-5 = 3.5.",
         )
     )

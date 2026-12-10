@@ -1,0 +1,22 @@
+# Keksitty testidata (ei oikeita hintoja).
+provider: Acme
+prices:
+  - model_id: model-a
+    input: 2
+    output: 4
+    launch: true
+    source: https://example.com/acme/pricing
+    archive: https://web.archive.org/web/2024/https://example.com/acme/pricing
+    status: verified
+    checked: 2026-12-10
+  - model_id: model-a
+    input: 1
+    output: 2
+    valid_from: 2024-05-01
+    source: https://example.com/acme/news/price-cut
+    status: unverified
+  - model_id: mystery-model
+    input: 1
+    output: 1
+    launch: true
+    source: https://example.com/x

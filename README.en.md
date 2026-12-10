@@ -53,7 +53,7 @@ pytest -m slow              # Monte Carlo validations (~30 s)
 |---|---|
 | `check-config` | Validates the YAML configuration in `config/`. |
 | `init-db` | Creates `data/benchmark.duckdb` and syncs the benchmark definitions. |
-| `ingest` | Imports data. `ingest all` = Epoch AI + OpenRouter + llm-prices. Local files: `ingest epoch_ai --from <folder>`, `ingest llm_prices --from <json>`, `ingest internal --from <csv>`. |
+| `ingest` | Imports data. `ingest all` = Epoch AI + OpenRouter + llm-prices + the own price collection (`vendor`). Local files: `ingest epoch_ai --from <folder>`, `ingest llm_prices --from <json>`, `ingest internal --from <csv>`. |
 | `aliases` | Suggests matches for unrecognised names from the price sources (OpenRouter, llm-prices), limited to models that have θ but no price. Rejects candidates whose version, size or variant (mini, flash, …) differs, and warns about rolling names, a different vendor and large date gaps. Prints ready-made lines for `config/model_aliases.yaml`; check them by hand. Options: `--source`, `--all-models`, `--top`, `--min-score`. |
 | `fit` | Fits the IRT model: pruning → fit → outlier detection → refit. `--report` writes `docs/irt_diagnostiikka.md` (`--stability none\|key\|all`). `--domain <domain>` fits one domain on the overall scale. Also `--min-obs`, `--no-outliers`, `--no-anchors`. |
 | `forecast` | Frontier trend, cost halving times at capability levels set in `config/forecast.yaml`, backtests, and how earlier forecasts turned out. Writes `docs/ennusteet.md` (local only, not in the repo). Settings: `config/forecast.yaml`. |
@@ -113,6 +113,7 @@ The code is MIT-licensed (see [LICENSE](LICENSE)). The repository contains no do
 | [OpenRouter](https://openrouter.ai/) | current prices (API) | [Terms of service](https://openrouter.ai/terms). The terms prohibit automated collection and copying of information and transferring the materials to others (sections 7 and 12). Collected prices are therefore not published and stay in the local database. The terms do not explicitly address derived statistics. |
 | [simonw/llm-prices](https://github.com/simonw/llm-prices) | price history | **No licence**, so local use only. For this reason `docs/ennusteet.md` is generated locally and kept out of the repository, and the dashboard is not published online with this data. |
 | `config/manual_prices.yaml` | launch prices of older model versions | Compiled by hand from providers' official pricing pages, with the source noted on each entry. |
+| `config/vendor_prices/*.yaml` | own price collection: prices from the vendors' own pricing pages and price announcements (for open models without a vendor API, from a named host's pricing page, not OpenRouter or llm-prices, with the host noted on the row) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Every row has a source URL, an optional archive link and a status (`verified` = read from the source, dated by `checked`; otherwise unverified). In the local forecast an own price overrides the other price sources from the model's first own start date onwards; unverified rows are used as well. |
 
 **Third-party files:** `.claude/skills/developing-with-streamlit/` is Streamlit's agent guide (Streamlit Inc. / Snowflake Inc., Apache License 2.0). The files are unmodified, and the licence text is in the same folder (`LICENSE`).
 

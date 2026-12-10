@@ -470,6 +470,36 @@ class Repository:
         cols = ["model_id", "valid_from", "source_name", "input", "output", "blended"]
         return dict(zip(cols, row, strict=True))
 
+    def get_release_dates(self) -> dict[str, date]:
+        return dict(self._run("SELECT model_id, release_date FROM models"))
+
+    def replace_source_prices(self, source_name: str, rows: Iterable[PriceRow]) -> int:
+        """Korvaa lähteen kaikki hintarivit (koko lähde luetaan joka kerta tiedostoista)."""
+        with self.transaction():
+            self._run("DELETE FROM model_prices WHERE source_name = ?", [source_name])
+            return self.upsert_prices(rows)
+
+    def own_price_mismatches(self, source_name: str = "vendor", tol: float = 0.1) -> list[dict]:
+        """Oman hinnan rivit, joiden blended-hinta poikkeaa yli tol (suhteellinen) muiden
+        lähteiden halvimmasta samana päivänä voimassa olevasta hinnasta. Paljastaa väärän
+        alkupäivän tai puuttuvan hinnanmuutoksen."""
+        rows = self._run(
+            """
+            WITH own AS (SELECT model_id, valid_from, blended_cost_per_1m AS own
+                         FROM model_prices WHERE source_name = ?),
+            other AS (SELECT model_id, valid_from, min(blended_cost_per_1m) AS other
+                      FROM model_prices WHERE source_name <> ? GROUP BY ALL)
+            SELECT o.model_id, o.valid_from, o.own, x.other
+            FROM own o ASOF JOIN other x
+              ON o.model_id = x.model_id AND o.valid_from >= x.valid_from
+            WHERE CASE WHEN x.other > 0 THEN abs(o.own / x.other - 1) > ? ELSE o.own > 0 END
+            ORDER BY o.model_id, o.valid_from
+            """,
+            [source_name, source_name, tol],
+        )
+        return [dict(zip(["model_id", "valid_from", "own", "other"], r, strict=True))
+                for r in rows]  # fmt: skip
+
     def rebuild_price_backfill(self) -> int:
         """Rakentaa lähteen `openrouter_backfill` uudelleen: malleille, joilla on OpenRouter-hinta
         mutta ei llm_prices-historiaa, varhaisin OpenRouter-hinta voimaan julkaisupäivästä.
@@ -508,9 +538,14 @@ class Repository:
             [run_id, domain],
         )
 
-    def get_price_at_dates(self, dates: Sequence[date]) -> pl.DataFrame:
+    def get_price_at_dates(
+        self, dates: Sequence[date], sources: Sequence[str] | None = None
+    ) -> pl.DataFrame:
         """Kaikkien mallien voimassa oleva blended-hinta annettuina päivinä (ASOF).
-        Saman päivän lähteistä halvin. Sarakkeet: at, model_id, blended."""
+        Saman päivän lähteistä halvin. Oma hintakanta ('vendor') ohittaa muut lähteet mallin
+        ensimmäisestä omasta valid_from-päivästä alkaen; sitä vanhemmat kuukaudet tulevat muista
+        lähteistä (pelkkä nykyhinta ei pyyhi historiaa). sources: vain nämä lähteet
+        (None = kaikki), esim. ('vendor',) vertailuajoon. Sarakkeet: at, model_id, blended."""
         if not dates:
             return pl.DataFrame(schema={"at": pl.Date, "model_id": pl.String,
                                         "blended": pl.Float64})  # fmt: skip
@@ -518,19 +553,42 @@ class Repository:
         try:
             return self._pl(
                 """
-                WITH p AS (
-                    SELECT model_id, valid_from, min(blended_cost_per_1m) AS blended
-                    FROM model_prices GROUP BY ALL
+                WITH src AS (
+                    SELECT * FROM model_prices
+                    WHERE ?::VARCHAR[] IS NULL OR list_contains(?::VARCHAR[], source_name)
+                ),
+                own AS (
+                    SELECT model_id, min(valid_from) AS first_own FROM src
+                    WHERE source_name = 'vendor' GROUP BY model_id
+                ),
+                p AS (
+                    SELECT s.model_id, s.valid_from, min(s.blended_cost_per_1m) AS blended
+                    FROM src s LEFT JOIN own o USING (model_id)
+                    WHERE s.source_name = 'vendor' OR o.first_own IS NULL
+                       OR s.valid_from < o.first_own
+                    GROUP BY ALL
                 ),
                 grid AS (SELECT d.at, m.model_id FROM _dates d CROSS JOIN
                          (SELECT DISTINCT model_id FROM p) m)
                 SELECT g.at, g.model_id, p.blended
                 FROM grid g ASOF JOIN p ON g.model_id = p.model_id AND g.at >= p.valid_from
                 ORDER BY g.at, g.model_id
-                """
+                """,
+                [None if sources is None else list(sources)] * 2,
             )
         finally:
             self.conn.unregister("_dates")
+
+    def get_price_sources(self) -> dict[str, list[str]]:
+        """Malli → hintalähteet, joista sillä on rivejä (hinta-auditointi)."""
+        rows = self._run(
+            "SELECT model_id, list(DISTINCT source_name ORDER BY source_name) "
+            "FROM model_prices GROUP BY model_id"
+        )
+        return {m: list(s) for m, s in rows}
+
+    def get_model_names(self) -> dict[str, str]:
+        return dict(self._run("SELECT model_id, display_name FROM models"))
 
     def save_forecast(
         self, run_id: str, irt_run_id: str, kind: str, params: dict, result: dict
