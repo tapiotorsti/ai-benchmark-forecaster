@@ -14,10 +14,18 @@ os.environ.setdefault("POLARS_MAX_THREADS", "1")
 import sys  # noqa: E402
 from pathlib import Path  # noqa: E402
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import stale_modules  # noqa: E402
+
+# Pilvessä uusi commit voi jättää jo tuodut paketin moduulit vanhoiksi (AttributeError).
+stale_modules.drop_if_stale()
 try:
     import forecaster  # noqa: F401
 except ImportError:  # Streamlit Cloud: riippuvuudet requirements.txt:stä, pakettia ei asenneta
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+    import forecaster  # noqa: F401
+stale_modules.mark_loaded()
 
 import duckdb  # noqa: E402
 import streamlit as st  # noqa: E402
