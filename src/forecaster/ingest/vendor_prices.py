@@ -1,7 +1,9 @@
 """Oma hintakanta: config/vendor_prices/*.yaml → model_prices (source_name = 'vendor').
 
-Hinnat on luettu valmistajien omista hinnastoista ja julkaisutiedotteista (avoimille malleille
-ilman valmistajan API:a nimetyn isännän hinnastosta), ja jokaisella rivillä on lähde-URL.
+Hinnat on luettu valmistajien omista hinnastoista ja julkaisutiedotteista sekä avoimille
+malleille nimettyjen isäntien hinnastoista, ja jokaisella rivillä on lähde-URL. Kun mallilla
+on useita isäntiä (valmistajan oma rajapinta on yksi niistä), oma hinta on kunakin päivänä
+halvin silloin voimassa oleva isäntähinta.
 Kokoelma on lisensoitu CC0:lla, joten toisin kuin llm-prices ja OpenRouter, se voidaan
 julkaista. Lähde ei hae verkosta: rivit kirjataan käsin tai työkalulla tiedostoihin.
 
@@ -29,12 +31,14 @@ def fetch(paths: Paths, as_of: date | None = None) -> Path:
 
 def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> IngestReport:
     """Korvaa kaikki vendor-rivit tiedostojen sisällöllä. Tuntematon model_id raporttiin
-    (unknown_aliases); sama malli ja päivä kahdesti on virhe."""
+    (unknown_aliases); sama malli, isäntä ja päivä kahdesti on virhe."""
 
     def work(run_id: str, report: IngestReport) -> None:
         files = load_vendor_prices(paths)
         release = repo.get_release_dates()
-        rows: dict[tuple[str, date], PriceRow] = {}
+        # malli → isäntä → [(valid_from, input, output)]; isäntä None = valmistajan oma API
+        by_host: dict[str, dict[str | None, list[tuple[date, float, float]]]] = {}
+        seen: set[tuple[str, str | None, date]] = set()
         unknown: set[str] = set()
         n_unverified = 0
         for f in files:
@@ -44,13 +48,16 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
                     unknown.add(p.model_id)
                     continue
                 valid_from = p.valid_from or release[p.model_id]  # launch: true
-                key = (p.model_id, valid_from)
-                if key in rows:
-                    raise ValueError(f"{f.provider}: {p.model_id} {valid_from} kahdesti")
-                rows[key] = PriceRow(model_id=p.model_id, valid_from=valid_from,
-                                     source_name=SOURCE, input_cost_per_1m=p.input,
-                                     output_cost_per_1m=p.output)  # fmt: skip
+                key = (p.model_id, p.host, valid_from)
+                if key in seen:
+                    who = p.host or "valmistaja"
+                    raise ValueError(f"{f.provider}: {p.model_id} ({who}) {valid_from} kahdesti")
+                seen.add(key)
+                by_host.setdefault(p.model_id, {}).setdefault(p.host, []).append(
+                    (valid_from, p.input, p.output)
+                )
                 n_unverified += p.status != "verified"
+        rows = cheapest_over_hosts(by_host)
         retired: dict[str, date] = {}
         for f in files:
             for r in f.retirements:
@@ -62,7 +69,7 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
                 if r.retired <= release[r.model_id]:
                     raise ValueError(f"{f.provider}: {r.model_id} poistuu ennen julkaisua")
                 retired[r.model_id] = r.retired
-        report.rows_upserted = repo.replace_source_prices(SOURCE, rows.values())
+        report.rows_upserted = repo.replace_source_prices(SOURCE, rows)
         repo.replace_retirements(SOURCE, retired.items())
         report.unknown_aliases = sorted(unknown)
         if retired:
@@ -74,7 +81,8 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
         else:
             status = "kaikki rivit tarkistettu"
         report.notes += [
-            f"{len(files)} tiedostoa, {len({k[0] for k in rows})} mallia",
+            f"{len(files)} tiedostoa, {len(by_host)} mallia, "
+            f"{sum(len(h) > 1 for h in by_host.values())} mallilla useita isäntiä",
             status,
             "Lisenssi: CC0 (oma kokoelma, lähteet riveillä)",
         ]
@@ -86,3 +94,28 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
         ]
 
     return run_ingest(repo, SOURCE, work)
+
+
+def _blend(i: float, o: float) -> float:
+    return (3 * i + o) / 4
+
+
+def cheapest_over_hosts(
+    by_host: dict[str, dict[str | None, list[tuple[date, float, float]]]],
+) -> list[PriceRow]:
+    """Jokaisena päivänä, jona jonkin isännän hinta muuttuu, halvin (blended) silloin voimassa
+    oleva isäntähinta. Isäntä, jonka ensimmäinen hinta on myöhemmin, ei vaikuta ennen sitä."""
+    out: list[PriceRow] = []
+    for model_id, hosts in sorted(by_host.items()):
+        series = {h: sorted(rows) for h, rows in hosts.items()}
+        prev = None
+        for d in sorted({r[0] for rows in series.values() for r in rows}):
+            current = [
+                [r for r in rows if r[0] <= d][-1] for rows in series.values() if rows[0][0] <= d
+            ]
+            _, i, o = min(current, key=lambda r: (_blend(r[1], r[2]), r[1]))
+            if (i, o) != prev:
+                out.append(PriceRow(model_id=model_id, valid_from=d, source_name=SOURCE,
+                                    input_cost_per_1m=i, output_cost_per_1m=o))  # fmt: skip
+                prev = (i, o)
+    return out

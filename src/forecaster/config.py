@@ -264,7 +264,7 @@ class VendorPrice(_Strict):
     launch: bool = False
     source: str = Field(pattern=r"^https?://")  # alkuperäinen hinnasto tai tiedote
     archive: str | None = Field(default=None, pattern=r"^https?://")  # esim. Wayback-tilannekuva
-    host: str | None = None  # avoin malli ilman valmistajan API:a: isännän nimi
+    host: str | None = None  # isännän nimi; None = valmistajan oma rajapinta
     status: Literal["verified", "unverified"] = "unverified"
     checked: date | None = None  # milloin luku luettiin lähteestä
     note: str | None = None

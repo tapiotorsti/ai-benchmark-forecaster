@@ -30,3 +30,21 @@ prices:
     status: verified
     checked: 2026-12-10
     note: "Perustaso; alkupäivä = havaintopäivä"
+  - model_id: glm-5-3-flash
+    input: 0.15
+    output: 0.50
+    valid_from: 2026-12-10
+    host: DeepInfra
+    source: https://deepinfra.com/zai-org/GLM-5.3-Flash
+    status: verified
+    checked: 2026-12-10
+    note: "zai-org/GLM-5.3-Flash; alkupäivä = havaintopäivä"
+  - model_id: mistral-nemo
+    input: 0.029
+    output: 0.03
+    valid_from: 2026-12-10
+    host: DeepInfra
+    source: https://deepinfra.com/mistralai/Mistral-Nemo-Instruct-2407
+    status: verified
+    checked: 2026-12-10
+    note: "Mistral-Nemo-Instruct-2407; Mistralin oma API poistunut; alkupäivä = havaintopäivä"

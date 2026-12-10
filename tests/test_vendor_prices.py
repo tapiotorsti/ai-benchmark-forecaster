@@ -197,3 +197,39 @@ def test_retirement_boundaries_and_sources(env, tmp_path):  # noqa: F811
     repo._run("DELETE FROM model_retirements WHERE source_name = 'x'")
     a = repo.get_price_at_dates(dates).filter(model_id="model-a")
     assert a["at"].to_list() == dates  # poistuu 20.7. → kuun alussa vielä mukana
+
+
+def test_cheapest_over_hosts():
+    """Halvin voimassa oleva isäntähinta kunakin muutospäivänä; myöhemmin alkava isäntä ei
+    vaikuta ennen ensimmäistä hintaansa, ja muuttumaton hinta ei tuota uutta riviä."""
+    d1, d2, d3 = date(2026, 1, 1), date(2026, 6, 1), date(2026, 9, 1)
+    rows = vendor_prices.cheapest_over_hosts({
+        "m": {
+            None: [(d1, 1.0, 2.0), (d3, 0.5, 1.0)],   # valmistaja: 1.25 → 0.625
+            "HostA": [(d2, 0.2, 0.4)],                # 0.25 kesäkuusta
+            "HostB": [(d2, 0.3, 0.6)],                # kalliimpi samana päivänä
+        }
+    })  # fmt: skip
+    got = [(r.valid_from, r.input_cost_per_1m, r.output_cost_per_1m) for r in rows]
+    assert got == [(d1, 1.0, 2.0), (d2, 0.2, 0.4)]  # d3: valmistaja 0.625 > HostA 0.25
+
+
+def test_same_date_different_hosts_allowed(env, tmp_path):  # noqa: F811
+    paths, repo = env
+    run_epoch(env)
+    src = tmp_path / "hosts"
+    src.mkdir()
+    (src / "a.yaml").write_text(
+        "provider: Hosts\nprices:\n"
+        "  - {model_id: model-a, input: 2, output: 2, valid_from: 2024-05-01, host: A,"
+        " source: 'https://example.com/a'}\n"
+        "  - {model_id: model-a, input: 1, output: 2, valid_from: 2024-05-01, host: B,"
+        " source: 'https://example.com/b'}\n",
+        encoding="utf-8",
+    )
+    _install(paths, src)
+    report = vendor_prices.ingest(repo, paths)
+    assert report.rows_upserted == 1
+    assert any("1 mallilla useita isäntiä" in n for n in report.notes)
+    a = repo.get_price_at_dates([date(2024, 7, 1)]).filter(model_id="model-a")
+    assert a["blended"].to_list() == pytest.approx([1.25])
