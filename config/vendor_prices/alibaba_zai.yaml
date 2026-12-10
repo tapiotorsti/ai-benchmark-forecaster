@@ -1,0 +1,21 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+provider: Alibaba, Z.ai
+prices:
+  - model_id: qwen3-7-flash
+    input: 0.030
+    output: 0.130
+    valid_from: 2026-12-10
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-10
+    note: "Alibaba Cloud Model Studio, kansainvälinen (Singapore), taso 0 < tokenit <= 32K; alkupäivä = havaintopäivä"
+  - model_id: glm-5-3-flash
+    input: 0.15
+    output: 0.50
+    valid_from: 2026-12-10
+    source: https://docs.z.ai/guides/overview/pricing
+    status: verified
+    checked: 2026-12-10
+    note: "Alkupäivä = havaintopäivä"

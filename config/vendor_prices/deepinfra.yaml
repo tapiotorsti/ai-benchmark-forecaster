@@ -1,0 +1,32 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+provider: DeepInfra (avoimet mallit)
+prices:
+  - model_id: llama-3-1-8b
+    input: 0.02
+    output: 0.04
+    valid_from: 2026-12-10
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-10
+    note: "Meta-Llama-3.1-8B-Instruct-Turbo; Together AI ei tarjoa; alkupäivä = havaintopäivä"
+  - model_id: gemma-3-4b
+    input: 0.05
+    output: 0.10
+    valid_from: 2026-12-10
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-10
+    note: "gemma-3-4b-it; alkupäivä = havaintopäivä"
+  - model_id: gpt-oss-20b
+    input: 0.03
+    output: 0.14
+    valid_from: 2026-12-10
+    host: DeepInfra
+    source: https://deepinfra.com/openai/gpt-oss-20b
+    status: verified
+    checked: 2026-12-10
+    note: "Perustaso; alkupäivä = havaintopäivä"

@@ -1,0 +1,78 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+provider: OpenAI
+prices:
+  - model_id: gpt-4-mar-2023
+    input: 30
+    output: 60
+    launch: true
+    source: https://openai.com/index/gpt-4-research/
+    status: verified
+    checked: 2026-12-10
+    note: "gpt-4 8K: $0.03 / 1K prompt, $0.06 / 1K completion (2023-03-14)"
+  - model_id: gpt-4-turbo-nov-2023
+    input: 10
+    output: 30
+    launch: true
+    source: https://openai.com/index/new-models-and-developer-products-announced-at-devday/
+    status: verified
+    checked: 2026-12-10
+    note: "gpt-4-1106-preview: $0.01 / 1K input, $0.03 / 1K output (2023-11-06)"
+  - model_id: gpt-4o-mini
+    input: 0.15
+    output: 0.60
+    launch: true
+    source: https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/
+    status: verified
+    checked: 2026-12-10
+  - model_id: gpt-5
+    input: 1.25
+    output: 10
+    launch: true
+    source: https://openai.com/index/introducing-gpt-5-for-developers/
+    status: verified
+    checked: 2026-12-10
+  - model_id: gpt-5-5-pro
+    input: 30
+    output: 180
+    launch: true
+    source: https://openai.com/index/introducing-gpt-5-5/
+    status: verified
+    checked: 2026-12-10
+    note: "Julkaistu 2026-04-23, API:ssa 2026-04-24"
+  - model_id: gpt-5-6-sol
+    input: 5
+    output: 30
+    launch: true
+    source: https://openai.com/index/gpt-5-6/
+    status: verified
+    checked: 2026-12-10
+  - model_id: gpt-5-6-sol
+    input: 4
+    output: 20
+    valid_from: 2026-08-21
+    source: https://community.openai.com/t/20-price-reduction-for-gpt-5-6-sol-api-codex-credits-and-chatgpt-work/1391726
+    status: unverified
+    note: "Kampanjahinta. OpenAI:n sivu (gpt-5-6) sanoo vain 'over 20% for the next 3 months' (2026-08-21); luvut foorumiviestistä, jonka lähettäjää ei voitu todentaa OpenAI:n henkilöstöksi"
+  - model_id: gpt-5-6-sol
+    input: 5
+    output: 30
+    valid_from: 2026-11-30
+    source: https://help.openai.com/en/articles/20001415-chatgpt-rate-card-enterprise-token-based-pricing
+    status: unverified
+    note: "Kampanja päättynyt (rate card); päättymispäivä 2026-11-30 toisen käden tieto (foorumi)"
+  - model_id: gpt-6-sol
+    input: 2
+    output: 10
+    launch: true
+    source: https://developers.openai.com/api/docs/models/gpt-6-sol
+    status: unverified
+    note: "Hinta luettu mallisivulta 2026-12-10; julkaisusta voimassa oleva hinta on oletus (rate card: GPT-6 Sol -hinnat koskevat myös aiempaa käyttöä)"
+  - model_id: gpt-6-1-terra
+    input: 1
+    output: 5
+    launch: true
+    source: https://openai.com/index/introducing-gpt-6-1-terra/
+    status: verified
+    checked: 2026-12-10

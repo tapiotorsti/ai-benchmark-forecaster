@@ -1,0 +1,19 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+provider: Anthropic
+prices:
+  - model_id: claude-fable-5
+    input: 10
+    output: 50
+    launch: true
+    source: https://www.anthropic.com/news/claude-fable-5-mythos-5
+    status: verified
+    checked: 2026-12-10
+  - model_id: claude-opus-5
+    input: 5
+    output: 25
+    launch: true
+    source: https://www.anthropic.com/news/claude-opus-5
+    status: verified
+    checked: 2026-12-10

@@ -1,0 +1,29 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+provider: Google
+prices:
+  - model_id: gemini-1-5-flash-sep-2024
+    input: 0.075
+    output: 0.30
+    launch: true
+    source: https://developers.googleblog.com/gemini-15-flash-updates-google-ai-studio-gemini-api/
+    status: verified
+    checked: 2026-12-10
+    note: "Gemini 1.5 Flash, kehotteet < 128K; hinta voimassa 2024-08-12 alkaen, eli jo mallin julkaisuhetkellä"
+  - model_id: gemini-1-5-flash-8b
+    input: 0.0375
+    output: 0.15
+    launch: true
+    source: https://developers.googleblog.com/en/gemini-15-flash-8b-is-now-generally-available-for-use/
+    status: verified
+    checked: 2026-12-10
+    note: "Kehotteet < 128K; maksullinen laskutus alkoi 2024-10-14"
+  - model_id: gemini-3-flash
+    input: 0.50
+    output: 3
+    launch: true
+    source: https://blog.google/technology/developers/build-with-gemini-3-flash/
+    status: verified
+    checked: 2026-12-10
+    note: "Teksti-input; audio $1"
