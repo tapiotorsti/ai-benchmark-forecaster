@@ -28,7 +28,13 @@ from forecaster.models.pipeline import run_fit
 from forecaster.models.synthetic import SyntheticSpec, generate
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-ALLOWED_FORECASTS = {"capability", "prospective", "backtest_capability", "backtest_rolling"}
+ALLOWED_FORECASTS = {
+    "capability",
+    "prospective",
+    "backtest_capability",
+    "backtest_rolling",
+    "backtest_vintage",
+}
 
 
 @pytest.fixture(scope="module")

@@ -567,6 +567,29 @@ def test_overview_shows_prospective_calibration(project, tmp_path, monkeypatch):
     assert values["Välin sisällä"] == "0.75" and values["Keskimääräinen virhe"] == "+0.10 θ"
 
 
+def test_overview_front_shows_answer_and_vintage_backtest(project, tmp_path, monkeypatch):
+    """Etusivu: vastaus ylimpänä ja tallennettu ajankohtaan sidottu backtest (A35) kortissa."""
+    from streamlit.testing.v1 import AppTest
+
+    root = tmp_path / "proj"
+    shutil.copytree(project["root"], root)
+    agg = {"n_origins": 4, "mean_origin_share": 0.84, "n_points": 30, "n_unique_models": 6}
+    res = {"holdout_months": 12, "vintage": agg,
+           "origins": [{"cutoff": "2026-01-01", "status": "ok"},
+                       {"cutoff": "2026-06-10", "status": "ok"},
+                       {"cutoff": "2026-07-01", "status": "fit_failed"}]}  # fmt: skip
+    with Repository.connect(root / "data" / "benchmark.duckdb") as r:
+        r.save_vintage_backtest(project["run_id"], {}, res)
+    monkeypatch.setenv("FORECASTER_ROOT", str(root))
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "overview.py"), default_timeout=120)
+    at.run()
+    assert not at.exception, at.exception
+    assert any(m.value.startswith("Korkein kyvykkyysarvio tähän mennessä on") for m in at.markdown)
+    values = {m.label: m.value for m in at.metric}
+    assert values["Osui P10–P90-välille"] == "0.84"
+    assert any("2026-01-01 – 2026-06-10" in c.value and "6" in c.value for c in at.caption)
+
+
 def test_data_quality_page_with_pipeline_runs(project, tmp_path, monkeypatch):
     """Datan laatu -sivu, kun päivitysajoja on (myös ajo ilman hälytyksiä ja NULL-hälytykset).
     Regressio: polars 2.x:n str.json_decode vaati dtypen ja sivu kaatui."""

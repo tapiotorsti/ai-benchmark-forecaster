@@ -208,6 +208,32 @@ def latest_forecasts(token) -> dict[str, dict]:
 
 
 @st.cache_resource(show_spinner=False)
+def vintage_backtest(token) -> dict | None:
+    with _repo(token) as r:
+        return r.get_latest_vintage_backtest()
+
+
+@st.cache_resource(show_spinner=False)
+def forecast_history(token) -> list[dict]:
+    with _repo(token) as r:
+        return r.get_capability_forecast_history()
+
+
+def register_pages(pages: dict) -> None:
+    """Pääsivu tallentaa navigaation sivut (tiedosto → st.Page), jotta sivut voivat linkittää
+    toisiinsa (page_link)."""
+    st.session_state["_pages"] = pages
+
+
+def page_link(file: str, label: str, icon: str | None = None) -> None:
+    """Linkki toiseen sivuun. Ilman pääsivua (testit) sivuja ei ole rekisteröity, eikä
+    linkkiä näytetä."""
+    page = st.session_state.get("_pages", {}).get(file)
+    if page is not None:
+        st.page_link(page, label=label, icon=icon)
+
+
+@st.cache_resource(show_spinner=False)
 def ingest_log(token) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     with _repo(token) as r:
         return r.get_ingest_runs(), r.get_quarantine(), r.get_unknown_names()

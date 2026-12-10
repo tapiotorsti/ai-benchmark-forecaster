@@ -140,6 +140,111 @@ def _ceiling_warning_en(it: dict, ce: dict) -> str:
     )
 
 
+def _join(items: list[str], word: str) -> str:
+    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} {word} {items[-1]}"
+
+
+def headline(fc: dict, leader: dict | None, it: dict | None, lang: str = "fi") -> str:
+    """Etusivun vastaus yhdellä kappaleella: korkein θ-arvio nyt (ja sen lähellä olevat mallit),
+    +12 kk ennusteen mediaani ja väli, sekä mitä se tarkoittaa ensimmäisellä vertailutestillä,
+    joka ei ole kyllääntynyt eikä heikosti erotteleva (A37). Luvut samasta ennusteesta kuin
+    tunnuslukurivi. leader: frontier_leader()."""
+    en = lang == "en"
+    h = next((h for h in fc["horizons"] if h["months"] == 12), fc["horizons"][0])
+    m = h["months"]
+    p10, p50, p90 = h["prediction_p10_p50_p90"]
+    cur, slope = fc["current_frontier_theta"], fc["slope_per_year"]
+    ref = next(
+        (r for r in (it or {}).get("references", []) if not r["saturated"] and not r["weak"]),
+        None,
+    )
+    ref_h = next((x for x in ref["horizons"] if x["months"] == m), None) if ref else None
+    if leader:
+        se = f" ± {leader['se']:.2f}" if leader.get("se") is not None else ""
+        who = f"**{leader['name']}** (θ {cur:.2f}{se})"
+    else:
+        who = f"θ {cur:.2f}"
+    close = (leader or {}).get("close", [])
+    if en:
+        text = f"The highest capability estimate so far is {who}."
+        if close:
+            text += (
+                f" {_join(close, 'and')} {'is' if len(close) == 1 else 'are'} within one standard "
+                "error of it, so their order is uncertain."
+            )
+        text += (
+            f" At the current pace of about {slope:.1f} θ per year, the forecast median for "
+            f"the frontier in {m} months is **θ {p50:.2f}** (P10–P90 {p10:.2f}–{p90:.2f})."
+        )
+        if ref_h:
+            best = (
+                f" (best observed {ref['best_observed']:.0%})"
+                if ref.get("best_observed") is not None
+                else ""
+            )
+            text += (
+                f" On the reference benchmark {ref['name']}, that means an expected score of "
+                f"{ref['current']:.0%}{best} → **{ref_h['score_p10_p50_p90'][1]:.0%}** of its "
+                "ceiling."
+            )
+        return text
+    text = f"Korkein kyvykkyysarvio tähän mennessä on {who}."
+    if close:
+        text += (
+            f" {_join(close, 'ja')} {'on' if len(close) == 1 else 'ovat'} sen keskivirheen "
+            "sisällä, joten järjestys on epävarma."
+        )
+    text += (
+        f" Nykyvauhdilla, noin {slope:.1f} θ vuodessa, rintaman ennusteen mediaani {m} "
+        f"kuukauden päähän on **θ {p50:.2f}** (P10–P90 {p10:.2f}–{p90:.2f})."
+    )
+    if ref_h:
+        best = (
+            f" (paras havaittu {ref['best_observed']:.0%})"
+            if ref.get("best_observed") is not None
+            else ""
+        )
+        text += (
+            f" Vertailutestillä {ref['name']} se tarkoittaa odotettua tulosta "
+            f"{ref['current']:.0%}{best} → **{ref_h['score_p10_p50_p90'][1]:.0%}** katosta."
+        )
+    return text.replace("%", " %")
+
+
+def frontier_leader(fc: dict, scores: pl.DataFrame, max_theta_se: float = 1.0) -> dict | None:
+    """Korkein θ-arvio (rintaman viimeinen ennätys) ja mallit, joiden θ on sen keskivirheen
+    sisällä (samalla SE-suodatuksella kuin ennuste, A18): {name, se, close}."""
+    if not fc.get("frontier_models"):
+        return None
+    row = scores.filter(pl.col("model_id") == fc["frontier_models"][-1])
+    if not row.height:
+        return None
+    r = row.row(0, named=True)
+    se = r.get("theta_se")
+    close = []
+    if se is not None:
+        close = (
+            scores.filter(
+                (pl.col("model_id") != r["model_id"])
+                & (pl.col("theta_se").fill_null(0.0) <= max_theta_se)
+                & (pl.col("theta") >= r["theta"] - se)
+            )
+            .sort("theta", descending=True)["display_name"]
+            .to_list()
+        )
+    return {"name": r["display_name"], "se": se, "close": close}
+
+
+def method_in_use_since(history: list[dict], version: str) -> date | None:
+    """Ensimmäinen tallennettu ennuste, joka on tehty menetelmäversiolla `version` (A34)."""
+    days = [
+        h["created_at"].date() if hasattr(h["created_at"], "date") else h["created_at"]
+        for h in history
+        if str(h["result"].get("method_version")) == str(version)
+    ]
+    return min(days) if days else None
+
+
 def interpretation_table(it: dict, lang: str = "fi") -> pl.DataFrame:
     """Vertailutestit riveinä: testi, paras havaittu tulos, nykyrintaman odotettu tulos ja
     horisonttien P50 (osuus katosta)."""

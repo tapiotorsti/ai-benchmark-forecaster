@@ -436,6 +436,11 @@ def backtest_vintage(
                                    max_theta_se=ff.max_theta_se)  # fmt: skip
     out = write_report(res, paths.root / "docs" / "backtest_ajankohta.md", irt_run=irt_run,
                        method_version=METHOD_VERSION)  # fmt: skip
+    # Yhteenveto myös kantaan: Yleiskuva näyttää kalibraation (A35, jatkuu julkiseen vientiin)
+    params = {"method_version": METHOD_VERSION, "n_boot": ff.n_boot, "origins": origins,
+              "cutoffs": [str(c) for c in cutoffs]}  # fmt: skip
+    with Repository.connect(paths.db_path) as repo:
+        repo.save_vintage_backtest(irt_run, params, res)
     for name in ("vintage", "lookahead", "vintage_mature", "lookahead_mature"):
         a = res[name]
         if a:

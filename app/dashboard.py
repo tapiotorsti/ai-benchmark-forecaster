@@ -30,12 +30,12 @@ PAGES = Path(__file__).parent / "pages"
 # Julkinen versio: ei hintoja eikä ylläpitosivua, oletuskieli englanti
 public = ui.is_public()
 lang = ui.language_selector()
-nav = st.navigation(
-    [
-        st.Page(PAGES / f, title=title, icon=icon, default=f == "overview.py")
-        for f, (title, icon) in ui.page_files(public, lang).items()
-    ]
-)
+pages = {
+    f: st.Page(PAGES / f, title=title, icon=icon, default=f == "overview.py")
+    for f, (title, icon) in ui.page_files(public, lang).items()
+}
+ui.register_pages(pages)
+nav = st.navigation(list(pages.values()))
 
 # DuckDB:n tiedostolukko on prosessien välillä poissulkeva: kun `forecaster update` kirjoittaa
 # (noin minuutin), kantaa ei voi lukea. Näytetään selkeä viesti kaatumisen sijaan.

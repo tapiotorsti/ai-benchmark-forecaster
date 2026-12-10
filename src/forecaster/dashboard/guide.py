@@ -119,6 +119,17 @@ TERMS: dict[str, str] = {
         "Toisin kuin backtest, ennuste on tehty oikeasti etukäteen (A30). Toteumat ovat "
         "nykyisestä IRT-ajosta, joten mallin θ voi poiketa ennustehetken arvosta."
     ),
+    "vintage_backtest": (
+        "Ajankohtaan sidottu backtest (A35): jokaiselle lähtöpäivälle IRT ja ennuste sovitetaan "
+        "uudelleen vain niillä tuloksilla, jotka olivat silloin Epochin datapaketissa "
+        "(arkistoidut tilannekuvat). Luku on lähtöpäivien keskiarvo P10–P90-välille osuneiden "
+        "osuudesta; odotus 0.80. Rajoitukset: menetelmän asetukset valittiin saman jakson "
+        "backtestien perusteella, joten tulos ei ole otoksen ulkopuolinen. Lähtöpäivät arvioivat "
+        "osin samoja malleja, ja toteumien θ ja muut tiedot kuin tulosten julkaisuhetki ovat "
+        "nykyisestä datasta. Tulos on herkkä toteumien θ-arvoille, jotka tarkentuvat datan "
+        "karttuessa: noin 0.1 θ:n muutos voi siirtää osuutta selvästi. Erittely: "
+        "docs/backtest_ajankohta.md."
+    ),
     "ceiling": (
         "Mitattavuusraja (A37): suurin θ, jossa jokin hyvin mitattu testi (erottelukyky a ≥ 1, "
         "vähintään 15 ajossa ollutta mallia ilman poikkeamia; asetukset tiedostossa "
@@ -148,6 +159,8 @@ TERMS: dict[str, str] = {
 
 PAGE_GUIDES: dict[str, str] = {
     "overview": """
+- **Yläosa** kertoo rintaman nykytason ja 12 kuukauden ennusteen samasta laskennasta kuin
+  mittarit. Kortit sen alla kertovat, miten ennusteiden osuvuutta seurataan.
 - **Kuvaaja:** jokainen piste on malli julkaisupäivän ja kyvykkyyden θ mukaan. Siniset pisteet
   ovat rintama eli mallit, jotka ylittivät kaikki aiemmat; niissä virhepalkki on ± SE.
 - **Kaistat:** tummempi kaista on trendin epävarmuus, vaaleampi väli yksittäiselle tulevalle
@@ -164,7 +177,8 @@ PAGE_GUIDES: dict[str, str] = {
 - **Mitä ei voi päätellä:**
   - Rintamassa on vain muutamia kymmeniä pisteitä (määrä näkyy mittarissa), joten välit ovat
     leveitä. Kalibraatiota ei voi vielä todentaa: aiempien ennusteiden seuranta alkoi
-    2026-11-19.
+    2026-11-19, ja ajankohtaan sidotussa backtestissä on vain kymmenkunta eri mallia, eikä
+    se ole otoksen ulkopuolinen.
   - Kehitysvauhdin P10–P90 on synteettisessä kokeessa tasaisessa kehityksessä hieman liian
     leveä (kattavuus noin 0.9 nimellisen 0.8:n sijaan). Leveys johtuu sovitusikkunoista (A28).
     Ikkunat valittiin ennustevälin vuoksi, eikä kehitysvauhdin välin kattavuutta vauhdin
@@ -371,6 +385,18 @@ TERMS_EN: dict[str, str] = {
         "backtest, the forecast was genuinely made in advance (A30). The outcomes come from the "
         "current IRT run, so a model's θ may differ from its value at forecast time."
     ),
+    "vintage_backtest": (
+        "Backtest with the data of the time (A35): for each origin date, the IRT model and the "
+        "forecast are refitted using only the results that were in Epoch's data package at the "
+        "time (archived snapshots). The figure is the mean over origin dates of the share that "
+        "fell inside the P10–P90 interval; expected 0.80. Limitations: the method settings were "
+        "chosen based on backtests of the same period, so the result is not out of sample. The "
+        "origin dates partly evaluate the same models, and the outcomes' θ and all information "
+        "other than when results were published come from the current data. The result is "
+        "sensitive to the outcomes' θ values, which are refined as data accumulates: a change "
+        "of about 0.1 θ can shift the share clearly. Details: docs/backtest_ajankohta.md (in "
+        "Finnish)."
+    ),
     "ceiling": (
         "Measurability limit (A37): the largest θ at which some well-measured benchmark "
         "(discrimination a ≥ 1, at least 15 models in the run excluding outliers; settings in "
@@ -400,6 +426,8 @@ TERMS_EN: dict[str, str] = {
 
 PAGE_GUIDES_EN: dict[str, str] = {
     "overview": """
+- **The top** states the current frontier and the 12-month forecast from the same computation
+  as the metrics. The cards below it show how the accuracy of the forecasts is tracked.
 - **Chart:** each point is a model by release date and capability θ. Blue points are the
   frontier, i.e. models that exceeded all earlier ones; their error bar is ± SE.
 - **Bands:** the darker band is the uncertainty of the trend, the lighter one the interval for a
@@ -417,7 +445,8 @@ PAGE_GUIDES_EN: dict[str, str] = {
 - **What cannot be concluded:**
   - The frontier has only a few dozen points (the number is shown in the metric), so the
     intervals are wide. Calibration cannot be verified yet: tracking of earlier forecasts
-    started on 2026-11-19.
+    started on 2026-11-19, and the backtest with the data of the time has only about ten
+    distinct models and is not out of sample.
   - In a synthetic experiment with steady progress, the P10–P90 of the pace of progress is
     slightly too wide (coverage about 0.9 instead of the nominal 0.8). The width comes from the
     fit windows (A28). The windows were chosen for the sake of the forecast interval, and the
