@@ -78,13 +78,14 @@ def repo(project):
 @pytest.mark.parametrize(
     ("old", "dropped"),
     [
-        (1, ["ingest_unknown_names", "pipeline_runs", *COVARIANCE_TABLES]),
-        (2, ["pipeline_runs", *COVARIANCE_TABLES]),
-        (3, COVARIANCE_TABLES),
+        (1, ["ingest_unknown_names", "pipeline_runs", *COVARIANCE_TABLES, "model_retirements"]),
+        (2, ["pipeline_runs", *COVARIANCE_TABLES, "model_retirements"]),
+        (3, [*COVARIANCE_TABLES, "model_retirements"]),
+        (4, ["model_retirements"]),
     ],
 )
 def test_additive_schema_migration(tmp_path, old, dropped):
-    """Versiot 1–3 päivittyvät nykyiseen ajamalla schema.sql uudelleen (vain uusia tauluja)."""
+    """Versiot 1–4 päivittyvät nykyiseen ajamalla schema.sql uudelleen (vain uusia tauluja)."""
     db = tmp_path / "old.duckdb"
     r = Repository.connect(db)
     r.init_db()
@@ -93,8 +94,8 @@ def test_additive_schema_migration(tmp_path, old, dropped):
     r._run("DELETE FROM schema_version")
     r._run("INSERT INTO schema_version (version) VALUES (?)", [old])
     assert r.schema_version() == old
-    assert r.init_db() == SCHEMA_VERSION == 4
-    assert r.schema_version() == 4
+    assert r.init_db() == SCHEMA_VERSION == 5
+    assert r.schema_version() == 5
     assert all(r.has_table(t) for t in dropped)
     r.close()
 

@@ -27,3 +27,16 @@ prices:
     status: verified
     checked: 2026-12-10
     note: "Teksti-input; audio $1"
+retirements:
+  - model_id: gemini-1-5-flash-8b
+    retired: 2025-09-29
+    source: https://aistudio.google.com/docs/changelog
+    status: verified
+    checked: 2026-12-10
+    note: "gemini-1.5-flash-8b (muutosloki)"
+  - model_id: gemini-2-0-flash-feb-2025
+    retired: 2026-06-01
+    source: https://aistudio.google.com/docs/deprecations
+    status: verified
+    checked: 2026-12-10
+    note: "gemini-2.0-flash-001"

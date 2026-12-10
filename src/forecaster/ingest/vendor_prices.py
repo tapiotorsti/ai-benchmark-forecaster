@@ -51,8 +51,22 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
                                      source_name=SOURCE, input_cost_per_1m=p.input,
                                      output_cost_per_1m=p.output)  # fmt: skip
                 n_unverified += p.status != "verified"
+        retired: dict[str, date] = {}
+        for f in files:
+            for r in f.retirements:
+                if r.model_id not in release:
+                    unknown.add(r.model_id)
+                    continue
+                if r.model_id in retired:
+                    raise ValueError(f"{f.provider}: {r.model_id} poistumispäivä kahdesti")
+                if r.retired <= release[r.model_id]:
+                    raise ValueError(f"{f.provider}: {r.model_id} poistuu ennen julkaisua")
+                retired[r.model_id] = r.retired
         report.rows_upserted = repo.replace_source_prices(SOURCE, rows.values())
+        repo.replace_retirements(SOURCE, retired.items())
         report.unknown_aliases = sorted(unknown)
+        if retired:
+            report.notes.append(f"{len(retired)} mallin poistumispäivä (pois hintasarjasta)")
         if not rows:
             status = "ei rivejä (config/vendor_prices/ puuttuu tai on tyhjä)"
         elif n_unverified:

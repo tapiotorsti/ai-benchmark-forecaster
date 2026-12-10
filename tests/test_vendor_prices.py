@@ -146,3 +146,54 @@ def test_override_starts_at_first_own_date(env, tmp_path):  # noqa: F811
     assert a["blended"].to_list() == pytest.approx([6.0, 1.25])  # 3.1. llm_prices, 7.1. oma
     # Oma 1.25 vs. llm_prices 6.0 samana päivänä → muistiinpano
     assert any("poikkeaa muista lähteistä: model-a 2024-05-01" in n for n in report.notes)
+
+
+def test_retirement_drops_model_from_series(env, tmp_path):  # noqa: F811
+    """Poistumispäivästä alkaen malli puuttuu hintasarjasta kaikista lähteistä."""
+    paths, repo = env
+    run_epoch(env)
+    llm_prices.ingest(repo, paths, FIXTURES / "llm_prices" / "historical-v1.json")
+    src = tmp_path / "ret"
+    src.mkdir()
+    (src / "a.yaml").write_text(
+        "provider: Acme\nretirements:\n"
+        "  - {model_id: model-a, retired: 2024-06-15, source: 'https://example.com/d'}\n"
+        "  - {model_id: nobody, retired: 2024-06-15, source: 'https://example.com/d'}\n",
+        encoding="utf-8",
+    )
+    _install(paths, src)
+    report = vendor_prices.ingest(repo, paths)
+    assert "nobody" in report.unknown_aliases
+    a = repo.get_price_at_dates(DATES).filter(model_id="model-a")
+    assert a["at"].to_list() == [date(2024, 3, 1)]  # 7.1. poistunut
+    # Poistumispäivä ennen julkaisua on virhe
+    (src / "a.yaml").write_text(
+        "provider: Acme\nretirements:\n"
+        "  - {model_id: model-a, retired: 2020-01-01, source: 'https://example.com/d'}\n",
+        encoding="utf-8",
+    )
+    _install(paths, src)
+    with pytest.raises(ValueError, match="ennen julkaisua"):
+        vendor_prices.ingest(repo, paths)
+
+
+def test_retirement_boundaries_and_sources(env, tmp_path):  # noqa: F811
+    """Kuukauden alun tilanne: poistumispäivä = kuun 1. → pois; myöhemmin kuussa → vielä
+    mukana. Pienin päivä ratkaisee, ja suodatus koskee myös sources-rajattua hakua."""
+    paths, repo = env
+    run_epoch(env)
+    llm_prices.ingest(repo, paths, FIXTURES / "llm_prices" / "historical-v1.json")
+    _install(paths)
+    vendor_prices.ingest(repo, paths)
+    repo._run(
+        "INSERT INTO model_retirements VALUES ('model-a', DATE '2024-07-01', 'x'), "
+        "('model-a', DATE '2024-07-20', 'y')"
+    )
+    dates = [date(2024, 6, 1), date(2024, 7, 1)]
+    a = repo.get_price_at_dates(dates).filter(model_id="model-a")
+    assert a["at"].to_list() == [date(2024, 6, 1)]  # 1.7. = poistumispäivä → pois
+    own = repo.get_price_at_dates(dates, sources=("vendor",)).filter(model_id="model-a")
+    assert own["at"].to_list() == [date(2024, 6, 1)]
+    repo._run("DELETE FROM model_retirements WHERE source_name = 'x'")
+    a = repo.get_price_at_dates(dates).filter(model_id="model-a")
+    assert a["at"].to_list() == dates  # poistuu 20.7. → kuun alussa vielä mukana

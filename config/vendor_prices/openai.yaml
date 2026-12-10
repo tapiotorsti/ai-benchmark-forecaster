@@ -76,3 +76,58 @@ prices:
     source: https://openai.com/index/introducing-gpt-6-1-terra/
     status: verified
     checked: 2026-12-10
+retirements:
+  - model_id: gpt-4-mar-2023
+    retired: 2026-03-26
+    source: https://developers.openai.com/api/docs/deprecations
+    status: verified
+    checked: 2026-12-10
+    note: "gpt-4-0314"
+  - model_id: gpt-4-jun-2023
+    retired: 2026-10-23
+    source: https://developers.openai.com/api/docs/deprecations
+    status: verified
+    checked: 2026-12-10
+    note: "gpt-4-0613, gpt-4"
+  - model_id: gpt-4-turbo-nov-2023
+    retired: 2026-10-23
+    source: https://developers.openai.com/api/docs/deprecations
+    status: verified
+    checked: 2026-12-10
+    note: "gpt-4-1106-preview"
+  - model_id: gpt-4o-may-2024
+    retired: 2026-10-23
+    source: https://developers.openai.com/api/docs/deprecations
+    status: verified
+    checked: 2026-12-10
+    note: "gpt-4o-2024-05-13"
+  - model_id: gpt-4o-mini
+    retired: 2027-01-14
+    source: https://developers.openai.com/api/docs/deprecations
+    status: verified
+    checked: 2026-12-10
+    note: "gpt-4o-mini-2024-07-18, ilmoitettu poistumispäivä"
+  - model_id: o1-preview
+    retired: 2025-07-28
+    source: https://developers.openai.com/api/docs/deprecations
+    status: verified
+    checked: 2026-12-10
+    note: "o1-preview"
+  - model_id: o1-mini
+    retired: 2025-10-27
+    source: https://developers.openai.com/api/docs/deprecations
+    status: verified
+    checked: 2026-12-10
+    note: "o1-mini"
+  - model_id: gpt-5
+    retired: 2026-12-11
+    source: https://developers.openai.com/api/docs/deprecations
+    status: verified
+    checked: 2026-12-10
+    note: "gpt-5-2025-08-07, ilmoitettu poistumispäivä"
+  - model_id: o3-mini
+    retired: 2026-10-23
+    source: https://developers.openai.com/api/docs/deprecations
+    status: verified
+    checked: 2026-12-10
+    note: "o3-mini-2025-01-31"

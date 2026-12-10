@@ -20,11 +20,11 @@ import polars as pl
 from forecaster.config import BenchmarkConfig
 from forecaster.db.models import AliasRow, EvaluationRow, ModelRow, PriceRow
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 # Versiot, joista päivitys onnistuu ajamalla schema.sql uudelleen (vain uusia tauluja,
 # kaikki IF NOT EXISTS). 1 → 2: ingest_unknown_names. 2 → 3: pipeline_runs.
-# 3 → 4: theta_covariance, benchmark_irt_covariance.
-ADDITIVE_MIGRATIONS_FROM = {1, 2, 3}
+# 3 → 4: theta_covariance, benchmark_irt_covariance. 4 → 5: model_retirements.
+ADDITIVE_MIGRATIONS_FROM = {1, 2, 3, 4}
 EPSILON = 1e-3  # määrittely 4.1
 
 # Julkinen kanta: vain Epoch AI:n aineisto (CC BY 4.0) ja siitä johdetut
@@ -51,6 +51,7 @@ PUBLIC_EXPORT_TABLES: dict[str, str | None] = {
 PUBLIC_EXPORT_EXCLUDED = {
     "schema_version",
     "model_prices",
+    "model_retirements",
     "pipeline_runs",
     "ingest_runs",
     "ingest_quarantine",
@@ -479,6 +480,19 @@ class Repository:
             self._run("DELETE FROM model_prices WHERE source_name = ?", [source_name])
             return self.upsert_prices(rows)
 
+    def replace_retirements(self, source_name: str, rows: Iterable[tuple[str, date]]) -> int:
+        """Korvaa lähteen poistumispäivät (model_id, retired_on)."""
+        rows = list(rows)
+        with self.transaction():
+            self._run("DELETE FROM model_retirements WHERE source_name = ?", [source_name])
+            for model_id, retired_on in rows:
+                self._run(
+                    "INSERT INTO model_retirements (model_id, retired_on, source_name) "
+                    "VALUES (?, ?, ?)",
+                    [model_id, retired_on, source_name],
+                )
+        return len(rows)
+
     def own_price_mismatches(self, source_name: str = "vendor", tol: float = 0.1) -> list[dict]:
         """Oman hinnan rivit, joiden blended-hinta poikkeaa yli tol (suhteellinen) muiden
         lähteiden halvimmasta samana päivänä voimassa olevasta hinnasta. Paljastaa väärän
@@ -572,6 +586,10 @@ class Repository:
                          (SELECT DISTINCT model_id FROM p) m)
                 SELECT g.at, g.model_id, p.blended
                 FROM grid g ASOF JOIN p ON g.model_id = p.model_id AND g.at >= p.valid_from
+                LEFT JOIN (SELECT model_id, min(retired_on) AS retired_on
+                           FROM model_retirements GROUP BY model_id) r
+                  ON r.model_id = g.model_id
+                WHERE r.retired_on IS NULL OR g.at < r.retired_on
                 ORDER BY g.at, g.model_id
                 """,
                 [None if sources is None else list(sources)] * 2,

@@ -658,8 +658,9 @@ def cost_forecast(
         return float(-(beta[1] + (beta[2] if use_knot else 0.0)))  # positiivinen = halpenee
 
     # Markkinan lattia (päätös 2026-11-14): halvin hinta millä tahansa tasolla viimeisenä
-    # kuukautena. Ennusteet rajataan alhaalta tähän; ylhäältä nykyiseen halvimpaan hintaan,
-    # koska kerran saatavilla oleva hinta ei nouse (halvin hinta on ei-kasvava).
+    # kuukautena. Ennusteet rajataan alhaalta tähän; ylhäältä nykyiseen halvimpaan hintaan
+    # (nyt saatavilla oleva halvin; ennuste olettaa, ettei se poistu horisontin aikana).
+    # Kuukausihalvin voi silti nousta: malli poistuu käytöstä tai lähteen hinta muuttuu.
     # A26 (päätös 2026-11-16, korjattu katselmoinnin jälkeen): HORISONTTIKOHTAINEN lattia.
     # Kyvykkyys nousee β θ/v, joten h kk:n päästä tason kyvykkyys maksaa suunnilleen sen, mitä
     # β·h/12 θ heikompi malli maksaa nyt. Lattia_h = halvin malli, jolle

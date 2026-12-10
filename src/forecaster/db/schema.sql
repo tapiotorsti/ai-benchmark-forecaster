@@ -73,6 +73,15 @@ CREATE TABLE IF NOT EXISTS model_prices (
     CHECK (input_cost_per_1m >= 0 AND output_cost_per_1m >= 0)
 );
 
+-- 5b. Mallin poistuminen käytöstä (oma hintakanta): valmistajan rajapinta suljettu päivänä
+-- retired_on, joten malli ei ole siitä alkaen mukana hintasarjassa (get_price_at_dates).
+CREATE TABLE IF NOT EXISTS model_retirements (
+    model_id VARCHAR NOT NULL REFERENCES models(model_id),
+    retired_on DATE NOT NULL,
+    source_name VARCHAR NOT NULL,
+    PRIMARY KEY (model_id, source_name)
+);
+
 -- 6. IRT-ajojen metatiedot.
 CREATE TABLE IF NOT EXISTS irt_runs (
     run_id VARCHAR PRIMARY KEY,

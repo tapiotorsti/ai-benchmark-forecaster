@@ -280,9 +280,29 @@ class VendorPrice(_Strict):
         return self
 
 
+class VendorRetirement(_Strict):
+    """Mallin poistuminen käytöstä: valmistajan rajapinta suljettu päivänä `retired`, joten
+    malli jätetään siitä alkaen pois hintasarjasta (kaikista lähteistä). Avoimille malleille
+    vain, jos mikään isäntä ei enää tarjoa mallia."""
+
+    model_id: str = Field(min_length=1)
+    retired: date
+    source: str = Field(pattern=r"^https?://")
+    status: Literal["verified", "unverified"] = "unverified"
+    checked: date | None = None
+    note: str | None = None
+
+    @model_validator(mode="after")
+    def _verified_needs_date(self) -> VendorRetirement:
+        if self.status == "verified" and self.checked is None:
+            raise ValueError(f"{self.model_id}: status verified vaatii checked-päivän")
+        return self
+
+
 class VendorPricesFile(_Strict):
     provider: str = Field(min_length=1)
     prices: list[VendorPrice] = Field(default_factory=list)
+    retirements: list[VendorRetirement] = Field(default_factory=list)
 
 
 def load_vendor_prices(paths: Paths | None = None) -> list[VendorPricesFile]:
