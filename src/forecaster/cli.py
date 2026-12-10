@@ -523,6 +523,14 @@ def update(
         bool, typer.Option("--no-domains", help="Ohita osa-aluekohtaiset IRT-ajot")
     ] = False,
     n_boot: Annotated[int | None, typer.Option(help="Ohita forecast.yaml:n n_boot")] = None,
+    publish: Annotated[
+        bool,
+        typer.Option(
+            "--publish",
+            help="Julkaise lopuksi julkinen data (scripts/publish_public.py --push), jos "
+            "kriittisiä virheitä ei ollut",
+        ),
+    ] = False,
     root: RootOption = None,
 ) -> None:
     """Koko päivitys: haku → tuonti → IRT (overall + osa-alueet) → ennusteet → tarkistukset.
@@ -530,10 +538,12 @@ def update(
     Tarkoitettu ajastettavaksi (scripts/schedule_update.ps1). Loki: data/logs/.
     Paluukoodi 1, jos jokin kriittinen vaihe epäonnistui.
     """
-    from forecaster.update import run_update
+    from forecaster.update import publish_public, run_update
 
     paths = get_paths(root)
-    res = run_update(paths, domains=not no_domains, n_boot=n_boot)
+    res = run_update(
+        paths, domains=not no_domains, n_boot=n_boot, publish=publish_public if publish else None
+    )
     color = {"ok": "green", "warning": "yellow"}.get(res.status, "red")
     typer.secho(res.summary(), fg=color)
     if res.status == "failed":

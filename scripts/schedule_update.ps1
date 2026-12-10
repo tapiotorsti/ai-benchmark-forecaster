@@ -9,9 +9,15 @@
   data\logs\scheduled_last.txt ja ajon yhteenveto tiedostoon data\logs\update_*.log.
   Hälytykset näkyvät dashboardin yläreunassa ja Datan laatu -sivulla.
 
+  Onnistuneen päivityksen jälkeen julkinen data viedään ja puskataan haaraan public-data
+  (update --publish, scripts\publish_public.py --push). Julkaisu vaatii, että main-haara on
+  valittuna ja seuratut tiedostot on commitoitu; muuten tulee varoitus publish_failed. -NoPublish
+  jättää julkaisun pois.
+
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\schedule_update.ps1
   powershell -ExecutionPolicy Bypass -File scripts\schedule_update.ps1 -Day Sunday -Time 20:00
+  powershell -ExecutionPolicy Bypass -File scripts\schedule_update.ps1 -NoPublish
   powershell -ExecutionPolicy Bypass -File scripts\schedule_update.ps1 -Remove
 #>
 param(
@@ -19,6 +25,7 @@ param(
     [string]$Day = "Monday",
     [ValidatePattern("^\d{2}:\d{2}$")]
     [string]$Time = "07:00",
+    [switch]$NoPublish,
     [switch]$Remove
 )
 
@@ -47,8 +54,9 @@ $q = { param($s) "'" + ($s -replace "'", "''") + "'" }
 # exit $LASTEXITCODE: tehtävän tulos = forecasterin oma paluukoodi (0 = ok/warning, 1 = kriittinen
 # virhe). Ilman sitä PowerShell 5.1 palauttaa 1, jos forecaster kirjoittaa stderriin mitä tahansa
 # (esim. Python-varoituksen), vaikka päivitys onnistui (2026-11-23).
+$PublishArg = if ($NoPublish) { "" } else { " --publish" }
 $Command = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; " +
-    "& $(& $q $Exe) update --root $(& $q $Root) *> $(& $q $Log); exit `$LASTEXITCODE"
+    "& $(& $q $Exe) update$PublishArg --root $(& $q $Root) *> $(& $q $Log); exit `$LASTEXITCODE"
 
 $Action = New-ScheduledTaskAction -Execute "powershell.exe" `
     -Argument "-NoProfile -WindowStyle Hidden -Command `"$Command`"" -WorkingDirectory $Root
@@ -62,6 +70,7 @@ Register-ScheduledTask -TaskName $TaskName -Action $Action -Trigger $Trigger -Se
 $Info = Get-ScheduledTaskInfo -TaskName $TaskName
 Write-Host "Ajastettu: $TaskName"
 Write-Host "  joka $Day klo $Time, seuraava ajo: $($Info.NextRunTime)"
+Write-Host "  julkaisu: $(if ($NoPublish) { 'pois' } else { 'haaraan public-data' })"
 Write-Host "  tuloste: $Log"
 Write-Host "Aja heti testiksi:  Start-ScheduledTask -TaskName '$TaskName'"
 Write-Host "Poista:             powershell -ExecutionPolicy Bypass -File scripts\schedule_update.ps1 -Remove"

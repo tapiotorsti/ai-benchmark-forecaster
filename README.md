@@ -55,10 +55,13 @@ pytest -m slow              # Monte Carlo -validoinnit (~30 s)
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\schedule_update.ps1                          # maanantaisin klo 7
 powershell -ExecutionPolicy Bypass -File scripts\schedule_update.ps1 -Day Sunday -Time 20:00  # oma ajankohta
+powershell -ExecutionPolicy Bypass -File scripts\schedule_update.ps1 -NoPublish               # ilman julkaisua
 powershell -ExecutionPolicy Bypass -File scripts\schedule_update.ps1 -Remove                  # poista ajastus
 ```
 
 Ajo tehdään piilotettuna nykyisen käyttäjän oikeuksin, kun käyttäjä on kirjautuneena. Jos kone on ajankohtana sammuksissa, ajo tehdään seuraavalla käynnistyksellä. Tulokset ja hälytykset näkyvät dashboardin yläreunassa ja Datan laatu -sivulla. Jos viimeisestä onnistuneesta päivityksestä on yli 10 päivää, dashboard varoittaa vanhasta datasta.
+
+Ajastettu ajo käyttää valitsinta `forecaster update --publish`: kun päivitys onnistuu, julkinen data viedään ja puskataan haaraan `public-data` (ks. [Julkinen dashboard](#julkinen-dashboard)). Jos päivityksessä on kriittinen virhe (haku, tuonti, kokonais-IRT tai ennusteet), julkaisu ohitetaan. Varoitukset, kuten epäonnistunut osa-aluesovitus, eivät estä julkaisua. Julkaisu vaatii, että `main` on valittuna, seuratuissa tiedostoissa ei ole commitoimattomia muutoksia ja gitin tunnukset on tallennettu (ajo ei voi kysyä niitä). Julkaisu rakennetaan paikallisesta `main`-haarasta, joten myös puskemattomat commitit julkaistaan. Jos julkaisu epäonnistuu (esimerkiksi haara, julkisen viennin tarkistus tai pusku), siitä tulee varoitus `publish_failed`, mutta paikallinen päivitys on silti tehty.
 
 Päivitys ajetaan omalla koneella eikä GitHub Actionsissa: tietokanta ja dashboard ovat paikallisia, eikä lisensoimatonta hintadataa saa tallentaa julkiseen repoon. GitHub Actions ajaa vain lintin ja testit (`.github/workflows/ci.yml`).
 
@@ -80,7 +83,7 @@ Dashboardista on julkaistavissa versio, jossa on vain Epoch AI:n data (CC BY 4.0
 - `forecaster export-public` kirjoittaa julkisen kannan tiedostoon `public/benchmark.duckdb`. Mukana ovat Epochin tulokset, aliakset ja metatiedot (mallit, testit) sekä niistä lasketut IRT-ajot, θ-kovarianssi ja kyvykkyysennusteet backtesteineen ja toteumaseurantoineen. Vienti kopioi vain sallitut taulut (`PUBLIC_EXPORT_TABLES`). Se pysähtyy virheeseen, jos kannassa on muita tuloslähteitä kuin Epoch AI tai jos jossain tekstisarakkeessa esiintyy hintalähteen tunniste (`llm_prices`, `openrouter`) tai `blended_cost`.
 - Dashboard käyttää julkista kantaa, kun paikallista kantaa `data/benchmark.duckdb` ei ole, ja piilottaa silloin Kustannukset- ja Datan laatu -sivut.
 - Dashboard on suomeksi ja englanniksi. Kieli valitaan sivupalkista, ja valinta näkyy osoitteessa (`?lang=English`), joten linkin voi jakaa valitulla kielellä. Julkisen version oletuskieli on englanti, paikallisen suomi.
-- `python scripts/publish_public.py` rakentaa haaran `public-data` (main + julkinen kanta + `requirements.txt`) erilliseen työkansioon `data/public_site`. `--push` puskee haaran GitHubiin. Haarassa on aina vain yksi datacommit mainin päällä, joten pusku korvaa edellisen (`--force`).
+- `python scripts/publish_public.py` rakentaa haaran `public-data` (main + julkinen kanta + `requirements.txt`) erilliseen työkansioon `data/public_site`. `--push` puskee haaran GitHubiin. Haarassa on aina vain yksi datacommit mainin päällä, joten pusku korvaa edellisen (`--force`). Ajastettu päivitys tekee tämän automaattisesti (`forecaster update --publish`).
 - Streamlit Community Cloud: haara `public-data`, pääskripti `app/dashboard.py`, Python 3.12.
 
 ## Data ja lisenssit

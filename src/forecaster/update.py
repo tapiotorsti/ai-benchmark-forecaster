@@ -32,6 +32,7 @@ from forecaster.ingest.base import IngestReport
 
 Level = Literal["critical", "warning", "info"]
 STALE_AFTER_DAYS = 10  # viikoittainen ajo + kolmen päivän pelivara
+PUBLISH_TIMEOUT_S = 900  # vienti + pusku kestää tavallisesti alle minuutin
 RUNNING_TIMEOUT_HOURS = 3  # tätä vanhempi "running"-ajo on kaatunut kesken
 
 
@@ -93,7 +94,11 @@ def run_update(
     n_boot: int | None = None,
     write_report: bool = True,
     wait_seconds: float = 120.0,
+    publish: Callable[[Paths], str] | None = None,
 ) -> UpdateResult:
+    """publish: julkisen datan julkaisu viimeisenä vaiheena (esim. publish_public). Ajetaan vain,
+    jos kriittisiä virheitä ei ollut, jottei puutteellista dataa julkaista. Epäonnistuminen on
+    varoitus: paikallinen päivitys onnistui, vain julkinen sivu jäi vanhaksi."""
     from forecaster.models.forecast_run import run_forecasts
     from forecaster.models.forecast_run import write_report as write_forecast_report
     from forecaster.models.irt_engine import IRTConfig
@@ -202,6 +207,14 @@ def run_update(
         if not step("ennusteet", forecast):
             alert("critical", "forecast_failed", last_msg())
 
+    # 5. Julkaisu (kanta ei auki: vienti lukee sen omalla yhteydellään)
+    if publish is not None:
+        if _status(res.alerts) == "failed":
+            msg = "Julkista dataa ei päivitetty, koska päivityksessä oli kriittinen virhe."
+            alert("warning", "publish_skipped", msg)
+        elif not step("julkaisu", lambda: publish(paths)):
+            alert("warning", "publish_failed", f"Julkista dataa ei päivitetty: {last_msg()}")
+
     res.status = _status(res.alerts)
     res.finished_at = datetime.now()
     with db() as repo:
@@ -211,6 +224,32 @@ def run_update(
     log_dir.mkdir(parents=True, exist_ok=True)
     (log_dir / f"{res.run_id}.log").write_text(res.summary() + "\n", encoding="utf-8")
     return res
+
+
+def publish_public(paths: Paths) -> str:
+    """Julkaisee julkisen datan: scripts/publish_public.py --push (haara public-data, Streamlit
+    Community Cloud). Skripti vaatii, että main on valittuna eikä seuratuissa tiedostoissa ole
+    commitoimattomia muutoksia; muuten se pysähtyy, ja virhe kirjataan varoitukseksi.
+
+    Julkaisu rakentuu paikallisesta mainista, joten puskemattomatkin commitit julkaistaan."""
+    import os
+    import subprocess
+    import sys
+
+    script = paths.root / "scripts" / "publish_public.py"
+    # PYTHONIOENCODING: putkitettu tuloste olisi muuten cp1252. GIT_TERMINAL_PROMPT=0: piilotettu
+    # ajastettu ajo ei saa jäädä odottamaan tunnuksia, vaan puuttuvat tunnukset ovat virhe.
+    env = os.environ | {"PYTHONIOENCODING": "utf-8", "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        res = subprocess.run([sys.executable, str(script), "--push"], cwd=paths.root, env=env,
+                             capture_output=True, text=True, encoding="utf-8", errors="replace",
+                             check=False, timeout=PUBLISH_TIMEOUT_S)  # fmt: skip
+    except subprocess.TimeoutExpired as e:
+        raise RuntimeError(f"Julkaisu keskeytettiin {PUBLISH_TIMEOUT_S} s jälkeen.") from e
+    if res.returncode:
+        raise RuntimeError((res.stderr or res.stdout).strip()[-400:] or f"koodi {res.returncode}")
+    lines = [ln for ln in res.stdout.splitlines() if ln.startswith("Haara ")]
+    return lines[-1] if lines else "julkaistu"
 
 
 def health_alerts(

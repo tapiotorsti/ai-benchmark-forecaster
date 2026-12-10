@@ -72,6 +72,7 @@ Projekti kokoaa AI-mallien benchmark-tulokset DuckDB:hen, sijoittaa mallit yhtei
 
 ## Päivitys ja CI (K7)
 - `forecaster update` (`src/forecaster/update.py`) ajaa koko putken ja tallentaa tuloksen tauluun `pipeline_runs`. Se ajetaan omalla koneella ajastettuna (`scripts/schedule_update.ps1`), ei GitHub Actionsissa (A23). Actions ajaa vain lintin ja testit (`.github/workflows/ci.yml`).
+- Ajastettu ajo käyttää valitsinta `--publish`: onnistuneen päivityksen jälkeen `scripts/publish_public.py --push` päivittää julkisen haaran. Julkaisu ohitetaan kriittisen virheen jälkeen, ja sen epäonnistuminen on varoitus. Julkaisu vaatii, että `main` on valittuna eikä seuratuissa tiedostoissa ole commitoimattomia muutoksia. Se rakennetaan paikallisesta `main`ista, joten **puskemattomatkin commitit päätyvät julkiseen haaraan**: älä jätä mainiin ajastuksen yli committia, jota ei saa julkaista.
 - DuckDB-tiedoston lukko on prosessien välillä poissulkeva myös lukutilassa. Kirjoittava koodi avaa yhteyden kutsulla `Repository.connect(..., wait_seconds=...)` ja pitää sen auki vain vaiheen ajan. Verkkohaut tehdään ennen kuin yhteys avataan.
 - Uusi datalähde lisätään myös `update.py`:n `DEFAULT_SOURCES`-listaan. Lista `unknown_aliases` sisältää pelkät tunnisteet, ja ehdotukset menevät kenttään `alias_suggestions`. Uusien nimien hälytys vertaa nimiä ajojen välillä.
 - Skeemamuutos: lisää taulu muodossa `IF NOT EXISTS`, kasvata `SCHEMA_VERSION`-arvoa ja lisää vanha versio joukkoon `ADDITIVE_MIGRATIONS_FROM`.

@@ -70,11 +70,13 @@ pytest -m slow              # Monte Carlo validations (~30 s)
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\schedule_update.ps1                          # Mondays 07:00
 powershell -ExecutionPolicy Bypass -File scripts\schedule_update.ps1 -Day Sunday -Time 20:00  # custom time
+powershell -ExecutionPolicy Bypass -File scripts\schedule_update.ps1 -NoPublish               # without publishing
 powershell -ExecutionPolicy Bypass -File scripts\schedule_update.ps1 -Remove                  # remove the schedule
 ```
 
 - **How it runs:** the task runs hidden, as the current user, while that user is logged in. If the machine is off at the scheduled time, the task runs at the next start-up.
 - **Where to see results:** results and alerts appear at the top of the dashboard and on its data quality page. The dashboard warns when the last successful update is more than 10 days old.
+- **Publishing:** the scheduled task runs `forecaster update --publish`. When the update succeeds, the public data is exported and pushed to the `public-data` branch (see [Public dashboard](#public-dashboard)). If the update has a critical error (fetch, import, overall IRT or forecasts), publishing is skipped. Warnings, such as a failed domain fit, do not block publishing. Publishing requires `main` to be checked out, no uncommitted changes in tracked files, and stored git credentials (the task cannot prompt for them). The branch is built from the local `main`, so unpushed commits are published too. If publishing fails (for example because of the branch, the public export checks or the push), it raises a `publish_failed` warning, but the local update has still been done.
 - **Other operating systems:** on Linux/macOS you can schedule the same command with cron. That setup is not included or tested.
 
 The update runs locally rather than in GitHub Actions because the database and dashboard are local, and unlicensed price data must not be stored in a public repository. GitHub Actions only runs lint and tests (`.github/workflows/ci.yml`).
@@ -97,7 +99,7 @@ A version of the dashboard can be published that contains only Epoch AI data (CC
 - `forecaster export-public` writes the public database to `public/benchmark.duckdb`. It contains Epoch's results, aliases and metadata (models, benchmarks), plus the IRT runs, the θ covariance and the capability forecasts computed from them, with their backtests and forecast tracking. The export copies only the allowed tables (`PUBLIC_EXPORT_TABLES`). It stops with an error if the database holds results from any source other than Epoch AI, or if any text column contains a price-source identifier (`llm_prices`, `openrouter`) or `blended_cost`.
 - The dashboard uses the public database when the local database `data/benchmark.duckdb` does not exist, and then hides the Costs and Data quality pages.
 - The dashboard is available in Finnish and English. The language is chosen in the sidebar, and the choice is kept in the address (`?lang=English`), so a link can be shared in the chosen language. The public version defaults to English, the local one to Finnish.
-- `python scripts/publish_public.py` builds the `public-data` branch (main + the public database + `requirements.txt`) in a separate working folder, `data/public_site`. `--push` pushes the branch to GitHub. The branch always holds a single data commit on top of main, so each push replaces the previous one (`--force`).
+- `python scripts/publish_public.py` builds the `public-data` branch (main + the public database + `requirements.txt`) in a separate working folder, `data/public_site`. `--push` pushes the branch to GitHub. The branch always holds a single data commit on top of main, so each push replaces the previous one (`--force`). The scheduled update does this automatically (`forecaster update --publish`).
 - Streamlit Community Cloud: branch `public-data`, main file `app/dashboard.py`, Python 3.12.
 
 ## Data and licences

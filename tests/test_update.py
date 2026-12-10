@@ -129,6 +129,33 @@ def test_fetch_failure_is_critical_but_pipeline_continues(project):
     assert json.loads(stored["alerts_json"])[0]["code"] == "fetch_failed"
 
 
+def test_publish_runs_last_and_failure_is_a_warning(project):
+    """Julkaisu on viimeinen vaihe; epäonnistuminen on varoitus (paikallinen päivitys onnistui)."""
+    calls = []
+    res = _run(project, [fake_source("src_a")], domains=False,
+               publish=lambda p: calls.append(p) or "Haara public-data: abc123")  # fmt: skip
+    assert res.status == "ok" and calls == [project]
+    assert res.steps[-1]["name"] == "julkaisu" and res.steps[-1]["ok"]
+
+    def broken(p):
+        raise RuntimeError("Työpuussa on committaamattomia muutoksia.")
+
+    res = _run(project, [fake_source("src_a")], domains=False, publish=broken)
+    assert res.status == "warning"
+    assert [a.code for a in res.alerts] == ["publish_failed"]
+    assert "committaamattomia" in res.alerts[0].message
+
+
+def test_publish_skipped_after_critical_failure(project):
+    """Puutteellista dataa ei julkaista: kriittinen virhe ohittaa julkaisun."""
+    calls = []
+    res = _run(project, [fake_source("src_down", fail=True)], domains=False,
+               publish=lambda p: calls.append(p) or "x")  # fmt: skip
+    assert res.status == "failed" and calls == []
+    assert "publish_skipped" in [a.code for a in res.alerts]
+    assert "julkaisu" not in [s["name"] for s in res.steps]
+
+
 def _runs(rows):
     return pl.DataFrame(
         rows,
