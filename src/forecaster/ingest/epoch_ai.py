@@ -268,7 +268,7 @@ def ingest(
             repo.upsert_aliases(aliases.values())
             for q in quarantine:
                 repo.quarantine(run_id, SOURCE, q, q["reason"])
-            report.rows_upserted = repo.upsert_evaluations(evals)
+            report.rows_upserted = repo.upsert_evaluations(evals, version_identifies_model=True)
 
         # Karanteeniin joutuneiden mallien versiot eivät ole "tuntemattomia" vaan ohitettuja
         q_versions = {v for q in quarantine for v in q["versions"]}

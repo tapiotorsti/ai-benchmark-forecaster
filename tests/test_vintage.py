@@ -203,7 +203,14 @@ def test_vintage_excludes_results_missing_from_snapshot(tmp_path, world):
     cutoff = date(2025, 3, 1)
     keys = world["repo"].get_evaluation_keys()
     early = keys.filter(pl.col("release_date") <= cutoff)
-    gone = early.group_by("model_id").len().sort("len", descending=True)["model_id"][0]
+    # Ei ankkuria (asteikkoa ei voisi kiinnittää), ja tasapelit ratkaistaan nimellä: group_by:n
+    # järjestys on satunnainen, joten aiemmin testi kaatui ajoittain ankkurin osuessa valituksi.
+    gone = (
+        early.filter(~pl.col("model_id").is_in(list(world["anchors"])))
+        .group_by("model_id")
+        .len()
+        .sort(["len", "model_id"], descending=[True, False])["model_id"][0]
+    )
     snap = _snapshot(tmp_path, world, cutoff, drop={gone})
     ids = vintage_eval_ids(keys, ea.presence(snap.path, _specs(world)), cutoff)
     assert len(ids) == early.filter(pl.col("model_id") != gone).height

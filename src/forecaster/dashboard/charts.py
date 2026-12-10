@@ -11,6 +11,8 @@ from datetime import date
 import plotly.graph_objects as go
 import polars as pl
 
+from forecaster.dashboard.i18n import tr
+
 BLUE = "#2a78d6"
 ORANGE = "#eb6834"
 MUTED = "#898781"
@@ -80,6 +82,7 @@ def overview(
     x_start: date | None = None,
     x_end: date | None = None,
     ceiling: float | None = None,
+    lang: str = "fi",
 ) -> go.Figure:
     """θ ajan funktiona: kaikki mallit, Pareto-rintama korostettuna, ennustekaistat.
 
@@ -97,23 +100,26 @@ def overview(
             band["pred_p10"],
             band["pred_p90"],
             BAND_PRED,
-            "Ennusteväli P10–P90",
+            tr(lang, "Ennusteväli P10–P90", "Prediction interval P10–P90"),
             edge=BAND_PRED_EDGE,
         )
-        _band(fig, x, band["trend_p10"], band["trend_p90"], BAND_TREND, "Trendin väli P10–P90")
+        _band(fig, x, band["trend_p10"], band["trend_p90"], BAND_TREND,
+              tr(lang, "Trendin väli P10–P90", "Trend interval P10–P90"))  # fmt: skip
         fig.add_trace(
             go.Scatter(
                 x=x,
                 y=band["trend_p50"],
                 mode="lines",
-                name="Trendi (P50)",
+                name=tr(lang, "Trendi (P50)", "Trend (P50)"),
                 line=dict(color=BLUE, width=2, dash="dash"),
-                hovertemplate="%{x|%Y-%m}: θ %{y:.2f}<extra>trendi</extra>",
+                hovertemplate="%{x|%Y-%m}: θ %{y:.2f}<extra>"
+                + tr(lang, "trendi", "trend")
+                + "</extra>",
             )
         )
     for is_f, name, color, size in (
-        (False, "Muut mallit", MUTED, 7),
-        (True, "Pareto-rintama", BLUE, 10),
+        (False, tr(lang, "Muut mallit", "Other models"), MUTED, 7),
+        (True, tr(lang, "Pareto-rintama", "Pareto frontier"), BLUE, 10),
     ):
         sub = scores.filter(pl.col("is_frontier") == is_f)
         if sub.is_empty():
@@ -147,10 +153,16 @@ def overview(
         fig.add_hline(
             y=ceiling,
             line=dict(color=MUTED, width=1, dash="dashdot"),
-            annotation_text=f"mitattavuusraja θ {ceiling:.1f}",
+            annotation_text=tr(lang, "mitattavuusraja", "measurability limit")
+            + f" θ {ceiling:.1f}",
             annotation_position="top left",
         )
-    fig.update_layout(**_LAYOUT, xaxis_title="Julkaisupäivä", yaxis_title="Kyvykkyys θ", height=520)
+    fig.update_layout(
+        **_LAYOUT,
+        xaxis_title=tr(lang, "Julkaisupäivä", "Release date"),
+        yaxis_title=tr(lang, "Kyvykkyys θ", "Capability θ"),
+        height=520,
+    )
     if x_start is not None or x_end is not None:
         lo_d = x_start or scores["release_date"].min()
         hi_d = x_end or (band["date"].max() if band is not None and band.height else as_of)
@@ -166,7 +178,7 @@ def overview(
     return _static(fig)
 
 
-def model_detail(detail: pl.DataFrame, title: str) -> go.Figure:
+def model_detail(detail: pl.DataFrame, title: str, lang: str = "fi") -> go.Figure:
     """Havaittu vs. ennustettu normalisoitu tulos benchmarkeittain (vaikeusjärjestyksessä)."""
     fig = go.Figure()
     fig.add_trace(
@@ -174,15 +186,25 @@ def model_detail(detail: pl.DataFrame, title: str) -> go.Figure:
             x=detail["name"],
             y=detail["y_pred"],
             mode="markers",
-            name="Ennustettu (IRT)",
+            name=tr(lang, "Ennustettu (IRT)", "Predicted (IRT)"),
             marker=dict(symbol="line-ew-open", size=14, color=BLUE, line=dict(width=2, color=BLUE)),
-            hovertemplate="%{x}<br>ennuste %{y:.2f}<extra></extra>",
+            hovertemplate="%{x}<br>"
+            + tr(lang, "ennuste", "predicted")
+            + " %{y:.2f}<extra></extra>",
         )
     )
     seen = detail.filter(pl.col("y_obs").is_not_null())
     for flag, name, color in (
-        (False, "Havaittu", ORANGE),
-        (True, "Havaittu – poikkeama, poistettu sovituksesta", CRITICAL),
+        (False, tr(lang, "Havaittu", "Observed"), ORANGE),
+        (
+            True,
+            tr(
+                lang,
+                "Havaittu – poikkeama, poistettu sovituksesta",
+                "Observed – outlier, removed from the fit",
+            ),
+            CRITICAL,
+        ),
     ):
         sub = seen.filter(pl.col("is_outlier") == flag)
         if sub.height:
@@ -193,12 +215,14 @@ def model_detail(detail: pl.DataFrame, title: str) -> go.Figure:
                     mode="markers",
                     name=name,
                     marker=dict(size=9, color=color, symbol="x" if flag else "circle"),
-                    hovertemplate="%{x}<br>havaittu %{y:.2f}<extra></extra>",
+                    hovertemplate="%{x}<br>"
+                    + tr(lang, "havaittu", "observed")
+                    + " %{y:.2f}<extra></extra>",
                 )
             )
     fig.update_layout(
         **(_LAYOUT | _titled(title)),
-        yaxis_title="Normalisoitu tulos",
+        yaxis_title=tr(lang, "Normalisoitu tulos", "Normalised score"),
         yaxis_range=[0, 1.02],
         height=460,
         xaxis_tickangle=-45,
@@ -206,7 +230,7 @@ def model_detail(detail: pl.DataFrame, title: str) -> go.Figure:
     return _static(fig)
 
 
-def benchmarks(params: pl.DataFrame) -> go.Figure:
+def benchmarks(params: pl.DataFrame, lang: str = "fi") -> go.Figure:
     """Vaikeus b vs. erottelukyky a; pisteen koko = kattavuus, väri = saturaatio."""
     fig = go.Figure(
         go.Scatter(
@@ -219,22 +243,35 @@ def benchmarks(params: pl.DataFrame) -> go.Figure:
                 colorscale=[[0, "#cde2fb"], [1, "#104281"]],
                 cmin=0,
                 cmax=1,
-                colorbar=dict(title="Saturaatio"),
+                # otsikko asteikon sivulle: yläreunassa se leikkautui (2026-12-08)
+                colorbar=dict(title=dict(text=tr(lang, "Saturaatio", "Saturation"), side="right")),
                 line=dict(width=1, color="white"),
             ),
             customdata=params.select("name", "domain", "n_models", "saturation").rows(),
             hovertemplate="<b>%{customdata[0]}</b> (%{customdata[1]})<br>b %{x:.2f}, a %{y:.2f}"
-            "<br>malleja %{customdata[2]}, saturaatio %{customdata[3]:.2f}<extra></extra>",
+            + tr(
+                lang,
+                "<br>malleja %{customdata[2]}, saturaatio %{customdata[3]:.2f}",
+                "<br>models %{customdata[2]}, saturation %{customdata[3]:.2f}",
+            )
+            + "<extra></extra>",  # fmt: skip
         )
     )
     fig.update_layout(
-        **_LAYOUT, xaxis_title="Vaikeus b (θ-asteikko)", yaxis_title="Erottelukyky a", height=480
+        **_LAYOUT,
+        xaxis_title=tr(lang, "Vaikeus b (θ-asteikko)", "Difficulty b (θ scale)"),
+        yaxis_title=tr(lang, "Erottelukyky a", "Discrimination a"),
+        height=480,
     )
     return _static(fig)
 
 
 def cost(
-    monthly: pl.DataFrame, horizons: pl.DataFrame, floor: float | None, title: str
+    monthly: pl.DataFrame,
+    horizons: pl.DataFrame,
+    floor: float | None,
+    title: str,
+    lang: str = "fi",
 ) -> go.Figure:
     """Iso-kyvykkyyskäyrä: halvin hinta tason ylittäville malleille (log-asteikko) + ennuste."""
     fig = go.Figure()
@@ -245,7 +282,9 @@ def cost(
                 y=monthly["cost"],
                 mode="lines",
                 line=dict(shape="hv", color=BLUE, width=2),
-                name="Halvin tason ylittävä malli",
+                name=tr(
+                    lang, "Halvin tason ylittävä malli", "Cheapest model at or above the level"
+                ),
                 customdata=monthly.select("model_id").rows(),
                 hovertemplate="%{x|%Y-%m}: %{y:.3g} $/1M<br>%{customdata[0]}<extra></extra>",
             )
@@ -263,35 +302,37 @@ def cost(
             last + horizons["p10"].to_list(),
             last + horizons["p90"].to_list(),
             BAND_TREND,
-            "Ennuste P10–P90",
+            tr(lang, "Ennuste P10–P90", "Forecast P10–P90"),
         )
         fig.add_trace(
             go.Scatter(
                 x=x,
                 y=last + horizons["p50"].to_list(),
                 mode="lines+markers",
-                name="Ennuste (P50)",
+                name=tr(lang, "Ennuste (P50)", "Forecast (P50)"),
                 line=dict(color=BLUE, width=2, dash="dash"),
-                hovertemplate="%{x|%Y-%m}: %{y:.3g} $/1M<extra>ennuste</extra>",
+                hovertemplate="%{x|%Y-%m}: %{y:.3g} $/1M<extra>"
+                + tr(lang, "ennuste", "forecast")
+                + "</extra>",
             )
         )
     if floor:
         fig.add_hline(
             y=floor,
             line=dict(color=MUTED, width=1, dash="dot"),
-            annotation_text=f"markkinan lattia {floor:.3g} $",
+            annotation_text=tr(lang, "markkinan lattia", "market price floor") + f" {floor:.3g} $",
             annotation_position="bottom right",
         )
     fig.update_layout(
         **(_LAYOUT | _titled(title)),
         yaxis_type="log",
-        yaxis_title="USD / 1M tokenia (blended, log)",
+        yaxis_title=tr(lang, "USD / 1M tokenia (blended, log)", "USD / 1M tokens (blended, log)"),
         height=480,
     )
     return _static(fig)
 
 
-def sim_delta(cmp: pl.DataFrame, top: int = 30) -> go.Figure:
+def sim_delta(cmp: pl.DataFrame, top: int = 30, lang: str = "fi") -> go.Figure:
     """Δθ (simuloitu − tallennettu) kärkimalleille, vaakapalkit."""
     sub = cmp.filter(pl.col("theta_sim").is_not_null()).head(top).reverse()
     colors = [BLUE if d >= 0 else ORANGE for d in sub["delta"]]
@@ -305,6 +346,8 @@ def sim_delta(cmp: pl.DataFrame, top: int = 30) -> go.Figure:
         )
     )
     fig.update_layout(
-        **_LAYOUT, xaxis_title="Δθ (simuloitu − tallennettu)", height=max(320, 18 * sub.height + 80)
+        **_LAYOUT,
+        xaxis_title=tr(lang, "Δθ (simuloitu − tallennettu)", "Δθ (simulated − saved)"),
+        height=max(320, 18 * sub.height + 80),
     )
     return _static(fig)

@@ -169,7 +169,25 @@ def test_dashboard_public_mode(source, public, tmp_path, monkeypatch):
         assert "creativecommons.org/licenses/by/4.0" in captions, page
         assert "llm-prices" not in captions and "OpenRouter" not in captions
         if page == "dashboard.py":
-            assert "Julkinen versio" in captions and "IRT-sovitus 20" in captions
+            # oletuskieli julkisessa versiossa: englanti
+            assert "Public version" in captions and "IRT fit 20" in captions
+
+
+def test_public_mode_defaults_to_english(source, public, tmp_path, monkeypatch):
+    """julkisen version oletuskieli on englanti; lisenssiteksti säilyy englanniksi."""
+    from streamlit.testing.v1 import AppTest
+
+    root = tmp_path / "proj"
+    shutil.copytree(source["root"] / "config", root / "config")
+    (root / "public").mkdir()
+    shutil.copy(public["path"], root / "public" / "benchmark.duckdb")
+    monkeypatch.setenv("FORECASTER_ROOT", str(root))
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "dashboard.py"), default_timeout=120)
+    at.run()
+    assert not at.exception, at.exception
+    assert at.session_state["lang"] == "en"
+    captions = " ".join(c.value for c in at.caption)
+    assert "Public version" in captions and "creativecommons.org/licenses/by/4.0" in captions
 
 
 def test_public_pages_exclude_costs_and_data_quality():

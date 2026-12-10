@@ -216,10 +216,20 @@ class Repository:
         df = pl.DataFrame([r.model_dump() for r in rows])
         return self._upsert("model_prices", df, ["model_id", "valid_from", "source_name"])
 
-    def upsert_evaluations(self, rows: Iterable[EvaluationRow]) -> int:
+    def upsert_evaluations(
+        self, rows: Iterable[EvaluationRow], version_identifies_model: bool = False
+    ) -> int:
         """Laskee normalized_score-arvon tietokannan benchmark-rajoista ja upserttaa.
 
-        is_outlier-lippua ei ylikirjoiteta: se on IRT-ajon tulos, ei lähdedataa.
+        is_outlier-lippua ei ylikirjoiteta: se on IRT-ajon tulos, ei lähdedataa. Jos rivi
+        poistetaan ja lisätään myöhemmin uudelleen, lippu palaa oletukseen; overall-ajo asettaa
+        liput uudelleen.
+
+        version_identifies_model: lähteen versiotunniste yksilöi mallin (Epochin API-tunnisteet).
+        Silloin sama (lähde, benchmark, versio) toisella model_id:llä poistetaan. Muuten lähteen
+        tilapäinen ryhmänimi jättää samat tulokset kahdelle mallille (Epoch 2026-11-17: "Claude
+        Fable 5.2,Claude Mythos 5.2"). Omien testien versio on vapaata tekstiä, joten niille
+        poistoa ei tehdä. Tyhjää versiota ei käsitellä koskaan, koska sillä ei voi tunnistaa mallia.
         """
         rows = list(rows)
         if not rows:
@@ -241,7 +251,27 @@ class Repository:
                 for r in rows
             ]
         )
-        return self._upsert("evaluations", df, ["eval_id"])
+        n = self._upsert("evaluations", df, ["eval_id"])
+        if not version_identifies_model:
+            return n
+        # vain yksiselitteiset versiot: jos erässä sama versio on kahdella mallilla, ei poisteta
+        keys = (
+            df.filter(pl.col("model_version") != "")
+            .group_by("source_name", "benchmark_id", "model_version")
+            .agg(pl.col("model_id").unique())
+            .filter(pl.col("model_id").list.len() == 1)
+            .with_columns(pl.col("model_id").list.first())
+        )
+        self.conn.register("_incoming_keys", keys.to_arrow())
+        try:
+            self._run(
+                "DELETE FROM evaluations e USING _incoming_keys k "
+                "WHERE e.source_name = k.source_name AND e.benchmark_id = k.benchmark_id "
+                "AND e.model_version = k.model_version AND e.model_id <> k.model_id"
+            )
+        finally:
+            self.conn.unregister("_incoming_keys")
+        return n
 
     # --- Ingest-loki ----------------------------------------------------------
 

@@ -179,3 +179,13 @@ def test_ceiling_warning_texts():
         interpret_forecast(H, 3.0, _params([_one(2.0, 3.0), _one(2, 1, 20, "y")]), [])
     )
     assert "seuraava ehdokas Y, θ 2.00" in two
+
+
+def test_reference_label_languages():
+    """Raportti on suomeksi; dashboardin englanninkielinen näkymä saa merkinnät englanniksi."""
+    from forecaster.models.interpret import reference_label
+
+    r = {"name": "X", "a": 0.5, "saturated": True, "weak": True}
+    assert reference_label(r) == "X (kyllääntynyt; heikosti erotteleva, a 0.50)"
+    assert reference_label(r, "en") == "X (saturated; weakly discriminating, a 0.50)"
+    assert reference_label({"name": "Y", "a": 2.0}, "en") == "Y"

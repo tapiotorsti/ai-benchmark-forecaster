@@ -24,18 +24,16 @@ import streamlit as st  # noqa: E402
 
 from forecaster.dashboard import ui  # noqa: E402
 
-st.set_page_config(page_title="AI Benchmark Forecaster", layout="wide")
+st.set_page_config(page_title="AI Capability Forecast", layout="wide")
 
 PAGES = Path(__file__).parent / "pages"
-try:
-    # Julkinen versio: ei hintoja eikä ylläpitosivua
-    public = ui.public_info() is not None
-except duckdb.IOException:  # kanta lukittu: julkinen, jos paikallista kantaa ei ole
-    public = ui.db_path() != ui.paths().db_path
+# Julkinen versio: ei hintoja eikä ylläpitosivua, oletuskieli englanti
+public = ui.is_public()
+lang = ui.language_selector()
 nav = st.navigation(
     [
         st.Page(PAGES / f, title=title, icon=icon, default=f == "overview.py")
-        for f, (title, icon) in ui.page_files(public).items()
+        for f, (title, icon) in ui.page_files(public, lang).items()
     ]
 )
 
@@ -46,7 +44,11 @@ try:
     nav.run()
 except duckdb.IOException:
     st.info(
-        "Tietokantaa päivitetään juuri nyt (forecaster update). Lataa sivu uudelleen "
-        "hetken kuluttua.",
+        ui.tr(
+            "Tietokantaa päivitetään juuri nyt (forecaster update). Lataa sivu uudelleen "
+            "hetken kuluttua.",
+            "The database is being updated right now (forecaster update). Reload the page "
+            "in a moment.",
+        ),
         icon=":material/sync:",
     )

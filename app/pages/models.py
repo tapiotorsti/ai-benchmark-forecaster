@@ -4,9 +4,10 @@ import polars as pl
 import streamlit as st
 
 from forecaster.dashboard import charts, data, ui
-from forecaster.dashboard.guide import term
+from forecaster.dashboard.ui import term, tr
 
-st.title("Mallit")
+lang = ui.lang()
+st.title(tr("Mallit", "Models"))
 ui.page_guide("models")
 token = ui.require_db()
 run_id = ui.overall_run(token)
@@ -20,7 +21,10 @@ models = data.with_comparison(
     models, cmp, ui.observations(token, exclude_outliers=True), ui.benchmark_params(token, run_id)
 )
 
-q = st.text_input("Hae mallia", placeholder="esim. claude, gpt-5, llama")
+q = st.text_input(
+    tr("Hae mallia", "Search models"),
+    placeholder=tr("esim. claude, gpt-5, llama", "e.g. claude, gpt-5, llama"),
+)
 shown = models
 if q:
     shown = models.filter(
@@ -43,40 +47,67 @@ ui.table(
     ),
     ["display_name", "theta", "theta_se", "tier", "rank"],
     "models",
-    alt="Mallien kyvykkyys ja keskivirhe",
+    alt=tr("Mallien kyvykkyys ja keskivirhe", "Model capability and standard error"),
     height=360,
     column_config={
-        "display_name": "Malli",
-        "provider": "Tarjoaja",
-        "release_date": "Julkaistu",
-        "theta": st.column_config.NumberColumn("θ", format="%.2f", help=term("theta")),
-        "theta_se": st.column_config.NumberColumn("SE", format="%.2f", help=term("theta_se")),
-        "tier": st.column_config.NumberColumn("Ryhmä", help=term("tier")),
-        "rank": st.column_config.TextColumn("Sijaväli", help=term("rank_interval")),
-        "uncertain": st.column_config.CheckboxColumn("Epävarma", help=term("uncertain")),
-        "n_benchmarks": "Benchmarkeja",
-        "n_domains": st.column_config.NumberColumn("Osa-alueita", help=term("n_domains")),
-        "is_open_weights": "Avoimet painot",
+        "display_name": tr("Malli", "Model"),
+        "provider": tr("Tarjoaja", "Provider"),
+        "release_date": tr("Julkaistu", "Released"),
+        # kiinteä leveys: automaattisella leveydellä θ-otsikko katkesi puhelimella
+        "theta": st.column_config.NumberColumn(
+            "θ", format="%.2f", help=term("theta"), width="small"
+        ),
+        "theta_se": st.column_config.NumberColumn(
+            "SE", format="%.2f", help=term("theta_se"), width="small"
+        ),
+        "tier": st.column_config.NumberColumn(tr("Ryhmä", "Tier"), help=term("tier")),
+        "rank": st.column_config.TextColumn(
+            tr("Sijaväli", "Rank interval"), help=term("rank_interval")
+        ),
+        "uncertain": st.column_config.CheckboxColumn(
+            tr("Epävarma", "Uncertain"), help=term("uncertain")
+        ),
+        "n_benchmarks": tr("Benchmarkeja", "Benchmarks"),
+        "n_domains": st.column_config.NumberColumn(
+            tr("Osa-alueita", "Domains"), help=term("n_domains")
+        ),
+        "is_open_weights": tr("Avoimet painot", "Open weights"),
     },
 )
+n_unc = int(models["uncertain"].sum())
 st.caption(
-    f"{shown.height} / {models.height} mallia, järjestetty θ:n mukaan. "
-    f"Epävarmoja (SE > {max_se:g}): {int(models['uncertain'].sum())}."
+    tr(
+        f"{shown.height} / {models.height} mallia, järjestetty θ:n mukaan. "
+        f"Epävarmoja (SE > {max_se:g}): {n_unc}.",
+        f"{shown.height} / {models.height} models, sorted by θ. "
+        f"Uncertain (SE > {max_se:g}): {n_unc}.",
+    )
 )
 if cmp is None:
     st.caption(
-        "Ryhmiä ja sijavälejä ei näytetä: ajolle ei ole tallennettu kovarianssia (tai se ei "
-        "vastaa ajon malleja), ajo ei konvergoinut tai vertailtavia malleja on alle kaksi."
+        tr(
+            "Ryhmiä ja sijavälejä ei näytetä: ajolle ei ole tallennettu kovarianssia (tai se ei "
+            "vastaa ajon malleja), ajo ei konvergoinut tai vertailtavia malleja on alle kaksi.",
+            "Tiers and rank intervals are not shown: no covariance has been saved for the run "
+            "(or it does not match the run's models), the run did not converge, or there are "
+            "fewer than two models to compare.",
+        )
     )
 else:
+    n_cmp = len(cmp.result.model_ids)
     st.caption(
-        f"Ryhmissä ja sijaväleissä on {len(cmp.result.model_ids)} mallia. Pois on jätetty "
-        f"{cmp.n_single_domain}, joiden tulokset ovat yhdeltä osa-alueelta, ja "
-        f"{cmp.n_high_se}, joiden klusterirobusti keskivirhe (CR3) on yli {max_se:g}."
+        tr(
+            f"Ryhmissä ja sijaväleissä on {n_cmp} mallia. Pois on jätetty "
+            f"{cmp.n_single_domain}, joiden tulokset ovat yhdeltä osa-alueelta, ja "
+            f"{cmp.n_high_se}, joiden klusterirobusti keskivirhe (CR3) on yli {max_se:g}.",
+            f"The tiers and rank intervals include {n_cmp} models. Left out are "
+            f"{cmp.n_single_domain} whose results come from a single domain and "
+            f"{cmp.n_high_se} whose cluster-robust standard error (CR3) exceeds {max_se:g}.",
+        )
     )
 
 if cmp is not None:
-    st.subheader("Kahden mallin ero", help=term("pairwise"))
+    st.subheader(tr("Kahden mallin ero", "Difference between two models"), help=term("pairwise"))
     label = dict(models.select("model_id", "display_name").iter_rows())
     ids = cmp.result.model_ids
 
@@ -84,21 +115,29 @@ if cmp is not None:
         return label.get(m, m)
 
     c1, c2 = st.columns(2)
-    first = c1.selectbox("Ensimmäinen malli", ids, index=0, format_func=shown_name, key="pair_a")
-    second = c2.selectbox("Toinen malli", ids, index=1, format_func=shown_name, key="pair_b")
+    first = c1.selectbox(
+        tr("Ensimmäinen malli", "First model"), ids, index=0, format_func=shown_name, key="pair_a"
+    )
+    second = c2.selectbox(
+        tr("Toinen malli", "Second model"), ids, index=1, format_func=shown_name, key="pair_b"
+    )
     if first == second:
-        st.info("Valitse kaksi eri mallia.")
+        st.info(tr("Valitse kaksi eri mallia.", "Select two different models."))
     else:
-        st.text(data.pair_text(cmp, first, second, label))
+        st.text(data.pair_text(cmp, first, second, label, lang))
     st.caption(
-        "Todennäköisyys koskee θ:aa yhdellä asteikolla, ja sitä on testattu simulaatiolla vain "
-        "30 korkeimman mallin joukossa."
+        tr(
+            "Todennäköisyys koskee θ:aa yhdellä asteikolla, ja sitä on testattu simulaatiolla "
+            "vain 30 korkeimman mallin joukossa.",
+            "The probability concerns θ on a single scale, and it has been tested by simulation "
+            "only among the 30 highest models.",
+        )
     )
 
-st.subheader("Mallikohtainen näkymä")
+st.subheader(tr("Mallikohtainen näkymä", "Per-model view"))
 names = dict(zip(models["display_name"], models["model_id"], strict=True))
 default = shown["display_name"][0] if shown.height else models["display_name"][0]
-pick = st.selectbox("Malli", list(names), index=list(names).index(default))
+pick = st.selectbox(tr("Malli", "Model"), list(names), index=list(names).index(default))
 mid = names[pick]
 row = models.filter(pl.col("model_id") == mid).row(0, named=True)
 detail = data.model_detail(
@@ -111,44 +150,67 @@ detail = data.model_detail(
 if row["uncertain"]:
     n_obs = int(detail["y_obs"].is_not_null().sum())
     st.warning(
-        f"θ on heikosti määrätty (SE {row['theta_se']:.2f} > {max_se:g}). Mallilla on "
-        f"{n_obs} tulosta, joten θ:n arvoa ja järjestystä muihin malleihin ei kannata tulkita "
-        "tarkasti. Malli on jätetty pois ennusteista (A18).",
-        title="Epävarma kyvykkyys",
+        tr(
+            f"θ on heikosti määrätty (SE {row['theta_se']:.2f} > {max_se:g}). Mallilla on "
+            f"{n_obs} tulosta, joten θ:n arvoa ja järjestystä muihin malleihin ei kannata "
+            "tulkita tarkasti. Malli on jätetty pois ennusteista (A18).",
+            f"θ is poorly determined (SE {row['theta_se']:.2f} > {max_se:g}). The model has "
+            f"{n_obs} results, so its θ and its order relative to other models should not be "
+            "read precisely. The model is left out of the forecasts (A18).",
+        ),
+        title=tr("Epävarma kyvykkyys", "Uncertain capability"),
     )
 grid = ui.metrics_grid()
 se_text = f"SE {row['theta_se']:.2f}. " if row["theta_se"] else ""
 grid.metric("θ", f"{row['theta']:.2f}", help=se_text + term("theta"))
-grid.metric("Havaittuja benchmarkeja", int(detail["y_obs"].is_not_null().sum()))
+grid.metric(
+    tr("Havaittuja benchmarkeja", "Observed benchmarks"), int(detail["y_obs"].is_not_null().sum())
+)
 rmse = detail.filter(pl.col("residual").is_not_null() & ~pl.col("is_outlier"))["residual"]
 grid.metric(
-    "Jäännösten RMSE",
+    tr("Jäännösten RMSE", "Residual RMSE"),
     f"{(rmse.pow(2).mean() ** 0.5):.3f}" if rmse.len() else "–",
     help=term("rmse"),
 )
 ui.chart(
-    charts.model_detail(detail, f"{pick}: havaittu ja ennustettu tulos"),
-    alt="Valitun mallin havaittu ja ennustettu tulos benchmarkeittain",
+    charts.model_detail(
+        detail,
+        f"{pick}: " + tr("havaittu ja ennustettu tulos", "observed and predicted score"),
+        lang,
+    ),
+    alt=tr(
+        "Valitun mallin havaittu ja ennustettu tulos benchmarkeittain",
+        "Observed and predicted score of the selected model by benchmark",
+    ),
 )
 st.caption(
-    "Benchmarkit vaikeusjärjestyksessä (b). Ennuste = c + (1 − c)·σ(a(θ − b)). "
-    "Ennuste näytetään myös benchmarkeille, joilla mallia ei ole testattu."
+    tr(
+        "Benchmarkit vaikeusjärjestyksessä (b). Ennuste = c + (1 − c)·σ(a(θ − b)). "
+        "Ennuste näytetään myös benchmarkeille, joilla mallia ei ole testattu.",
+        "Benchmarks in order of difficulty (b). Prediction = c + (1 − c)·σ(a(θ − b)). "
+        "The prediction is also shown for benchmarks on which the model has not been tested.",
+    )
 )
-with st.expander("Taulukko"):
+with st.expander(tr("Taulukko", "Table")):
     ui.table(
         detail.select("name", "domain", "y_obs", "y_pred", "residual", "is_outlier"),
         ["name", "y_obs", "y_pred"],
         "model_detail",
-        alt="Valitun mallin havaitut ja ennustetut tulokset benchmarkeittain",
+        alt=tr(
+            "Valitun mallin havaitut ja ennustetut tulokset benchmarkeittain",
+            "Observed and predicted scores of the selected model by benchmark",
+        ),
         column_config={
             "name": "Benchmark",
-            "domain": "Osa-alue",
-            "y_obs": st.column_config.NumberColumn("Havaittu", format="%.2f"),
-            "y_pred": st.column_config.NumberColumn("Ennuste", format="%.2f"),
+            "domain": tr("Osa-alue", "Domain"),
+            "y_obs": st.column_config.NumberColumn(tr("Havaittu", "Observed"), format="%.2f"),
+            "y_pred": st.column_config.NumberColumn(tr("Ennuste", "Predicted"), format="%.2f"),
             "residual": st.column_config.NumberColumn(
-                "Jäännös", format="%+.2f", help=term("residual")
+                tr("Jäännös", "Residual"), format="%+.2f", help=term("residual")
             ),
-            "is_outlier": st.column_config.CheckboxColumn("Poikkeama", help=term("outliers")),
+            "is_outlier": st.column_config.CheckboxColumn(
+                tr("Poikkeama", "Outlier"), help=term("outliers")
+            ),
         },
     )
 ui.license_note()

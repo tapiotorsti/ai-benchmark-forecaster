@@ -130,6 +130,34 @@ def test_duplicate_keys_in_one_batch_rejected(seeded):
         seeded.upsert_evaluations([ev("m1", "b1", 40), ev("m1", "b1", 50)])
 
 
+def test_version_moved_to_another_model_replaces_old_row(seeded):
+    """Lähteen tilapäinen ryhmänimi (Epoch 2026-11-17) ei saa jättää samoja tuloksia kahdelle
+    mallille: sama (lähde, benchmark, versio) uudella mallilla poistaa vanhan rivin."""
+    up = seeded.upsert_evaluations
+    up([ev("m1", "b1", 40, version="v_max"), ev("m1", "b2", 50, version="v_max")],
+       version_identifies_model=True)  # fmt: skip
+    up([ev("m2", "b1", 40, version="v_max")], version_identifies_model=True)  # Epoch siirsi
+    got = seeded._run("SELECT model_id, benchmark_id FROM evaluations ORDER BY 2")
+    assert got == [("m2", "b1"), ("m1", "b2")]  # b2 tulee m2:lle vasta, kun se tuodaan
+
+
+def test_version_cleanup_ignores_empty_and_ambiguous_versions(seeded):
+    up = seeded.upsert_evaluations
+    up([ev("m1", "b1", 40), ev("m1", "b2", 50, version="v")], version_identifies_model=True)
+    up([ev("m2", "b1", 60)], version_identifies_model=True)  # tyhjä versio: rivit säilyvät
+    up([ev("m2", "b2", 55, version="v"), ev("m3", "b2", 56, version="v")],
+       version_identifies_model=True)  # fmt: skip
+    assert seeded.table_counts()["evaluations"] == 5  # sama versio kahdella mallilla: ei poistoa
+
+
+def test_version_cleanup_off_by_default(seeded):
+    """Omien testien versio on vapaata tekstiä: eri tuontikerroilla sama versio kahdella
+    mallilla ei saa poistaa kummankaan tulosta (math-reviewer 2026-12-09)."""
+    seeded.upsert_evaluations([ev("m1", "b1", 40, source="internal", version="api")])
+    seeded.upsert_evaluations([ev("m2", "b1", 60, source="internal", version="api")])
+    assert seeded.table_counts()["evaluations"] == 2
+
+
 def test_eval_id_is_deterministic_and_version_sensitive():
     assert ev("m1", "b1", 1).eval_id == ev("m1", "b1", 2).eval_id
     assert ev("m1", "b1", 1).eval_id != ev("m1", "b1", 1, version="_max").eval_id

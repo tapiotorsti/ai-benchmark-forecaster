@@ -497,6 +497,56 @@ def test_every_page_has_reading_guide(app_env):
         assert any(e.label == "Miten tätä luetaan" for e in at.expander), page
 
 
+def test_english_texts_match_finnish_keys():
+    """jokaisella termillä ja sivuohjeella on englanninkielinen vastine."""
+    from forecaster.dashboard import guide
+
+    assert set(guide.TERMS_EN) == set(guide.TERMS)
+    assert set(guide.PAGE_GUIDES_EN) == set(guide.PAGE_GUIDES)
+
+
+# Suomenkielisiä sanoja, joita ei saa näkyä englanninkielisessä näkymässä (otsikot ja selitteet)
+FINNISH_MARKERS = ("Miten tätä", "Näytä kaikki", "lisenssi", "Malli", "Osa-alue", " ja ")
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_page_in_english(app_env, page):
+    """jokainen sivu toimii englanniksi, eikä otsikoissa, selitteissä tai mittareissa ole
+    suomenkielisiä perustekstejä."""
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / f"{page}.py"), default_timeout=120)
+    at.session_state["lang"] = "en"
+    at.run()
+    assert not at.exception, (page, at.exception)
+    assert any(e.label == "How to read this" for e in at.expander), page
+    texts = [t.value for t in at.title] + [c.value for c in at.caption]
+    texts += [m.label for m in at.metric] + [s.value for s in at.subheader]
+    leaks = [t for t in texts for w in FINNISH_MARKERS if w in t]
+    assert not leaks, (page, leaks)
+
+
+def test_simulator_refit_in_english(app_env):
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "simulator.py"),
+                           default_timeout=120)  # fmt: skip
+    at.session_state["lang"] = "en"
+    at.run()
+    at.button[0].click().run()
+    assert not at.exception, at.exception
+    assert any(m.label == "Frontier slope" for m in at.metric)
+
+
+def test_entrypoint_language_defaults_to_finnish_locally(app_env):
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "dashboard.py"), default_timeout=120)
+    at.run()
+    assert not at.exception, at.exception
+    assert at.session_state["lang"] == "fi"
+
+
 def test_overview_shows_prospective_calibration(project, tmp_path, monkeypatch):
     """A30/5.1: Yleiskuva näyttää tallennetun toteumavertailun, kun pareja on."""
     from streamlit.testing.v1 import AppTest
@@ -514,7 +564,7 @@ def test_overview_shows_prospective_calibration(project, tmp_path, monkeypatch):
     at.run()
     assert not at.exception, at.exception
     values = {m.label: m.value for m in at.metric}
-    assert values["Välin sisällä"] == "0.75" and values["Keskivirhe"] == "+0.10 θ"
+    assert values["Välin sisällä"] == "0.75" and values["Keskimääräinen virhe"] == "+0.10 θ"
 
 
 def test_data_quality_page_with_pipeline_runs(project, tmp_path, monkeypatch):
@@ -539,7 +589,7 @@ def test_data_quality_page_with_pipeline_runs(project, tmp_path, monkeypatch):
                            default_timeout=120)  # fmt: skip
     at.run()
     assert not at.exception, at.exception
-    counts = dict(zip(at.dataframe[0].value["run_id"], at.dataframe[0].value["hälytyksiä"],
+    counts = dict(zip(at.dataframe[0].value["run_id"], at.dataframe[0].value["n_alerts"],
                       strict=True))  # fmt: skip
     assert counts == {"u1": 0, "u2": 1}
 

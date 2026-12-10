@@ -28,9 +28,13 @@ from forecaster.models.irt_engine import IRTConfig, IRTResult, fit_irt
 from forecaster.models.quality import prune_sparse
 
 
+class NoObservationsError(ValueError):
+    """Simulaattorin säädöt ja karsinta jättivät sovitukseen nolla havaintoa."""
+
+
 def forecast_config(ff: ForecastFile, n_boot: int | None = None) -> ForecastConfig:
     """n_boot None → forecast.yaml:n arvo, jotta dashboard ja raportti antavat samat luvut
-    (aiemmin dashboard käytti 300 drawia ja raportti 1000; jatkokehitys 2.9)."""
+    (aiemmin dashboard käytti 300 drawia ja raportti 1000; A29)."""
     return ForecastConfig(
         fit_start=ff.fit_start,
         horizons_months=tuple(ff.horizons_months),
@@ -67,7 +71,7 @@ def with_frontier(scores: pl.DataFrame) -> pl.DataFrame:
 def interpretation(
     fc: dict, params: pl.DataFrame, ff: ForecastFile, domain: str = "overall"
 ) -> dict:
-    """6.4 (A37): mitattavuusraja ja vertailutestien odotettu tulos (testiparametrit
+    """A37: mitattavuusraja ja vertailutestien odotettu tulos (testiparametrit
     overall-ajosta; osa-alueiden θ on samalla asteikolla). Osa-alueella raja ja vertailut
     lasketaan vain osa-alueen omista testeistä, koska sen θ estimoidaan niistä."""
     return interpret_forecast(
@@ -78,11 +82,13 @@ def interpretation(
     )  # fmt: skip
 
 
-def ceiling_warning(it: dict) -> str | None:
+def ceiling_warning(it: dict, lang: str = "fi") -> str | None:
     """Yleiskuvan varoitus mitattavuusrajasta (A37) tai None, kun mikään ei ylitä rajaa."""
     ce = it["ceiling"]
     if not ce or not (it["current_beyond_ceiling"] or it["beyond_ceiling_p50"]):
         return None
+    if lang == "en":
+        return _ceiling_warning_en(it, ce)
     lim = f"mitattavuusrajan (θ {ce['theta']:.2f})"
     if it["current_beyond_ceiling"]:
         head = f"Jo nykyrintama (θ {it['current_theta']:.2f}) on {lim} yläpuolella."
@@ -109,13 +115,38 @@ def ceiling_warning(it: dict) -> str | None:
     )
 
 
-def interpretation_table(it: dict) -> pl.DataFrame:
+def _ceiling_warning_en(it: dict, ce: dict) -> str:
+    lim = f"the measurability limit (θ {ce['theta']:.2f})"
+    if it["current_beyond_ceiling"]:
+        head = f"The current frontier (θ {it['current_theta']:.2f}) is already above {lim}."
+    else:
+        head = f"The forecast P50 exceeds {lim} at the horizons " + (
+            ", ".join(f"+{m} mo ({it['margin_p50'][m]:+.2f} θ)" for m in it["beyond_ceiling_p50"])
+            + "."
+        )
+    nxt = ce["candidates"][1] if len(ce["candidates"]) > 1 else None
+    other = f"next candidate {nxt['name']}, θ {nxt['theta']:.2f}" if nxt else "no other candidates"
+    return (
+        f"{head} At the limit, {ce['name']} is expected to be at about "
+        f"{100 * ce['score_at_ceiling']:.0f} % of its ceiling, and above it well-measured "
+        "benchmarks discriminate only weakly, so checking the forecast with current benchmarks "
+        "is uncertain. The limit is a convention, and it is set by a single benchmark "
+        f"({other})."
+    ) + (
+        ""
+        if it["current_beyond_ceiling"]
+        else " A difference the size of the bootstrap noise or of the limit's own uncertainty "
+        "is not significant."
+    )
+
+
+def interpretation_table(it: dict, lang: str = "fi") -> pl.DataFrame:
     """Vertailutestit riveinä: testi, paras havaittu tulos, nykyrintaman odotettu tulos ja
     horisonttien P50 (osuus katosta)."""
     rows = []
     for r in it.get("references", []):
         row = {
-            "name": reference_label(r),
+            "name": reference_label(r, lang),
             "best_observed": r.get("best_observed"),
             "current": r["current"],
         }
@@ -267,7 +298,7 @@ def with_comparison(
     return out.join(df, on="model_id", how="left", maintain_order="left")
 
 
-def pair_text(view: ComparisonView, a: str, b: str, names: dict[str, str]) -> str:
+def pair_text(view: ComparisonView, a: str, b: str, names: dict[str, str], lang: str = "fi") -> str:
     """Kahden mallin vertailu sanallisesti, todennäköisempi ensin (tasan: ensin valittu).
     Yli 99 %:n arvoja ei eritellä, koska ne ovat simulaatiossa hieman ylivarmoja, ja kynnyksen
     alle jäävä luku pyöristetään alaspäin, jottei se näytä yltävän kynnykseen."""
@@ -276,11 +307,23 @@ def pair_text(view: ComparisonView, a: str, b: str, names: dict[str, str]) -> st
     if cmp.prob[i, j] < cmp.prob[j, i]:
         i, j = j, i
     first, second = names[cmp.model_ids[i]], names[cmp.model_ids[j]]
+    en = lang == "en"
     if {a, b} <= view.fixed:
+        if en:
+            return (
+                f"{first} and {second} are anchors: their order is a convention, not a measurement."
+            )
         return f"{first} ja {second} ovat ankkureita: niiden järjestys on sopimus, ei mittaustulos."
     p, d = float(cmp.prob[i, j]), float(cmp.theta[i] - cmp.theta[j])
     ok = p >= cmp.level
     shown = 100 * p if ok else math.floor(1000 * p) / 10
+    if en:
+        pct = "over 99 %" if p > 0.99 else f"{shown:.1f} %"
+        verdict = "distinguishable" if ok else "not distinguishable"
+        return (
+            f"Estimate: {first} is higher on the θ scale than {second} with probability {pct} "
+            f"(θ difference {d:.2f}), {verdict} (threshold {100 * cmp.level:g} %)."
+        )
     pct = "yli 99 %" if p > 0.99 else f"{shown:.1f} %"
     verdict = "eroteltavissa" if ok else "ei eroteltavissa"
     return (
@@ -391,7 +434,7 @@ def simulate(
     data = apply_settings(obs, bench, s)
     pr = prune_sparse(data, min_model_obs, min_benchmark_obs)
     if pr.obs.is_empty():
-        raise ValueError("Ei havaintoja säätöjen ja karsinnan jälkeen")
+        raise NoObservationsError("Ei havaintoja säätöjen ja karsinnan jälkeen")
     anchors_in = {m: v for m, v in anchors.items() if m in set(pr.obs["model_id"])}
     res = fit_irt(pr.obs, IRTConfig(anchors=anchors_in, compute_se=False))
     return res, pr.obs

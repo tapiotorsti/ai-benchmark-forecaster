@@ -83,13 +83,18 @@ def measurable_ceiling(
     }
 
 
-def reference_label(r: dict) -> str:
-    """Vertailutestin nimi merkintöineen (kyllääntynyt, heikosti erotteleva)."""
+def reference_label(r: dict, lang: str = "fi") -> str:
+    """Vertailutestin nimi merkintöineen (kyllääntynyt, heikosti erotteleva). Raportti on
+    suomeksi; dashboard antaa kielen."""
+    en = lang == "en"
     notes = [
         n
         for n, on in (
-            ("kyllääntynyt", r.get("saturated")),
-            (f"heikosti erotteleva, a {r['a']:.2f}", r.get("weak")),
+            ("saturated" if en else "kyllääntynyt", r.get("saturated")),
+            (
+                f"{'weakly discriminating' if en else 'heikosti erotteleva'}, a {r['a']:.2f}",
+                r.get("weak"),
+            ),
         )
         if on
     ]

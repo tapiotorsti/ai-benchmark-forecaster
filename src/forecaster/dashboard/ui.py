@@ -19,7 +19,7 @@ import polars as pl
 import streamlit as st
 
 from forecaster.config import ForecastFile, Paths, get_paths, load_anchors, load_forecast
-from forecaster.dashboard import data
+from forecaster.dashboard import data, i18n
 from forecaster.db.repository import Repository
 
 ROOT_ENV = "FORECASTER_ROOT"
@@ -50,8 +50,10 @@ def _repo(token: tuple[str, float]) -> Repository:
 def require_db() -> tuple[str, float]:
     token = db_token()
     if token[1] == 0.0:
-        st.error("Tietokantaa ei löydy. Aja ensin `forecaster init-db`, `forecaster ingest all` "
-                 "ja `forecaster fit`.")  # fmt: skip
+        st.error(tr("Tietokantaa ei löydy. Aja ensin `forecaster init-db`, "
+                    "`forecaster ingest all` ja `forecaster fit`.",
+                    "Database not found. Run `forecaster init-db`, `forecaster ingest all` "
+                    "and `forecaster fit` first."))  # fmt: skip
         st.stop()
     return token
 
@@ -62,21 +64,26 @@ def _public_info_cached(token) -> dict | None:
         return r.public_export_info()
 
 
-# Sivut: tiedosto (app/pages/) → (otsikko, ikoni). Julkisesta versiosta pois hintasivu ja
-# ylläpitosivu.
+# Sivut: tiedosto (app/pages/) → (otsikko suomeksi, englanniksi, ikoni). Julkisesta versiosta
+# pois hintasivu ja ylläpitosivu.
 PAGES = {
-    "overview.py": ("Yleiskuva", ":material/show_chart:"),
-    "models.py": ("Mallit", ":material/smart_toy:"),
-    "benchmarks.py": ("Benchmarkit", ":material/quiz:"),
-    "costs.py": ("Kustannukset", ":material/payments:"),
-    "simulator.py": ("Simulaattori", ":material/tune:"),
-    "data_quality.py": ("Datan laatu", ":material/fact_check:"),
+    "overview.py": ("Yleiskuva", "Overview", ":material/show_chart:"),
+    "models.py": ("Mallit", "Models", ":material/smart_toy:"),
+    "benchmarks.py": ("Benchmarkit", "Benchmarks", ":material/quiz:"),
+    "costs.py": ("Kustannukset", "Costs", ":material/payments:"),
+    "simulator.py": ("Simulaattori", "Simulator", ":material/tune:"),
+    "data_quality.py": ("Datan laatu", "Data quality", ":material/fact_check:"),
 }
 LOCAL_ONLY_PAGES = {"costs.py", "data_quality.py"}
 
 
-def page_files(public: bool) -> dict[str, tuple[str, str]]:
-    return {f: v for f, v in PAGES.items() if not (public and f in LOCAL_ONLY_PAGES)}
+def page_files(public: bool, lang: str = i18n.DEFAULT) -> dict[str, tuple[str, str]]:
+    """Näytettävät sivut: tiedosto → (otsikko valitulla kielellä, ikoni)."""
+    return {
+        f: (i18n.tr(lang, fi, en), icon)
+        for f, (fi, en, icon) in PAGES.items()
+        if not (public and f in LOCAL_ONLY_PAGES)
+    }
 
 
 def public_info() -> dict | None:
@@ -85,6 +92,54 @@ def public_info() -> dict | None:
     Julkisessa tilassa ei ole hintoja eikä ylläpitosivuja."""
     token = db_token()
     return None if token[1] == 0.0 else _public_info_cached(token)
+
+
+def is_public() -> bool:
+    """Julkinen tila. Jos kanta on lukittu (päivitys käynnissä), julkinen on se, jos
+    paikallista kantaa ei ole."""
+    import duckdb
+
+    try:
+        return public_info() is not None
+    except duckdb.IOException:
+        return db_path() != paths().db_path
+
+
+def default_lang() -> str:
+    """Julkisessa versiossa oletuskieli on englanti, paikallisesti suomi."""
+    return "en" if is_public() else i18n.DEFAULT
+
+
+def language_selector() -> str:
+    """Kielivalinta sivupalkkiin. Valinta tallentuu osoitteeseen (?lang=English tai
+    ?lang=Suomi; oletuskielellä parametri puuttuu), joten linkin voi jakaa valitulla kielellä."""
+    return st.sidebar.segmented_control(
+        "Kieli / Language",
+        list(i18n.LANGS),
+        format_func=i18n.LANGS.get,
+        default=default_lang(),
+        required=True,
+        key="lang",
+        bind="query-params",
+    )
+
+
+def lang() -> str:
+    """Valittu kieli. Kun sivu ajetaan ilman pääsivua (testit), oletuskieli."""
+    value = st.session_state.get("lang")
+    return value if value in i18n.LANGS else default_lang()
+
+
+def tr(fi: str, en: str) -> str:
+    """Teksti valitulla kielellä."""
+    return i18n.tr(lang(), fi, en)
+
+
+def term(key: str) -> str:
+    """Termin selite help=-parametriin valitulla kielellä."""
+    from forecaster.dashboard.guide import term as guide_term
+
+    return guide_term(key, lang())
 
 
 @st.cache_resource(show_spinner=False)
@@ -158,16 +213,26 @@ def ingest_log(token) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
         return r.get_ingest_runs(), r.get_quarantine(), r.get_unknown_names()
 
 
-@st.cache_resource(show_spinner="Lasketaan ennustekaistaa…")
-def forecast_band(token, run_id: str, domain: str, as_of: date):
+@st.cache_resource(show_spinner=False)
+def _forecast_band_cached(token, run_id: str, domain: str, as_of: date):
     return data.forecast_band(models(token, run_id, domain), forecast_file(), as_of)
 
 
-@st.cache_resource(show_spinner="Lasketaan kustannusennustetta…")
+def forecast_band(token, run_id: str, domain: str, as_of: date):
+    with st.spinner(tr("Lasketaan ennustekaistaa…", "Computing the forecast band…")):
+        return _forecast_band_cached(token, run_id, domain, as_of)
+
+
 def cost_view(token, run_id: str, target: float, as_of: date) -> dict:
+    with st.spinner(tr("Lasketaan kustannusennustetta…", "Computing the cost forecast…")):
+        return _cost_view_cached(token, run_id, target, as_of)
+
+
+@st.cache_resource(show_spinner=False)
+def _cost_view_cached(token, run_id: str, target: float, as_of: date) -> dict:
     ff = forecast_file()
     # A29: lattian kehitysvauhti samasta kyvykkyysennusteesta kuin Yleiskuva-sivulla (välimuisti)
-    band = forecast_band(token, run_id, "overall", as_of)
+    band = _forecast_band_cached(token, run_id, "overall", as_of)
     slope = band[1]["slope_per_year"] if band else None
     return data.cost_view(models(token, run_id, "overall"), prices(token, ff.fit_start, as_of),
                           target, ff, as_of, frontier_slope=slope)  # fmt: skip
@@ -197,7 +262,8 @@ def forecast_file() -> ForecastFile:
 def overall_run(token) -> str:
     r = runs(token).get("overall")
     if r is None:
-        st.error("IRT-ajoa ei ole. Aja ensin `forecaster fit`.")
+        st.error(tr("IRT-ajoa ei ole. Aja ensin `forecaster fit`.",
+                    "No IRT run found. Run `forecaster fit` first."))  # fmt: skip
         st.stop()
     return r
 
@@ -216,11 +282,18 @@ def status_banner() -> None:
     if token[1] == 0.0:
         return
     if (pub := public_info()) is not None:
+        irt = f"{pub['irt_at']:%Y-%m-%d}" if pub["irt_at"] else None
+        exported = f"{pub['exported_at']:%Y-%m-%d}"
         st.caption(
-            "Julkinen versio: vain Epoch AI:n benchmark-data, ei hintoja eikä "
-            "kustannusennusteita. "
-            + (f"IRT-sovitus {pub['irt_at']:%Y-%m-%d}, " if pub["irt_at"] else "")
-            + f"julkinen kanta viety {pub['exported_at']:%Y-%m-%d}."
+            tr(
+                "Julkinen versio: vain Epoch AI:n benchmark-data, ei hintoja eikä "
+                "kustannusennusteita. "
+                + (f"IRT-sovitus {irt}, " if irt else "")
+                + f"julkinen kanta viety {exported}.",
+                "Public version: Epoch AI benchmark data only, no prices or cost forecasts. "
+                + (f"IRT fit {irt}, " if irt else "")
+                + f"public database exported {exported}.",
+            )
         )
         return
     show = {
@@ -259,7 +332,7 @@ def table(
     Kytkin "Näytä kaikki sarakkeet" tuo loput; ensimmäinen sarake on kiinnitetty, joten se
     pysyy näkyvissä vaakavierityksessä. Piilotetut sarakkeet säilyvät datassa
     (data_editorin palautusarvossa on kaikki sarakkeet)."""
-    full = st.toggle("Näytä kaikki sarakkeet", key=f"cols_{key}")
+    full = st.toggle(tr("Näytä kaikki sarakkeet", "Show all columns"), key=f"cols_{key}")
     cfg = dict(column_config or {})
     first = cfg.get(compact[0])
     if first is None or isinstance(first, str):
@@ -279,23 +352,33 @@ def table(
 
 
 def page_guide(page: str) -> None:
-    """Sivun "Miten tätä luetaan" -osio (5.1), oletuksena suljettuna."""
-    from forecaster.dashboard.guide import PAGE_GUIDES
+    """Sivun "Miten tätä luetaan" -osio, oletuksena suljettuna."""
+    from forecaster.dashboard.guide import page_guide_text
 
-    with st.expander("Miten tätä luetaan", icon=":material/help:"):
-        st.markdown(PAGE_GUIDES[page])
+    with st.expander(tr("Miten tätä luetaan", "How to read this"), icon=":material/help:"):
+        st.markdown(page_guide_text(page, lang()))
 
 
 def license_note() -> None:
     if public_info() is not None:
         st.caption(
-            "Data: Epoch AI, https://epoch.ai/data, lisenssi CC BY 4.0 "
-            "(https://creativecommons.org/licenses/by/4.0/). Tulokset on normalisoitu, ja "
-            "θ-arvot, ennusteet ja vertailut on laskettu tästä datasta (IRT-sovitus). "
-            "θ-asteikko: GPT-4 (kesäkuu 2023) = 0, GPT-5 = 3.5."
+            tr(
+                "Data: Epoch AI, https://epoch.ai/data, lisenssi CC BY 4.0 "
+                "(https://creativecommons.org/licenses/by/4.0/). Tulokset on normalisoitu, ja "
+                "θ-arvot, ennusteet ja vertailut on laskettu tästä datasta (IRT-sovitus). "
+                "θ-asteikko: GPT-4 (kesäkuu 2023) = 0, GPT-5 = 3.5.",
+                "Data: Epoch AI, https://epoch.ai/data, licence CC BY 4.0 "
+                "(https://creativecommons.org/licenses/by/4.0/). Scores are normalised, and the "
+                "θ values, forecasts and comparisons are computed from this data (IRT fit). "
+                "θ scale: GPT-4 (June 2023) = 0, GPT-5 = 3.5.",
+            )
         )
         return
     st.caption(
-        "Data: Epoch AI (CC BY 4.0), OpenRouter, simonw/llm-prices (ei lisenssiä – vain "
-        "paikalliseen käyttöön). θ-asteikko: GPT-4 (kesäkuu 2023) = 0, GPT-5 = 3.5."
+        tr(
+            "Data: Epoch AI (CC BY 4.0), OpenRouter, simonw/llm-prices (ei lisenssiä – vain "
+            "paikalliseen käyttöön). θ-asteikko: GPT-4 (kesäkuu 2023) = 0, GPT-5 = 3.5.",
+            "Data: Epoch AI (CC BY 4.0), OpenRouter, simonw/llm-prices (no licence – local "
+            "use only). θ scale: GPT-4 (June 2023) = 0, GPT-5 = 3.5.",
+        )
     )

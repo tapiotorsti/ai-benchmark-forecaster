@@ -1,4 +1,4 @@
-"""Dashboardin opasteet (5.1): termien selitteet ja sivukohtaiset "Miten tätä luetaan" -tekstit.
+"""Dashboardin opasteet: termien selitteet ja sivukohtaiset "Miten tätä luetaan" -tekstit.
 
 Tekstit ovat yhdessä paikassa, jotta ne pysyvät yhtenäisinä metodologian kanssa
 (docs/metodologia.md) ja ne voidaan katselmoida kerralla (report-reviewer). Tulkintaväitteet
@@ -23,8 +23,8 @@ TERMS: dict[str, str] = {
     "uncertain": (
         "θ on heikosti määrätty (SE suurempi kuin asetus max_theta_se, oletuksena 1). "
         "Tyypillisesti tuloksia on vähän (useimmiten 3–5) ja ne ovat heikosti erottelevista "
-        "testeistä. Noin kolmanneksella osa tuloksista on arvausrajalla, ja suurin SE on "
-        "tällainen tapaus. Mallit jätetään pois ennusteista (A18)."
+        "testeistä. Osalla tuloksia on myös arvausrajalla, ja suurin SE on tällainen "
+        "tapaus. Mallit jätetään pois ennusteista (A18)."
     ),
     "tier": (
         "Ryhmä alkaa sen parhaasta mallista ja jatkuu ensimmäiseen siitä erottuvaan malliin "
@@ -251,6 +251,269 @@ PAGE_GUIDES: dict[str, str] = {
 }
 
 
-def term(key: str) -> str:
+# --- Englanninkieliset vastineet: sama sisältö, samat avaimet --------------------------
+
+TERMS_EN: dict[str, str] = {
+    "theta": (
+        "Capability on a common scale (2PL IRT). Anchors: GPT-4 (June 2023) = 0 and "
+        "GPT-5 = 3.5. The scale is relative: θ is neither a percentage nor a score."
+    ),
+    "theta_se": (
+        "Standard error of θ. A large SE means an uncertain θ, usually because the model has few "
+        "results or they come from weakly discriminating benchmarks. Models whose SE exceeds the "
+        "setting max_theta_se (1 by default) are left out of the forecasts."
+    ),
+    "uncertain": (
+        "θ is poorly determined (SE larger than the setting max_theta_se, 1 by default). "
+        "Typically there are few results (most often 3–5) and they come from weakly "
+        "discriminating benchmarks. Some also have results at the guessing floor, and the "
+        "largest SE is such a case. These models are left out of the forecasts (A18)."
+    ),
+    "tier": (
+        "A tier starts from its best model and continues up to the first model that is "
+        "distinguishable from it (P at least the setting comparison_level, 0.95 by default). "
+        "Indistinguishability is not transitive, so the boundary is partly a convention: models "
+        "in different tiers can be indistinguishable, and two other models in the same tier can "
+        "be distinguishable from each other. Empty: the model is not in the comparison because "
+        "its results come from a single domain or its CR3 standard error is too large (A38). "
+        "The limit can also be exceeded by a model that is not marked uncertain, because that "
+        "mark is based on the SE column."
+    ),
+    "pairwise": (
+        "P(θ_i > θ_j) from a cluster-robust covariance (A38): a model's results in the same "
+        "domain form one cluster, because they deviate together. Normal approximation. In "
+        "simulation, the probabilities for the top 30 models were conservative in the middle "
+        "range (about 65 % came true in 72–73 % of pairs) and slightly overconfident above 99 %; "
+        "the probabilities for other models have not been measured. The number describes the "
+        "uncertainty of the results on a single capability scale, not superiority in any single "
+        "task, and it does not correct for selection at the top (A31). The order of the two "
+        "anchors is certain by convention."
+    ),
+    "rank_interval": (
+        "The model's rank among the compared models, taking the uncertainty and correlations of "
+        "the θ values into account (5th–95th percentile by default, nominally 90 %). In "
+        "simulation the interval covered the true rank in 93–94 % of cases for the top 30 "
+        "models, 87–89 % for all compared models and about 84–85 % for models with two domains, "
+        "so outside the top the interval is too narrow (A38)."
+    ),
+    "n_domains": (
+        "Domains in which the model has results (excluding removed outliers). When there are "
+        "two, the comparison uncertainty is estimated from only two clusters and is therefore "
+        "imprecise."
+    ),
+    "frontier": (
+        "Frontier (Pareto): a model whose θ exceeded the θ of all previously released models. "
+        "Of releases on the same day, only the best."
+    ),
+    "slope": (
+        "Pace of progress: growth of frontier θ per year. Median of the bootstrap distribution, "
+        "including the fit windows (A28–A29)."
+    ),
+    "p50_interval": (
+        "P50 is the middle of the bootstrap distribution, not a certain forecast. P10–P90 is a "
+        "nominally 80 % interval for a single future frontier model; calibration has not yet "
+        "been verified."
+    ),
+    "n_frontier": (
+        "Frontier points in the fit period. The trend is fitted to these only, so a small number "
+        "means an uncertain trend. With fewer than 12 frontier points the forecast interval is "
+        "widened automatically (A27); synthetically, with about 9 points the coverage was then "
+        "at the nominal level, and smaller frontiers have not been measured."
+    ),
+    "halving": (
+        "Time for the cheapest price of the level to halve at the current rate of decline. – or "
+        "∞ = the price is not falling."
+    ),
+    "historical_halving": (
+        "Halving time over the whole fit period (reference for the current rate)."
+    ),
+    "cost_status": (
+        "Price falling / decline stalled (the trend over the last 12 months is not falling) / "
+        "not falling / at the market price floor (the cheapest price is already close to the "
+        "cheapest model on the whole market)."
+    ),
+    "cheapest": (
+        "Cheapest published list price for a model with θ ≥ level: (3 × input + output) / 4 USD "
+        "per million tokens. The price actually paid can be several times higher."
+    ),
+    "b": (
+        "Difficulty: the θ at which a model gets half of the range between the guessing floor "
+        "and the ceiling. When the discrimination a is small, b does not describe difficulty "
+        "reliably."
+    ),
+    "a": (
+        "Discrimination: how steeply the score rises with θ. Small a = the benchmark says little "
+        "about θ."
+    ),
+    "c": "Guessing floor: the score of random guessing on the normalised scale (Epoch metadata).",
+    "saturation": (
+        "The best model's expected share of the range above the guessing floor. ≥ 0.9: the "
+        "benchmark now discriminates weakly between top models (the limit is a convention, not "
+        "measured)."
+    ),
+    "outliers": (
+        "Suspiciously good results removed from the fit (robust z > 3, at most one per model). "
+        "Possible contamination, not verified."
+    ),
+    "residual": (
+        "Observed − predicted score. Positive = the model did better on the benchmark than its "
+        "θ predicts."
+    ),
+    "rmse": "Root mean square of the residuals: how well a single θ explains the model's results.",
+    "selection_bias": (
+        "Models whose measurement error happened to be positive end up on the frontier, so the "
+        "observed records are higher than the true capability. The bias is estimated with a "
+        "parametric bootstrap (θ̂ is assumed true and measurement error is added to it). The main "
+        "forecast concerns observed records; the corrected figure estimates true capability."
+    ),
+    "prospective": (
+        "Previously saved forecasts compared with frontier models released after them. Unlike a "
+        "backtest, the forecast was genuinely made in advance (A30). The outcomes come from the "
+        "current IRT run, so a model's θ may differ from its value at forecast time."
+    ),
+    "ceiling": (
+        "Measurability limit (A37): the largest θ at which some well-measured benchmark "
+        "(discrimination a ≥ 1, at least 15 models in the run excluding outliers; settings in "
+        "config/forecast.yaml) is at about 88 % of the way from the guessing floor to the "
+        "ceiling. Above it, well-measured benchmarks discriminate only weakly, so checking a θ "
+        "forecast with current benchmarks is uncertain. The limit is a convention, not an "
+        "observed turning point; it often depends on a single benchmark, and its own "
+        "uncertainty is not shown. For domains the limit is computed from the domain's "
+        "benchmarks."
+    ),
+    "reference_score": (
+        "Expected score = share of the benchmark's ceiling from the IRT formula "
+        "c + (1 − c)·σ(a(θ − b)) for a model whose θ is the current frontier or the forecast "
+        "P50. It is the model's expected value, not an observed score: compare with the column "
+        '"Best observed" (which may be the score of a model weaker than the frontier). The '
+        "comparison is not an independent check, because the same results determine the "
+        "benchmark's parameters. The translation concerns observed records, which carry the "
+        "frontier selection bias (A31): when the bias is positive, corrected scores are lower, "
+        "and when it is negative, higher. The translation inherits the IRT model's assumptions "
+        "(one capability dimension, benchmark parameters from the current run), and it does not "
+        "include the uncertainty of the benchmark parameters. Above the measurability limit it "
+        "is an extrapolation. A saturated benchmark is already above its own limit at the "
+        "current frontier, so it says almost nothing about the forecast. For domains only the "
+        "domain's own reference benchmarks are shown."
+    ),
+}
+
+PAGE_GUIDES_EN: dict[str, str] = {
+    "overview": """
+- **Chart:** each point is a model by release date and capability θ. Blue points are the
+  frontier, i.e. models that exceeded all earlier ones; their error bar is ± SE.
+- **Bands:** the darker band is the uncertainty of the trend, the lighter one the interval for a
+  single future frontier model (P10–P90, nominally 80 %). P50 is the middle of the
+  distribution, not a certain forecast.
+- **Pace of progress** is the growth of frontier θ per year. The forecast assumes the rate stays
+  the same; it does not anticipate future changes in the rate.
+- **The unit of θ** is relative: for overall capability GPT-4 (June 2023) = 0 and
+  GPT-5 = 3.5 (in domains GPT-5's θ differs from this). More concretely, the forecast is shown
+  in the section "What the forecast means on reference benchmarks" as the expected score on
+  known benchmarks, if the domain has reference benchmarks.
+- **Measurability limit** (dash-dot line): above it, well-measured benchmarks discriminate only
+  weakly, so checking a forecast that reaches there with current benchmarks is uncertain.
+  The limit is a convention and often depends on a single benchmark.
+- **What cannot be concluded:**
+  - The frontier has only a few dozen points (the number is shown in the metric), so the
+    intervals are wide. Calibration cannot be verified yet: tracking of earlier forecasts
+    started on 2026-11-19.
+  - In a synthetic experiment with steady progress, the P10–P90 of the pace of progress is
+    slightly too wide (coverage about 0.9 instead of the nominal 0.8). The width comes from the
+    fit windows (A28). The windows were chosen for the sake of the forecast interval, and the
+    coverage of the pace interval when the rate changes has not been measured.
+  - Models whose measurement error happened to be positive end up on the frontier, so the
+    forecast concerns observed records. Below the metrics a bias-corrected estimate of true
+    capability is shown (A31); in the overall forecast (2026-11-23) it is about 0.15–0.25 θ
+    lower than observed at the 6–24 month horizons. The correction is approximate, and the
+    coverage of the corrected interval has not been measured.
+  - Domain θ values are computed with the benchmark parameters of the overall scale.
+""",
+    "models": """
+- **Table:** the models' capability θ and its standard error SE. Do not infer the order of
+  two models from their SEs, because the models' errors are correlated and the table's SE
+  (HC3) is not the same as the comparison's standard error (CR3).
+- **Tier and rank interval** (A38): the models in a tier are not distinguishable from its best
+  model. A wide rank interval means an uncertain order. Outside the top, the rank intervals are
+  too narrow according to simulation. Empty: the model is not in the comparison.
+- **Difference between two models:** the probability that one model is more capable, taking
+  the correlation of the models' errors into account. Only models in the comparison can be
+  selected.
+- **Uncertain:** models whose SE exceeds the setting `max_theta_se` (1 by default). Their θ is
+  poorly determined. Typically there are only a few results and they come from weakly
+  discriminating benchmarks. They are left out of the forecasts.
+- **Per-model view:** observed score (point) and the IRT model's prediction (line) on each
+  benchmark in order of difficulty. The prediction is also shown for benchmarks the model has
+  no result on.
+- **Residual** = observed − predicted. Large residuals mean that a single θ does not explain
+  the model's results well (e.g. the model is strong in one domain).
+- **Outlier:** a suspiciously good result removed from the fit. Poor results are not removed,
+  because they may be genuine weakness.
+- **What cannot be concluded:** θ measures ability on the benchmarks in the data. It is not
+  general "intelligence", and the choice of benchmarks affects it.
+""",
+    "benchmarks": """
+- **b (difficulty):** the θ at which a model gets half of the range between the guessing floor
+  and the ceiling.
+- **a (discrimination):** how steeply the score rises with θ. When a is small (below about
+  0.35), the benchmark says little about θ, and its b should not be interpreted as difficulty.
+- **c (guessing floor):** the score of random guessing on the normalised scale.
+- **Saturation:** the best model's expected share of the range. When it is ≥ 0.9, the
+  benchmark now discriminates weakly between top models (the limit is a convention, not
+  measured).
+- **Removed outliers:** suspiciously good individual results (at most one per model) that may
+  indicate contamination. Exceptionally poor results are also flagged, but they are not
+  removed. The filter does not detect broad, even contamination.
+""",
+    "costs": """
+- **Iso-capability curve:** each month, the cheapest model with θ ≥ the selected level. When the
+  curve falls, the same capability gets cheaper.
+- **Price** is the cheapest published list price (3 × input + output) / 4 USD / 1 M tokens.
+  The average price actually paid can be several times higher, so the figures describe the
+  best possible price, not a typical one.
+- **Halving time** tells how fast the cheapest price of the level halves at the current rate.
+- **The forecast** is bounded to [lower bound, current cheapest]: the cheapest available price
+  cannot rise. The lower bound h months ahead is the cheapest model at most β·h/12 θ weaker
+  than the level (β = pace of progress; about 3.7 θ at 24 months), if it is clearly (below
+  2/3) cheaper than the level's current cheapest. Otherwise the lower bound is the cheapest on
+  the whole market (A26, heuristic).
+- **At the market price floor:** the level's cheapest price is already close to the cheapest
+  model on the whole market. The forecast assumes the price does not fall below the market's current
+  cheapest, so progress is assumed to show as rising capability at the same price. New cheap
+  models can lower the floor.
+- **What cannot be concluded:** if the level has less than a year of price history, the halving
+  time is very uncertain, and a short period does not tell whether the decline continues.
+  Price data is not published for licensing reasons.
+""",
+    "simulator": """
+- **What happens:** IRT is refitted with changed weights or without the selected benchmarks.
+  The saved run and the database are not touched.
+- **Δθ** is the change in the model's θ relative to the saved run. A large change means that
+  the model's θ relies heavily on the changed benchmarks.
+- **Frontier slope** here is a linear least-squares line over the whole period (no bootstrap,
+  no piecewise model, no SE filtering). It is not comparable with the pace of progress on the
+  Overview page or its whole-period slope. Compare it only with the same figure for the saved
+  run (delta).
+- The anchors are kept fixed as long as the anchor models remain in the data, so the scales
+  are comparable. Standard errors are not computed.
+""",
+    "data_quality": """
+- **Update runs:** status and alerts of the weekly `forecaster update` run. WARNING is not an
+  error: it usually means new unrecognised model names.
+- **Ingest runs:** the import of each data source, rows fetched and stored.
+- **Unknown names:** mostly model names from price sources that were not recognised. They are
+  not errors: most models have no benchmark results. Suggested mappings are available with the
+  command `forecaster aliases`.
+- **Quarantine:** rows that could not be imported (e.g. a model without a release date).
+""",
+}
+
+
+def term(key: str, lang: str = "fi") -> str:
     """Termin selite help=-parametriin."""
-    return TERMS[key]
+    return (TERMS_EN if lang == "en" else TERMS)[key]
+
+
+def page_guide_text(page: str, lang: str = "fi") -> str:
+    """Sivun "Miten tätä luetaan" -teksti."""
+    return (PAGE_GUIDES_EN if lang == "en" else PAGE_GUIDES)[page]
