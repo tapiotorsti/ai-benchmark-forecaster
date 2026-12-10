@@ -209,8 +209,7 @@ with c_vintage:
                 f"ennustetta verrattiin {vb['result']['holdout_months']} kk:n sisällä "
                 f"julkaistuihin rintamamalleihin. Odotus 0.80. Vertailupareja {va['n_points']}, "
                 f"mutta eri malleja vain {va['n_unique_models']}, joten ero odotukseen voi olla "
-                f"sattumaa. Laskettu {vb['created_at']:%Y-%m-%d} silloisella "
-                "IRT-ajolla; ei päivity viikkoajossa.",
+                f"sattumaa. Laskettu {vb['created_at']:%Y-%m-%d}; päivittyy viikkoajossa.",
                 f"{va['n_origins']} origin dates ({min(cutoffs)} – {max(cutoffs)}). For each, the "
                 "IRT model and the forecast were refitted using only the results that were in "
                 "Epoch's data package at the time (other information from the current data), and "
@@ -218,8 +217,7 @@ with c_vintage:
                 f"{vb['result']['holdout_months']} months. Expected 0.80. "
                 f"{va['n_points']} comparison pairs, but only {va['n_unique_models']} distinct "
                 "models, so the difference from the expectation may be chance. Computed "
-                f"{vb['created_at']:%Y-%m-%d} with the IRT run of that time; not refreshed by the "
-                "weekly update.",
+                f"{vb['created_at']:%Y-%m-%d}; refreshed by the weekly update.",
             )
         )
 

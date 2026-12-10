@@ -95,10 +95,15 @@ def run_update(
     write_report: bool = True,
     wait_seconds: float = 120.0,
     publish: Callable[[Paths], str] | None = None,
+    vintage: Callable[[Paths, date], str] | None = None,
 ) -> UpdateResult:
     """publish: julkisen datan julkaisu viimeisenä vaiheena (esim. publish_public). Ajetaan vain,
     jos kriittisiä virheitä ei ollut, jottei puutteellista dataa julkaista. Epäonnistuminen on
-    varoitus: paikallinen päivitys onnistui, vain julkinen sivu jäi vanhaksi."""
+    varoitus: paikallinen päivitys onnistui, vain julkinen sivu jäi vanhaksi.
+
+    vintage: ajankohtaan sidottu backtest (esim. run_vintage_backtest) ennusteiden jälkeen, jotta
+    Yleiskuvan backtest-kortti käyttää samaa IRT-ajoa kuin muu sivu. Epäonnistuminen on
+    varoitus."""
     from forecaster.models.forecast_run import run_forecasts
     from forecaster.models.forecast_run import write_report as write_forecast_report
     from forecaster.models.irt_engine import IRTConfig
@@ -206,6 +211,8 @@ def run_update(
 
         if not step("ennusteet", forecast):
             alert("critical", "forecast_failed", last_msg())
+        elif vintage is not None and not step("backtest", lambda: vintage(paths, today)):
+            alert("warning", "vintage_failed", f"Ajankohtaan sidottu backtest: {last_msg()}")
 
     # 5. Julkaisu (kanta ei auki: vienti lukee sen omalla yhteydellään)
     if publish is not None:
@@ -224,6 +231,18 @@ def run_update(
     log_dir.mkdir(parents=True, exist_ok=True)
     (log_dir / f"{res.run_id}.log").write_text(res.summary() + "\n", encoding="utf-8")
     return res
+
+
+def run_vintage_backtest(paths: Paths, today: date) -> str:
+    """Viikkoajon backtest: vain kantaan. Raportti docs/backtest_ajankohta.md on
+    versionhallinnassa, ja sen muuttuminen estäisi julkaisun (puhdas työpuu)."""
+    from forecaster.models.vintage import run_vintage
+
+    res, _ = run_vintage(paths, today, report=False, wait_seconds=120.0)
+    a = res.get("vintage") or {}
+    if not a:
+        return "ei toteumia"
+    return f"{a['n_origins']} lähtöpäivää, välin sisällä {a['mean_origin_share']:.2f}"
 
 
 def publish_public(paths: Paths) -> str:

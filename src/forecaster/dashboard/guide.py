@@ -127,8 +127,9 @@ TERMS: dict[str, str] = {
         "backtestien perusteella, joten tulos ei ole otoksen ulkopuolinen. Lähtöpäivät arvioivat "
         "osin samoja malleja, ja toteumien θ ja muut tiedot kuin tulosten julkaisuhetki ovat "
         "nykyisestä datasta. Tulos on herkkä toteumien θ-arvoille, jotka tarkentuvat datan "
-        "karttuessa: noin 0.1 θ:n muutos voi siirtää osuutta selvästi. Erittely: "
-        "docs/backtest_ajankohta.md."
+        "karttuessa: noin 0.1 θ:n muutos voi siirtää osuutta selvästi. Luku päivittyy "
+        "viikkoajossa. Erittely viimeisimmästä käsin ajetusta backtestistä: "
+        "docs/backtest_ajankohta.md (luvut voivat poiketa tästä)."
     ),
     "ceiling": (
         "Mitattavuusraja (A37): suurin θ, jossa jokin hyvin mitattu testi (erottelukyky a ≥ 1, "
@@ -394,8 +395,9 @@ TERMS_EN: dict[str, str] = {
         "origin dates partly evaluate the same models, and the outcomes' θ and all information "
         "other than when results were published come from the current data. The result is "
         "sensitive to the outcomes' θ values, which are refined as data accumulates: a change "
-        "of about 0.1 θ can shift the share clearly. Details: docs/backtest_ajankohta.md (in "
-        "Finnish)."
+        "of about 0.1 θ can shift the share clearly. The figure is refreshed by the weekly "
+        "update. Details from the latest manual run: docs/backtest_ajankohta.md (in Finnish; "
+        "figures may differ from this)."
     ),
     "ceiling": (
         "Measurability limit (A37): the largest θ at which some well-measured benchmark "

@@ -146,6 +146,24 @@ def test_publish_runs_last_and_failure_is_a_warning(project):
     assert "committaamattomia" in res.alerts[0].message
 
 
+def test_vintage_runs_after_forecasts_and_failure_is_a_warning(project):
+    """Backtest ennusteiden jälkeen, ennen julkaisua; epäonnistuminen on varoitus."""
+    order = []
+    res = _run(project, [fake_source("src_a")], domains=False,
+               vintage=lambda p, d: order.append("backtest") or "3 lähtöpäivää",
+               publish=lambda p: order.append("julkaisu") or "x")  # fmt: skip
+    names = [s["name"] for s in res.steps]
+    assert res.status == "ok" and order == ["backtest", "julkaisu"]
+    assert names.index("ennusteet") < names.index("backtest") < names.index("julkaisu")
+
+    def broken(p, d):
+        raise ValueError("Ei arkistotilannekuvia")
+
+    res = _run(project, [fake_source("src_a")], domains=False, vintage=broken)
+    assert res.status == "warning"
+    assert [a.code for a in res.alerts] == ["vintage_failed"]
+
+
 def test_publish_skipped_after_critical_failure(project):
     """Puutteellista dataa ei julkaista: kriittinen virhe ohittaa julkaisun."""
     calls = []

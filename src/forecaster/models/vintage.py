@@ -399,3 +399,73 @@ def snapshot_cutoffs(
     """Lähtöpäiviksi tilannekuvien päivät, joista on vähintään min_lead_months as_ofiin."""
     last = add_months(as_of, -min_lead_months)
     return sorted({s.day for s in snapshots if s.day <= last})
+
+
+def run_vintage(
+    paths,
+    as_of: date,
+    *,
+    fetch: bool = True,
+    origins: str = "auto",
+    n_boot: int | None = None,
+    report: bool = True,
+    wait_seconds: float = 0.0,
+) -> tuple[dict, Path | None]:
+    """Koko ajo: arkistotilannekuvat (verkko ennen kannan avaamista, K7), backtest,
+    yhteenveto kantaan (Yleiskuva, julkinen vienti) ja valinnaisesti raportti
+    docs/backtest_ajankohta.md. Viikkoajo käyttää report=False, koska raportti on
+    versionhallinnassa ja sen muuttuminen estäisi julkaisun. origins: 'auto' tai kk
+    taaksepäin pilkuin. Jos arkiston haku epäonnistuu, käytetään paikallisia tilannekuvia.
+    n_boot None = forecast.yaml:n arvo (viikkoajo ei välitä update --n-boot -arvoa; käytetty
+    arvo tallentuu params-kenttään). ValueError, jos tilannekuvia tai IRT-ajoa ei ole."""
+    import warnings
+
+    from forecaster.config import load_anchors, load_epoch_benchmarks, load_forecast
+    from forecaster.ingest import epoch_ai, epoch_archive
+    from forecaster.models.forecast_run import forecast_config
+    from forecaster.models.forecaster import METHOD_VERSION
+
+    ff = load_forecast(paths)
+    if n_boot is not None:
+        ff = ff.model_copy(update={"n_boot": n_boot})
+    snaps = []
+    if fetch:
+        try:
+            snaps = epoch_archive.fetch_snapshots(paths)
+        except Exception:  # noqa: BLE001 – arkisto ei vastaa: paikalliset tilannekuvat riittävät
+            snaps = []
+    snaps = snaps or epoch_archive.local_snapshots(paths)
+    if not snaps:
+        raise ValueError("Ei arkistotilannekuvia (haku epäonnistui tai --no-fetch)")
+    cutoffs = (
+        snapshot_cutoffs(snaps, as_of)
+        if origins == "auto"
+        else [add_months(as_of, -int(x)) for x in origins.split(",")]
+    )
+    latest = max((d for d in (paths.raw_dir / epoch_ai.SOURCE).iterdir() if d.is_dir()),
+                 key=lambda d: d.name)  # fmt: skip
+    meta = pl.read_csv(latest / "extracted" / "benchmark_metadata.csv", infer_schema_length=0)
+    _, specs, _, _ = epoch_ai.build_benchmarks(meta, load_epoch_benchmarks(paths))
+    anchors = load_anchors(paths)
+    irt_cfg = IRTConfig(anchors={a.model_id: a.theta for a in anchors.anchors},
+                        anchor_mode=anchors.mode)  # fmt: skip
+    with Repository.connect(paths.db_path, read_only=True, wait_seconds=wait_seconds) as repo:
+        irt_run = repo.latest_run_id("overall")
+        if irt_run is None:
+            raise ValueError("IRT-ajoa ei ole – aja ensin 'forecaster fit'")
+        current = repo.get_capability_with_dates(irt_run).filter(pl.col("release_date") <= as_of)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            res = vintage_backtest(repo, snaps, specs, irt_cfg, forecast_config(ff), as_of,
+                                   current, cutoffs=cutoffs,
+                                   holdout_months=ff.backtest_holdout_months,
+                                   max_theta_se=ff.max_theta_se)  # fmt: skip
+    out = None
+    if report:
+        out = write_report(res, paths.root / "docs" / "backtest_ajankohta.md", irt_run=irt_run,
+                           method_version=METHOD_VERSION)  # fmt: skip
+    params = {"method_version": METHOD_VERSION, "n_boot": ff.n_boot, "origins": origins,
+              "cutoffs": [str(c) for c in cutoffs]}  # fmt: skip
+    with Repository.connect(paths.db_path, wait_seconds=wait_seconds) as repo:
+        repo.save_vintage_backtest(irt_run, params, res)
+    return res, out
