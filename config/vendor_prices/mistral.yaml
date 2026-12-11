@@ -1,10 +1,19 @@
 # Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
 # eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
 # voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
-# Mistralin julkaisutiedotteissa ei ole hintoja, joten valmistajan hintoja ei ole kirjattu.
-# Avoimien mallien (NeMo, Small 3, Mixtral 8x22B) hinnat ovat isäntien tiedostoissa, eikä niille
-# kirjata poistumista, koska isännät tarjoavat niitä yhä.
+# Mistralin julkaisutiedotteissa ei ole hintoja. Avoimien mallien (NeMo, Small 3, Mixtral 8x22B)
+# hinnat ovat isäntien tiedostoissa, eikä niille kirjata poistumista, koska isännät tarjoavat
+# niitä yhä.
 provider: Mistral AI
+prices:
+  - model_id: mistral-large
+    input: 8
+    output: 24
+    launch: true
+    source: https://techcrunch.com/2024/02/26/mistral-ai-releases-new-model-to-rival-gpt-4-and-its-own-chat-assistant/
+    status: verified
+    checked: 2026-12-11
+    note: "mistral-large-2402. Julkaisupäivän uutinen: 'It currently costs $8 per million of input tokens and $24 per million of output tokens'. Myöhempi alennus (toisen käden tieto 4/12 viimeistään 2024-06) puuttuu, koska päivää ei löytynyt"
 retirements:
   - model_id: mistral-large
     retired: 2025-06-16
