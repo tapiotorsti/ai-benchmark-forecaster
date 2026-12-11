@@ -35,6 +35,12 @@ prices:
     status: unverified
     note: "Tiedotteen hintataulukko on kuvana; luvut toisen käden lähteistä (malli poistunut nykyhinnastosta)"
 retirements:
+  - model_id: gemini-1-5-flash-sep-2024
+    retired: 2025-09-24
+    source: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+    status: verified
+    checked: 2026-12-11
+    note: "gemini-1.5-flash-002 (Vertex AI, Retired models)"
   - model_id: gemini-1-5-flash-8b
     retired: 2025-09-29
     source: https://aistudio.google.com/docs/changelog
