@@ -12,3 +12,93 @@ prices:
     status: verified
     checked: 2026-12-10
     note: "glm-5p3-flash, Standard-taso; alkupäivä = havaintopäivä"
+  - model_id: qwen3-32b
+    input: 0.9
+    output: 0.9
+    valid_from: 2026-12-11
+    host: Fireworks AI
+    source: https://fireworks.ai/models/fireworks/qwen3-32b
+    status: verified
+    checked: 2026-12-11
+    note: "Qwen3 32B; alkupäivä = havaintopäivä"
+  - model_id: gemma-3-12b
+    input: 0.2
+    output: 0.2
+    valid_from: 2026-12-11
+    host: Fireworks AI
+    source: https://fireworks.ai/models/fireworks/gemma-3-12b-it
+    status: verified
+    checked: 2026-12-11
+    note: "Gemma 3 12B Instruct; alkupäivä = havaintopäivä"
+  - model_id: gemma-4-26b-a4b
+    input: 0.5
+    output: 0.5
+    valid_from: 2026-12-11
+    host: Fireworks AI
+    source: https://fireworks.ai/models/fireworks/gemma-4-26b-a4b-it
+    status: verified
+    checked: 2026-12-11
+    note: "Gemma 4 26B A4B IT; alkupäivä = havaintopäivä"
+  - model_id: deepseek-v3
+    input: 0.9
+    output: 0.9
+    valid_from: 2026-12-11
+    host: Fireworks AI
+    source: https://fireworks.ai/models/fireworks/deepseek-v3
+    status: verified
+    checked: 2026-12-11
+    note: "DeepSeek V3 (versiota ei mainita); alkupäivä = havaintopäivä"
+  - model_id: deepseek-v3-mar-2025
+    input: 0.9
+    output: 0.9
+    valid_from: 2026-12-11
+    host: Fireworks AI
+    source: https://fireworks.ai/models/fireworks/deepseek-v3-0324
+    status: verified
+    checked: 2026-12-11
+    note: "Deepseek V3 03-24; alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-flash-0731
+    input: 0.22
+    output: 0.66
+    valid_from: 2026-12-11
+    host: Fireworks AI
+    source: https://fireworks.ai/models/deepseek-ai/deepseek-v4-flash-0731
+    status: verified
+    checked: 2026-12-11
+    note: "DeepSeek-V4-Flash-0731; alkupäivä = havaintopäivä"
+  - model_id: mistral-small-3
+    input: 0.9
+    output: 0.9
+    valid_from: 2026-12-11
+    host: Fireworks AI
+    source: https://fireworks.ai/models/fireworks/mistral-small-24b-instruct-2501
+    status: verified
+    checked: 2026-12-11
+    note: "Mistral Small 24B Instruct 2501; alkupäivä = havaintopäivä"
+  - model_id: mixtral-8x22b
+    input: 1.2
+    output: 1.2
+    valid_from: 2026-12-11
+    host: Fireworks AI
+    source: https://fireworks.ai/models/fireworks/mixtral-8x22b-instruct
+    status: verified
+    checked: 2026-12-11
+    note: "Mixtral MoE 8x22B Instruct; alkupäivä = havaintopäivä"
+  - model_id: minimax-m3
+    input: 0.3
+    output: 1.2
+    valid_from: 2026-12-11
+    host: Fireworks AI
+    source: https://fireworks.ai/models/fireworks/minimax-m3
+    status: verified
+    checked: 2026-12-11
+    note: "Minimax M3; alkupäivä = havaintopäivä"
+  - model_id: inkling-2-small
+    input: 0.3
+    output: 1.0
+    valid_from: 2026-12-11
+    host: Fireworks AI
+    source: https://fireworks.ai/models/fireworks/inkling-2-small
+    status: verified
+    checked: 2026-12-11
+    note: "Inkling 2 Small; alkupäivä = havaintopäivä"

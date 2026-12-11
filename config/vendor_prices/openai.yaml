@@ -11,6 +11,43 @@ prices:
     status: verified
     checked: 2026-12-10
     note: "gpt-4 8K: $0.03 / 1K prompt, $0.06 / 1K completion (2023-03-14)"
+  - model_id: gpt-4-jun-2023
+    input: 30
+    output: 60
+    launch: true
+    source: https://developers.openai.com/api/docs/models/gpt-4
+    status: verified
+    checked: 2026-12-11
+    note: "Mallisivun hinta (oletussnapshot gpt-4-0613); sama kuin gpt-4-0314:n julkaisuhinta"
+  - model_id: gpt-4o-may-2024
+    input: 5
+    output: 15
+    launch: true
+    source: https://openai.com/index/hello-gpt-4o/
+    status: unverified
+    note: "Johdettu: tiedote sanoo 'half the price' GPT-4 Turboon (10/30) nähden; mallisivu näyttää vain myöhemmän snapshotin hinnan 2.5/10"
+  - model_id: o1-preview
+    input: 15
+    output: 60
+    launch: true
+    source: https://developers.openai.com/api/docs/models/o1-preview
+    status: verified
+    checked: 2026-12-11
+    note: "Mallisivun hinta (o1-preview-2024-09-12), ei päiväystä; julkaisusta voimassa oleva hinta on oletus"
+  - model_id: o1-mini
+    input: 3
+    output: 12
+    launch: true
+    source: https://openai.com/index/openai-o1-mini-advancing-cost-efficient-reasoning/
+    status: unverified
+    note: "Johdettu: tiedote '80% cheaper than OpenAI o1-preview' (15/60) → 3/12; TechCrunch 2025-01-31: o3-mini (1.10/4.40) '63% cheaper than o1-mini' → 3/12. Mallisivun nykyhinta 1.10/4.40, alennuksen päivä tuntematon (aikaisintaan 2025-01-31)"
+  - model_id: o1-mini
+    input: 1.10
+    output: 4.40
+    valid_from: 2025-01-31
+    source: https://developers.openai.com/api/docs/models/o1-mini
+    status: unverified
+    note: "Nykyhinta mallisivulta; voimaantulopäivä arvio (o3-minin julkaisu). Toisen käden tiedon mukaan arkistoitu hinnasto 2025-01-29 vanha hinta, 2025-02-01 uusi"
   - model_id: gpt-4-turbo-nov-2023
     input: 10
     output: 30

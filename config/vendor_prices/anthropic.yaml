@@ -17,6 +17,21 @@ prices:
     source: https://www.anthropic.com/news/claude-opus-5
     status: verified
     checked: 2026-12-10
+  - model_id: claude-sonnet-5-5
+    input: 2
+    output: 10
+    launch: true
+    source: https://www.anthropic.com/news/claude-sonnet-5-5
+    status: verified
+    checked: 2026-12-11
+    note: "'priced the same as Sonnet 5 at $2 per million input tokens and $10 per million output tokens'"
+  - model_id: claude-3-haiku
+    input: 0.25
+    output: 1.25
+    launch: true
+    source: https://www.anthropic.com/news/claude-3-family
+    status: verified
+    checked: 2026-12-11
 retirements:
   - model_id: claude-3-haiku
     retired: 2026-04-20

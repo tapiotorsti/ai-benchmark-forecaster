@@ -48,3 +48,66 @@ prices:
     status: verified
     checked: 2026-12-10
     note: "Mistral-Nemo-Instruct-2407; Mistralin oma API poistunut; alkupäivä = havaintopäivä"
+  - model_id: qwen3-32b
+    input: 0.08
+    output: 0.28
+    valid_from: 2026-12-11
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-11
+    note: "Qwen3-32B; alkupäivä = havaintopäivä"
+  - model_id: gemma-3-12b
+    input: 0.05
+    output: 0.15
+    valid_from: 2026-12-11
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-11
+    note: "gemma-3-12b-it; alkupäivä = havaintopäivä"
+  - model_id: gemma-4-26b-a4b
+    input: 0.07
+    output: 0.34
+    valid_from: 2026-12-11
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-11
+    note: "gemma-4-26B-A4B-it; alkupäivä = havaintopäivä"
+  - model_id: phi-4
+    input: 0.07
+    output: 0.14
+    valid_from: 2026-12-11
+    host: DeepInfra
+    source: https://deepinfra.com/microsoft/phi-4
+    status: verified
+    checked: 2026-12-11
+    note: "microsoft/phi-4; DeepInfra ilmoittaa poistavansa 2026-12-31; alkupäivä = havaintopäivä"
+  - model_id: deepseek-v3
+    input: 0.32
+    output: 0.89
+    valid_from: 2026-12-11
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-11
+    note: "DeepSeek-V3 (versiota ei mainita; V3-0324 ei listalla); alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-flash-0731
+    input: 0.06
+    output: 0.18
+    valid_from: 2026-12-11
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-11
+    note: "DeepSeek-V4-Flash-0731; alkupäivä = havaintopäivä"
+  - model_id: mistral-small-3
+    input: 0.05
+    output: 0.08
+    valid_from: 2026-12-11
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-11
+    note: "Mistral-Small-24B-Instruct-2501; alkupäivä = havaintopäivä"

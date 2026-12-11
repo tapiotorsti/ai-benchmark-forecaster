@@ -27,6 +27,13 @@ prices:
     status: verified
     checked: 2026-12-10
     note: "Teksti-input; audio $1"
+  - model_id: gemini-2-0-flash-feb-2025
+    input: 0.10
+    output: 0.40
+    launch: true
+    source: https://developers.googleblog.com/en/gemini-2-family-expands/
+    status: unverified
+    note: "Tiedotteen hintataulukko on kuvana; luvut toisen käden lähteistä (malli poistunut nykyhinnastosta)"
 retirements:
   - model_id: gemini-1-5-flash-8b
     retired: 2025-09-29

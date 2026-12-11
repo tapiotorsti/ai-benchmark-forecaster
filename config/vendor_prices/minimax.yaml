@@ -1,0 +1,13 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+provider: MiniMax
+prices:
+  - model_id: minimax-m3
+    input: 0.30
+    output: 1.20
+    valid_from: 2026-12-11
+    source: https://platform.minimax.io/docs/guides/pricing
+    status: verified
+    checked: 2026-12-11
+    note: "Legacy Models, Standard, ≤ 512k input: listahinta 0.60/2.40, 'Permanent 50% off' → 0.30/1.20; alkupäivä = havaintopäivä"

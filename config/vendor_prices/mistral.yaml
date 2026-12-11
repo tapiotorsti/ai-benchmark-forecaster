@@ -1,0 +1,14 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+# Mistralin julkaisutiedotteissa ei ole hintoja, joten valmistajan hintoja ei ole kirjattu.
+# Avoimien mallien (NeMo, Small 3, Mixtral 8x22B) hinnat ovat isäntien tiedostoissa, eikä niille
+# kirjata poistumista, koska isännät tarjoavat niitä yhä.
+provider: Mistral AI
+retirements:
+  - model_id: mistral-large
+    retired: 2025-06-16
+    source: https://docs.mistral.ai/getting-started/models/
+    status: verified
+    checked: 2026-12-11
+    note: "mistral-large-2402 (Mistral Large 1.0), suljetut painot"

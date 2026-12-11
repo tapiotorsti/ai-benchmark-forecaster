@@ -12,3 +12,12 @@ prices:
     status: verified
     checked: 2026-12-10
     note: "zai-org/GLM-5.3-Flash, perushinta (ei US-only-tasoa); alkupäivä = havaintopäivä"
+  - model_id: inkling-2-small
+    input: 0.3
+    output: 1.0
+    valid_from: 2026-12-11
+    host: Together AI
+    source: https://www.together.ai/pricing
+    status: verified
+    checked: 2026-12-11
+    note: "Inkling 2 Small; alkupäivä = havaintopäivä"
