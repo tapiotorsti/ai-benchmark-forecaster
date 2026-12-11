@@ -77,6 +77,7 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
                 if r.retired <= release[r.model_id]:
                     raise ValueError(f"{f.provider}: {r.model_id} poistuu ennen julkaisua")
                 retired[r.model_id] = r.retired
+        unknown |= {c.model_id for f in files for c in f.gap_checks if c.model_id not in release}
         report.rows_upserted = repo.replace_source_prices(OWN_PRICE_SOURCES, rows)
         repo.replace_retirements(SOURCE, retired.items())
         report.unknown_aliases = sorted(unknown)
@@ -148,7 +149,9 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
       STALE_DAYS päivää sitten → lue nykyhinta ja päivitä (rivit ilman checked-päivää kuuluvat
       unverified_prices-hälytykseen);
     - open_price_gap (warning): avoimen mallin muiden lähteiden uusin hinta on alle
-      1/OPEN_GAP_RATIO uusimmasta omasta → halpa hinta päätyy sarjaan, tarkista se;
+      1/OPEN_GAP_RATIO uusimmasta omasta → halpa hinta päätyy sarjaan, tarkista se. Aidoksi
+      todettu ero kuitataan (gap_checks: max_ratio, checked); varoitus palaa, kun kuittaus on
+      yli STALE_DAYS päivää vanha tai oma/muut ylittää max_ratio-rajan;
     - price_mismatch ja unverified_prices (info): tunnetut erot eivät nosta ajon tilaa."""
     files = load_vendor_prices(paths)
     retired = {r.model_id: r for f in files for r in f.retirements}
@@ -186,10 +189,22 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
         out.append(("warning", "stale_price",
                     f"{len(stale)} hintaa tarkistamatta yli {STALE_DAYS} päivään: "
                     f"{listed(stale)}"))  # fmt: skip
+    acks = {c.model_id: c for f in files for c in f.gap_checks}
+
+    def acknowledged(g: dict) -> bool:
+        """Kuitattu ero (gap_checks): tuore kuittaus, eikä suhde ylitä kuitattua rajaa."""
+        c = acks.get(g["model_id"])
+        return (
+            c is not None
+            and (today - c.checked).days <= STALE_DAYS
+            and g["own"] <= c.max_ratio * g["other"]
+        )
+
     gaps = [
         f"{g['model_id']} (oma {g['own']:.3g}, muut {g['other']:.3g})"
         for g in repo.open_price_gaps(OPEN_GAP_RATIO)
-        if g["model_id"] not in retired or retired[g["model_id"]].retired > today
+        if (g["model_id"] not in retired or retired[g["model_id"]].retired > today)
+        and not acknowledged(g)
     ]
     if gaps:
         out.append(("warning", "open_price_gap",

@@ -334,6 +334,29 @@ def test_open_price_gap_and_open_weights_note(env, tmp_path):  # noqa: F811
     gap = [a for a in alerts if a[1] == "open_price_gap"]
     assert gap and gap[0][0] == "warning" and "model-a" in gap[0][2]
 
+    # Kuittaus (gap_checks): suhde 1/0.4 = 2.5 ≤ 3 → hiljaa; vanhentunut kuittaus tai raja
+    # ylittyy → varoitus palaa
+    def ack(ratio: int, checked: str) -> None:
+        (src / "b.yaml").write_text(
+            "provider: Markkina\ngap_checks:\n"
+            f"  - {{model_id: model-a, max_ratio: {ratio}, checked: {checked},"
+            " source: 'https://example.com/m', note: halvempia tarjoajia}\n",
+            encoding="utf-8",
+        )
+        _install(paths, src)
+
+    def has_gap(today: date) -> bool:
+        return any(
+            c == "open_price_gap"
+            for _, c, _ in vendor_prices.maintenance_alerts(repo, paths, today)
+        )
+
+    ack(3, "2026-07-01")
+    assert not has_gap(date(2026, 7, 2))
+    assert has_gap(date(2026, 12, 1))  # kuittaus yli STALE_DAYS vanha
+    ack(2, "2026-07-01")  # 2.5 > 2 → raja ylittyy
+    assert has_gap(date(2026, 7, 2))
+
 
 def test_maintenance_alerts(env, tmp_path):  # noqa: F811
     paths, repo = env

@@ -1,0 +1,22 @@
+# Tarkistetut hintaerot avoimille malleille (gap_checks). Kun muiden lähteiden halpa hinta on
+# todettu aidoksi (esim. tarjoajia, joita ei kirjata isäntinä), ero kuitataan tähän, ja
+# viikkoajon varoitus open_price_gap vaikenee. max_ratio = karkea kokonaislukuyläraja suhteelle
+# oma hinta / muiden lähteiden hinta; muiden lähteiden hintoja ei kirjata tähän. Varoitus
+# palaa, kun kuittaus on yli 90 päivää vanha tai suhde ylittää rajan.
+provider: Markkinavertailu
+gap_checks:
+  - model_id: deepseek-v3-mar-2025
+    max_ratio: 3
+    checked: 2026-12-11
+    source: https://openrouter.ai/deepseek/deepseek-chat-v3-0324/providers
+    note: "Halvempi tarjoaja kuin Fireworks; DeepInfra ja Together eivät enää tarjoa mallia"
+  - model_id: deepseek-v4-1-flash-1017
+    max_ratio: 6
+    checked: 2026-12-11
+    source: https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017/providers
+    note: "Useita kirjattuja isäntiä halvempia tarjoajia; DeepInfran alennushinta (ks. deepinfra.yaml)"
+  - model_id: glm-5-3-flash
+    max_ratio: 6
+    checked: 2026-12-11
+    source: https://openrouter.ai/z-ai/glm-5.3-flash/providers
+    note: "Useita valmistajan hintaa halvempia tarjoajia"

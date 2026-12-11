@@ -299,10 +299,25 @@ class VendorRetirement(_Strict):
         return self
 
 
+class VendorGapCheck(_Strict):
+    """Tarkistettu hintaero: avoimen mallin muiden lähteiden halpa hinta on todettu aidoksi
+    (esim. halvempia tarjoajia kuin kirjatut isännät). `max_ratio` = karkea yläraja suhteelle
+    oma hinta / muiden lähteiden hinta (kokonaisluku, jotta muun lähteen hintaa ei voi
+    päätellä julkisesta tiedostosta). Viikkoajon varoitus open_price_gap vaikenee, kunnes
+    suhde ylittää rajan tai kuittaus vanhenee."""
+
+    model_id: str = Field(min_length=1)
+    max_ratio: int = Field(gt=1)
+    checked: date
+    source: str = Field(pattern=r"^https?://")
+    note: str = Field(min_length=1)
+
+
 class VendorPricesFile(_Strict):
     provider: str = Field(min_length=1)
     prices: list[VendorPrice] = Field(default_factory=list)
     retirements: list[VendorRetirement] = Field(default_factory=list)
+    gap_checks: list[VendorGapCheck] = Field(default_factory=list)
 
 
 def load_vendor_prices(paths: Paths | None = None) -> list[VendorPricesFile]:
