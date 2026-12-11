@@ -19,6 +19,7 @@ from datetime import date
 import numpy as np
 import polars as pl
 
+from forecaster.db.repository import OWN_PRICE_SOURCES
 from forecaster.models.forecaster import (
     FLOOR_TOLERANCE,
     ForecastConfig,
@@ -29,8 +30,6 @@ from forecaster.models.forecaster import (
     capability_forecast,
     cost_forecast,
 )
-
-OWN_SOURCE = "vendor"
 
 
 def fit_point_models(
@@ -180,7 +179,7 @@ def audit_table(
             "last_month": months[-1] if months else None,
             "boot_share": r["boot_share"],
             "sources": ", ".join(src),
-            "has_own": OWN_SOURCE in src,
+            "has_own": any(s in src for s in OWN_PRICE_SOURCES),
         })  # fmt: skip
     schema = {"priority": pl.Int64, "model_id": pl.String, "name": pl.String,
               "roles": pl.String, "levels": pl.String, "first_month": pl.Date,
@@ -247,7 +246,7 @@ def run_price_audit(repo, ff, as_of: date | None = None, n_draws: int = 200) -> 
     slope = capability_forecast(scores, cfg, as_of)["slope_per_year"]
     months = month_starts(ff.fit_start, as_of)
     prices = repo.get_price_at_dates(months)
-    own = repo.get_price_at_dates(months, sources=(OWN_SOURCE,))
+    own = repo.get_price_at_dates(months, sources=OWN_PRICE_SOURCES)
     theta = dict(scores.select("model_id", "theta").iter_rows())
     targets = {t.label: theta[t.model_id] for t in ff.cost_targets if t.model_id in theta}
     levels = [audit_level(scores, prices, lb, lv, cfg, as_of, slope,

@@ -21,6 +21,9 @@ from forecaster.config import BenchmarkConfig
 from forecaster.db.models import AliasRow, EvaluationRow, ModelRow, PriceRow
 
 SCHEMA_VERSION = 5
+# Oman hintakannan lähteet: suljetut mallit ('vendor', ohittaa muut) ja avoimet mallit, joilla
+# on nimettyjä isäntiä ('vendor_open', halvempi omasta ja muista; ks. get_price_at_dates).
+OWN_PRICE_SOURCES = ("vendor", "vendor_open")
 # Versiot, joista päivitys onnistuu ajamalla schema.sql uudelleen (vain uusia tauluja,
 # kaikki IF NOT EXISTS). 1 → 2: ingest_unknown_names. 2 → 3: pipeline_runs.
 # 3 → 4: theta_covariance, benchmark_irt_covariance. 4 → 5: model_retirements.
@@ -474,10 +477,15 @@ class Repository:
     def get_release_dates(self) -> dict[str, date]:
         return dict(self._run("SELECT model_id, release_date FROM models"))
 
-    def replace_source_prices(self, source_name: str, rows: Iterable[PriceRow]) -> int:
-        """Korvaa lähteen kaikki hintarivit (koko lähde luetaan joka kerta tiedostoista)."""
+    def replace_source_prices(
+        self, source_name: str | Sequence[str], rows: Iterable[PriceRow]
+    ) -> int:
+        """Korvaa lähteen (tai lähteiden) kaikki hintarivit yhdessä transaktiossa (koko lähde
+        luetaan joka kerta tiedostoista)."""
+        names = [source_name] if isinstance(source_name, str) else list(source_name)
         with self.transaction():
-            self._run("DELETE FROM model_prices WHERE source_name = ?", [source_name])
+            self._run("DELETE FROM model_prices WHERE list_contains(?::VARCHAR[], source_name)",
+                      [names])  # fmt: skip
             return self.upsert_prices(rows)
 
     def replace_retirements(self, source_name: str, rows: Iterable[tuple[str, date]]) -> int:
@@ -493,26 +501,64 @@ class Repository:
                 )
         return len(rows)
 
-    def own_price_mismatches(self, source_name: str = "vendor", tol: float = 0.1) -> list[dict]:
+    def own_price_mismatches(
+        self, own_sources: Sequence[str] = OWN_PRICE_SOURCES, tol: float = 0.1
+    ) -> list[dict]:
         """Oman hinnan rivit, joiden blended-hinta poikkeaa yli tol (suhteellinen) muiden
         lähteiden halvimmasta samana päivänä voimassa olevasta hinnasta. Paljastaa väärän
-        alkupäivän tai puuttuvan hinnanmuutoksen."""
+        alkupäivän tai puuttuvan hinnanmuutoksen. Avoimen mallin (`vendor_open`) rivi
+        palautetaan vain, kun oma hinta on muita pienempi: korkeampi oma hinta on avoimella
+        mallilla odotettu, eikä se vaikuta hintasarjaan."""
+        own_sources = list(own_sources)
         rows = self._run(
             """
-            WITH own AS (SELECT model_id, valid_from, blended_cost_per_1m AS own
-                         FROM model_prices WHERE source_name = ?),
+            WITH own AS (SELECT model_id, valid_from, source_name, blended_cost_per_1m AS own
+                         FROM model_prices WHERE list_contains(?::VARCHAR[], source_name)),
             other AS (SELECT model_id, valid_from, min(blended_cost_per_1m) AS other
-                      FROM model_prices WHERE source_name <> ? GROUP BY ALL)
+                      FROM model_prices WHERE NOT list_contains(?::VARCHAR[], source_name)
+                        -- avoimella mallilla backfill ei kilpaile oman hinnan kanssa
+                        AND NOT (source_name = 'openrouter_backfill' AND model_id IN
+                                 (SELECT model_id FROM model_prices WHERE source_name = ?))
+                      GROUP BY ALL)
             SELECT o.model_id, o.valid_from, o.own, x.other
             FROM own o ASOF JOIN other x
               ON o.model_id = x.model_id AND o.valid_from >= x.valid_from
             WHERE CASE WHEN x.other > 0 THEN abs(o.own / x.other - 1) > ? ELSE o.own > 0 END
+              AND (o.source_name <> ? OR o.own < x.other)
             ORDER BY o.model_id, o.valid_from
             """,
-            [source_name, source_name, tol],
+            [own_sources, own_sources, OWN_PRICE_SOURCES[1], tol, OWN_PRICE_SOURCES[1]],
         )
         return [dict(zip(["model_id", "valid_from", "own", "other"], r, strict=True))
                 for r in rows]  # fmt: skip
+
+    def open_price_gaps(self, ratio: float = 2.0) -> list[dict]:
+        """Avoimet mallit (`vendor_open`), joiden uusin oma hinta on yli ratio kertaa muiden
+        lähteiden uusin hinta (uusimman päivän halvin; ilman backfilliä). Minimisäännössä muiden
+        halpa hinta päätyy sarjaan, joten iso ero voi olla vanhentunut tai virheellinen hinta."""
+        rows = self._run(
+            """
+            WITH own AS (SELECT model_id, arg_max(blended_cost_per_1m, valid_from) AS own
+                         FROM model_prices WHERE source_name = ? GROUP BY model_id),
+            o AS (SELECT model_id, valid_from, blended_cost_per_1m AS b FROM model_prices
+                  WHERE NOT list_contains(?::VARCHAR[], source_name)
+                    AND source_name <> 'openrouter_backfill'),
+            other AS (SELECT model_id, min(b) AS other FROM o
+                      WHERE (model_id, valid_from) IN (SELECT model_id, max(valid_from) FROM o
+                                                      GROUP BY model_id)
+                      GROUP BY model_id)
+            SELECT own.model_id, own.own, other.other
+            FROM own JOIN other USING (model_id)
+            WHERE own.own > ? * other.other
+            ORDER BY own.model_id
+            """,
+            [OWN_PRICE_SOURCES[1], list(OWN_PRICE_SOURCES), ratio],
+        )
+        return [dict(zip(["model_id", "own", "other"], r, strict=True)) for r in rows]
+
+    def get_open_weight_models(self) -> set[str]:
+        """Mallit, joilla on kannassa avoimien painojen lippu (`models.is_open_weights`)."""
+        return {r[0] for r in self._run("SELECT model_id FROM models WHERE is_open_weights")}
 
     def rebuild_price_backfill(self) -> int:
         """Rakentaa lähteen `openrouter_backfill` uudelleen: malleille, joilla on OpenRouter-hinta
@@ -556,10 +602,18 @@ class Repository:
         self, dates: Sequence[date], sources: Sequence[str] | None = None
     ) -> pl.DataFrame:
         """Kaikkien mallien voimassa oleva blended-hinta annettuina päivinä (ASOF).
-        Saman päivän lähteistä halvin. Oma hintakanta ('vendor') ohittaa muut lähteet mallin
-        ensimmäisestä omasta valid_from-päivästä alkaen; sitä vanhemmat kuukaudet tulevat muista
-        lähteistä (pelkkä nykyhinta ei pyyhi historiaa). sources: vain nämä lähteet
-        (None = kaikki), esim. ('vendor',) vertailuajoon. Sarakkeet: at, model_id, blended."""
+        Saman päivän lähteistä halvin. Oma hintakanta:
+        - 'vendor' (suljetut mallit) ohittaa muut lähteet mallin ensimmäisestä omasta
+          valid_from-päivästä alkaen; sitä vanhemmat kuukaudet tulevat muista lähteistä (pelkkä
+          nykyhinta ei pyyhi historiaa);
+        - 'vendor_open' (avoimet mallit, joilla on nimettyjä isäntiä) ei ohita muita: kunakin
+          päivänä halvempi sen voimassa olevasta hinnasta ja muiden lähteiden voimassa olevasta
+          hinnasta, joten rajattu isäntäjoukko voi vain laskea sarjaa tai täyttää kuukaudet,
+          joilta muilla lähteillä ei ole hintaa. 'openrouter_backfill' (myöhemmin havaittu
+          nykyhinta siirrettynä julkaisupäivään) ei kilpaile päivätyn oman hinnan kanssa,
+          vaan sitä käytetään vain, kun muuta hintaa ei ole.
+        sources: vain nämä lähteet (None = kaikki), esim. OWN_PRICE_SOURCES vertailuajoon.
+        Sarakkeet: at, model_id, blended."""
         if not dates:
             return pl.DataFrame(schema={"at": pl.Date, "model_id": pl.String,
                                         "blended": pl.Float64})  # fmt: skip
@@ -571,6 +625,10 @@ class Repository:
                     SELECT * FROM model_prices
                     WHERE ?::VARCHAR[] IS NULL OR list_contains(?::VARCHAR[], source_name)
                 ),
+                po AS (
+                    SELECT model_id, valid_from, min(blended_cost_per_1m) AS blended
+                    FROM src WHERE source_name = 'vendor_open' GROUP BY ALL
+                ),
                 own AS (
                     SELECT model_id, min(valid_from) AS first_own FROM src
                     WHERE source_name = 'vendor' GROUP BY model_id
@@ -578,19 +636,40 @@ class Repository:
                 p AS (
                     SELECT s.model_id, s.valid_from, min(s.blended_cost_per_1m) AS blended
                     FROM src s LEFT JOIN own o USING (model_id)
-                    WHERE s.source_name = 'vendor' OR o.first_own IS NULL
-                       OR s.valid_from < o.first_own
+                    WHERE s.source_name <> 'vendor_open'
+                      AND (s.source_name = 'vendor' OR o.first_own IS NULL
+                           OR s.valid_from < o.first_own)
+                      AND NOT (s.source_name = 'openrouter_backfill'
+                               AND s.model_id IN (SELECT model_id FROM po))
                     GROUP BY ALL
                 ),
-                grid AS (SELECT d.at, m.model_id FROM _dates d CROSS JOIN
-                         (SELECT DISTINCT model_id FROM p) m)
-                SELECT g.at, g.model_id, p.blended
-                FROM grid g ASOF JOIN p ON g.model_id = p.model_id AND g.at >= p.valid_from
+                pc AS (
+                    SELECT model_id, valid_from, min(blended_cost_per_1m) AS blended
+                    FROM src WHERE source_name = 'openrouter_backfill'
+                      AND model_id IN (SELECT model_id FROM po) GROUP BY ALL
+                ),
+                grid AS (SELECT d.at, m.model_id FROM (SELECT DISTINCT * FROM _dates) d CROSS JOIN
+                         (SELECT model_id FROM p UNION SELECT model_id FROM po) m),
+                a AS (SELECT g.at, g.model_id, p.blended FROM grid g
+                      ASOF LEFT JOIN p ON g.model_id = p.model_id AND g.at >= p.valid_from),
+                b AS (SELECT g.at, g.model_id, po.blended FROM grid g
+                      ASOF LEFT JOIN po ON g.model_id = po.model_id AND g.at >= po.valid_from),
+                c AS (SELECT g.at, g.model_id, pc.blended FROM grid g
+                      ASOF LEFT JOIN pc ON g.model_id = pc.model_id AND g.at >= pc.valid_from),
+                j AS (SELECT a.at, a.model_id,
+                             coalesce(least(coalesce(a.blended, b.blended),
+                                            coalesce(b.blended, a.blended)),
+                                      c.blended) AS blended
+                      FROM a JOIN b ON a.at = b.at AND a.model_id = b.model_id
+                      JOIN c ON c.at = a.at AND c.model_id = a.model_id)
+                SELECT j.at, j.model_id, j.blended
+                FROM j
                 LEFT JOIN (SELECT model_id, min(retired_on) AS retired_on
                            FROM model_retirements GROUP BY model_id) r
-                  ON r.model_id = g.model_id
-                WHERE r.retired_on IS NULL OR g.at < r.retired_on
-                ORDER BY g.at, g.model_id
+                  ON r.model_id = j.model_id
+                WHERE j.blended IS NOT NULL
+                  AND (r.retired_on IS NULL OR j.at < r.retired_on)
+                ORDER BY j.at, j.model_id
                 """,
                 [None if sources is None else list(sources)] * 2,
             )

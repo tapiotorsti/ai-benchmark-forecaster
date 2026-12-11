@@ -1,0 +1,31 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+# DeepSeekin hintataulukot ovat tiedotteissa kuvina (luettu kuvasta). Vakiotaso = peak-hinta;
+# off-peak (muut kuin klo 01–04 ja 06–10 UTC arkisin) on 50 % halvempi.
+provider: DeepSeek
+prices:
+  - model_id: deepseek-v4-flash-0731
+    input: 0.14
+    output: 0.28
+    launch: true
+    source: https://api-docs.deepseek.com/news/news260424/
+    status: verified
+    checked: 2026-12-11
+    note: "deepseek-v4-flash, hinnasto 2026-04-24 alkaen (kuva v4-price-en.png); 0731-päivitys samalla API-nimellä"
+  - model_id: deepseek-v4-flash-0731
+    input: 0.44
+    output: 1.32
+    valid_from: 2026-08-16
+    source: https://api-docs.deepseek.com/news/news260813/
+    status: verified
+    checked: 2026-12-11
+    note: "DeepSeek-V4 API New Pricing, peak; off-peak 0.22/0.66; 'Effective from: 16:00, August 16, 2026 (UTC)'. V4-Flash poistui DeepSeekin API:sta 2026-09-10 (ohjataan V4.1-Flashiin)"
+  - model_id: deepseek-v4-1-flash-1017
+    input: 0.30
+    output: 1.20
+    launch: true
+    source: https://api-docs.deepseek.com/news/news260910/
+    status: verified
+    checked: 2026-12-11
+    note: "DeepSeek-V4.1-Flash API Pricing, peak; off-peak 0.15/0.60; voimassa 2026-09-10 alkaen. 1017-päivitys (news261017) ei muuttanut hintaa; sama hinnastosivulla 2026-12-11"

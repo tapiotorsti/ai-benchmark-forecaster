@@ -111,3 +111,12 @@ prices:
     status: verified
     checked: 2026-12-11
     note: "Mistral-Small-24B-Instruct-2501; alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash-1017
+    input: 0.2
+    output: 0.6
+    valid_from: 2026-12-11
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-11
+    note: "DeepSeek-V4.1-Flash-1017, listahinta (sivulla tilapäinen '51% off' 0.098/0.294); alkupäivä = havaintopäivä"

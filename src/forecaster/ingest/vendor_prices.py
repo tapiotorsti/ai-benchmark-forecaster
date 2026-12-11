@@ -1,4 +1,5 @@
-"""Oma hintakanta: config/vendor_prices/*.yaml → model_prices (source_name = 'vendor').
+"""Oma hintakanta: config/vendor_prices/*.yaml → model_prices (source_name 'vendor' tai
+'vendor_open').
 
 Hinnat on luettu valmistajien omista hinnastoista ja julkaisutiedotteista sekä avoimille
 malleille nimettyjen isäntien hinnastoista, ja jokaisella rivillä on lähde-URL. Kun mallilla
@@ -7,8 +8,12 @@ halvin silloin voimassa oleva isäntähinta.
 Kokoelma on lisensoitu CC0:lla, joten toisin kuin llm-prices ja OpenRouter, se voidaan
 julkaista. Lähde ei hae verkosta: rivit kirjataan käsin tai työkalulla tiedostoihin.
 
-Paikallisesti oma hinta ohittaa muut lähteet mallin ensimmäisestä omasta valid_from-päivästä
-alkaen (Repository.get_price_at_dates). Myös tarkistamattomat rivit ovat käytössä.
+Avoin malli = mallilla on vähintään yksi nimetyn isännän rivi; sen rivit tallennetaan lähteellä
+'vendor_open', muiden lähteellä 'vendor'. Paikallisesti (Repository.get_price_at_dates)
+suljetun mallin oma hinta ohittaa muut lähteet mallin ensimmäisestä omasta valid_from-päivästä
+alkaen. Avoimella mallilla käytetään kunakin päivänä halvempaa omasta ja muiden lähteiden
+hinnasta, koska rajattu isäntäjoukko ei löydä kaikkia halvimpia tarjoajia. Myös
+tarkistamattomat rivit ovat käytössä.
 """
 
 from __future__ import annotations
@@ -18,11 +23,12 @@ from pathlib import Path
 
 from forecaster.config import Paths, load_vendor_prices
 from forecaster.db.models import PriceRow
-from forecaster.db.repository import Repository
+from forecaster.db.repository import OWN_PRICE_SOURCES, Repository
 from forecaster.ingest.base import IngestReport, run_ingest
 
-SOURCE = "vendor"
+SOURCE, OPEN_SOURCE = OWN_PRICE_SOURCES  # suljetut mallit, avoimet mallit (isäntiä)
 STALE_DAYS = 90  # käytössä olevan mallin hinta tarkistetaan vähintään näin usein
+OPEN_GAP_RATIO = 2.0  # avoimen mallin oma hinta / muiden hinta, josta varoitetaan
 
 
 def fetch(paths: Paths, as_of: date | None = None) -> Path:
@@ -58,7 +64,8 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
                     (valid_from, p.input, p.output)
                 )
                 n_unverified += p.status != "verified"
-        rows = cheapest_over_hosts(by_host)
+        open_models = {m for m, hosts in by_host.items() if any(h is not None for h in hosts)}
+        rows = cheapest_over_hosts(by_host, open_models)
         retired: dict[str, date] = {}
         for f in files:
             for r in f.retirements:
@@ -70,7 +77,7 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
                 if r.retired <= release[r.model_id]:
                     raise ValueError(f"{f.provider}: {r.model_id} poistuu ennen julkaisua")
                 retired[r.model_id] = r.retired
-        report.rows_upserted = repo.replace_source_prices(SOURCE, rows)
+        report.rows_upserted = repo.replace_source_prices(OWN_PRICE_SOURCES, rows)
         repo.replace_retirements(SOURCE, retired.items())
         report.unknown_aliases = sorted(unknown)
         if retired:
@@ -83,15 +90,23 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
             status = "kaikki rivit tarkistettu"
         report.notes += [
             f"{len(files)} tiedostoa, {len(by_host)} mallia, "
-            f"{sum(len(h) > 1 for h in by_host.values())} mallilla useita isäntiä",
+            f"{sum(len(h) > 1 for h in by_host.values())} mallilla useita isäntiä, "
+            f"{len(open_models)} avointa mallia (oma hinta ei ohita halvempia lähteitä)",
             status,
             "Lisenssi: CC0 (oma kokoelma, lähteet riveillä)",
         ]
+        # Avoin malli tunnistetaan isäntäriveistä; ilman niitä oma hinta ohittaisi halvemmat
+        no_host = sorted((set(by_host) - open_models) & repo.get_open_weight_models())
+        if no_host:
+            report.notes.append(
+                "avoimien painojen malli ilman isäntäriviä (käsitellään suljettuna, oma hinta "
+                f"ohittaa muut lähteet; kirjaa isäntähinnat): {', '.join(no_host)}"
+            )
         # Ero muihin lähteisiin samana päivänä: väärä alkupäivä tai puuttuva hinnanmuutos?
         report.notes += [
             f"poikkeaa muista lähteistä: {m['model_id']} {m['valid_from']} oma "
             f"{m['own']:.4g}, muut {m['other']:.4g} (tarkista alkupäivä ja hinnanmuutokset)"
-            for m in repo.own_price_mismatches(SOURCE)
+            for m in repo.own_price_mismatches()
         ]
 
     return run_ingest(repo, SOURCE, work)
@@ -103,11 +118,14 @@ def _blend(i: float, o: float) -> float:
 
 def cheapest_over_hosts(
     by_host: dict[str, dict[str | None, list[tuple[date, float, float]]]],
+    open_models: set[str] | frozenset[str] = frozenset(),
 ) -> list[PriceRow]:
     """Jokaisena päivänä, jona jonkin isännän hinta muuttuu, halvin (blended) silloin voimassa
-    oleva isäntähinta. Isäntä, jonka ensimmäinen hinta on myöhemmin, ei vaikuta ennen sitä."""
+    oleva isäntähinta. Isäntä, jonka ensimmäinen hinta on myöhemmin, ei vaikuta ennen sitä.
+    open_models-joukon mallien rivit saavat lähteen OPEN_SOURCE, muut SOURCE."""
     out: list[PriceRow] = []
     for model_id, hosts in sorted(by_host.items()):
+        source = OPEN_SOURCE if model_id in open_models else SOURCE
         series = {h: sorted(rows) for h, rows in hosts.items()}
         prev = None
         for d in sorted({r[0] for rows in series.values() for r in rows}):
@@ -116,7 +134,7 @@ def cheapest_over_hosts(
             ]
             _, i, o = min(current, key=lambda r: (_blend(r[1], r[2]), r[1]))
             if (i, o) != prev:
-                out.append(PriceRow(model_id=model_id, valid_from=d, source_name=SOURCE,
+                out.append(PriceRow(model_id=model_id, valid_from=d, source_name=source,
                                     input_cost_per_1m=i, output_cost_per_1m=o))  # fmt: skip
                 prev = (i, o)
     return out
@@ -129,6 +147,8 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
     - stale_price (warning): käytössä olevan mallin isännän viimeisin hinta on tarkistettu yli
       STALE_DAYS päivää sitten → lue nykyhinta ja päivitä (rivit ilman checked-päivää kuuluvat
       unverified_prices-hälytykseen);
+    - open_price_gap (warning): avoimen mallin muiden lähteiden uusin hinta on alle
+      1/OPEN_GAP_RATIO uusimmasta omasta → halpa hinta päätyy sarjaan, tarkista se;
     - price_mismatch ja unverified_prices (info): tunnetut erot eivät nosta ajon tilaa."""
     files = load_vendor_prices(paths)
     retired = {r.model_id: r for f in files for r in f.retirements}
@@ -166,7 +186,17 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
         out.append(("warning", "stale_price",
                     f"{len(stale)} hintaa tarkistamatta yli {STALE_DAYS} päivään: "
                     f"{listed(stale)}"))  # fmt: skip
-    mism = [f"{m['model_id']} {m['valid_from']}" for m in repo.own_price_mismatches(SOURCE)]
+    gaps = [
+        f"{g['model_id']} (oma {g['own']:.3g}, muut {g['other']:.3g})"
+        for g in repo.open_price_gaps(OPEN_GAP_RATIO)
+        if g["model_id"] not in retired or retired[g["model_id"]].retired > today
+    ]
+    if gaps:
+        out.append(("warning", "open_price_gap",
+                    f"Avoimen mallin muiden lähteiden hinta alle 1/{OPEN_GAP_RATIO:g} omasta "
+                    f"(päätyy sarjaan; tarkista, onko se vanhentunut tai virheellinen): "
+                    f"{listed(gaps)}"))  # fmt: skip
+    mism = [f"{m['model_id']} {m['valid_from']}" for m in repo.own_price_mismatches()]
     if mism:
         out.append(("info", "price_mismatch",
                     f"Oma hinta poikkeaa muista lähteistä (> 10 %): {listed(mism)}"))  # fmt: skip
