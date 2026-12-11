@@ -22,6 +22,7 @@ from forecaster.db.repository import Repository
 from forecaster.ingest.base import IngestReport, run_ingest
 
 SOURCE = "vendor"
+STALE_DAYS = 90  # käytössä olevan mallin hinta tarkistetaan vähintään näin usein
 
 
 def fetch(paths: Paths, as_of: date | None = None) -> Path:
@@ -118,4 +119,58 @@ def cheapest_over_hosts(
                 out.append(PriceRow(model_id=model_id, valid_from=d, source_name=SOURCE,
                                     input_cost_per_1m=i, output_cost_per_1m=o))  # fmt: skip
                 prev = (i, o)
+    return out
+
+
+def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tuple[str, str, str]]:
+    """Viikkoajon ylläpitohälytykset (taso, koodi, viesti):
+    - retirement_unconfirmed (warning): ilmoitettu poistumispäivä on mennyt, mutta se on
+      kirjattu ennen poistumista (checked < retired) → vahvista lähteestä ja päivitä checked;
+    - stale_price (warning): käytössä olevan mallin isännän viimeisin hinta on tarkistettu yli
+      STALE_DAYS päivää sitten → lue nykyhinta ja päivitä (rivit ilman checked-päivää kuuluvat
+      unverified_prices-hälytykseen);
+    - price_mismatch ja unverified_prices (info): tunnetut erot eivät nosta ajon tilaa."""
+    files = load_vendor_prices(paths)
+    retired = {r.model_id: r for f in files for r in f.retirements}
+    out: list[tuple[str, str, str]] = []
+
+    def listed(items: list[str]) -> str:
+        more = f" … ja {len(items) - 8} muuta" if len(items) > 8 else ""
+        return ", ".join(items[:8]) + more
+
+    unconfirmed = sorted(
+        f"{r.model_id} ({r.retired})"
+        for r in retired.values()
+        if r.retired <= today and (r.checked is None or r.checked < r.retired)
+    )
+    if unconfirmed:
+        out.append(("warning", "retirement_unconfirmed",
+                    f"Ilmoitettu poistumispäivä mennyt, vahvista lähteestä ja päivitä checked: "
+                    f"{listed(unconfirmed)}"))  # fmt: skip
+    latest: dict[tuple[str, str | None], tuple[date, date | None]] = {}
+    for f in files:
+        for p in f.prices:
+            key = (p.model_id, p.host)
+            vf = p.valid_from or date.min
+            prev = latest.get(key)
+            if prev is None or vf >= prev[0]:
+                latest[key] = (vf, p.checked)
+    stale = sorted(
+        f"{m} ({h or 'valmistaja'})"
+        for (m, h), (_, checked) in latest.items()
+        if (m not in retired or retired[m].retired > today)
+        and checked is not None  # tarkistamattomat: unverified_prices (info)
+        and (today - checked).days > STALE_DAYS
+    )
+    if stale:
+        out.append(("warning", "stale_price",
+                    f"{len(stale)} hintaa tarkistamatta yli {STALE_DAYS} päivään: "
+                    f"{listed(stale)}"))  # fmt: skip
+    mism = [f"{m['model_id']} {m['valid_from']}" for m in repo.own_price_mismatches(SOURCE)]
+    if mism:
+        out.append(("info", "price_mismatch",
+                    f"Oma hinta poikkeaa muista lähteistä (> 10 %): {listed(mism)}"))  # fmt: skip
+    n_unv = sum(p.status != "verified" for f in files for p in f.prices)
+    if n_unv:
+        out.append(("info", "unverified_prices", f"{n_unv} omaa hintariviä tarkistamatta."))
     return out

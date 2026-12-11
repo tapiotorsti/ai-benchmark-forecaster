@@ -152,6 +152,7 @@ def run_update(
             alert("critical", "fetch_failed", f"{s.name}: {last_msg()}")
 
     # 2. Tuonti
+    ingested: set[str] = set()
     with db() as repo:
         for s in sources:
             if s.name not in payloads:
@@ -161,9 +162,21 @@ def run_update(
                 r = s.ingest(repo, paths, payloads[s.name], today)
                 return f"{r.rows_upserted} riviä, {len(r.unknown_aliases)} tuntematonta nimeä"
 
-            if not step(f"tuonti:{s.name}", ingest):
+            if step(f"tuonti:{s.name}", ingest):
+                ingested.add(s.name)
+            else:
                 alert("critical", "ingest_failed", f"{s.name}: {last_msg()}")
         new_names = sorted(repo.unknown_name_set() - before)
+        if "vendor" in ingested:
+
+            def upkeep() -> str:
+                found = vendor_prices.maintenance_alerts(repo, paths, today)
+                for level, code, msg in found:
+                    alert(level, code, msg)
+                return f"{len(found)} hälytystä"
+
+            if not step("ylläpito:vendor", upkeep):
+                alert("warning", "upkeep_failed", f"vendor: {last_msg()}")
     if new_names:
         shown = ", ".join(f"{n} ({src})" for src, _, n in new_names[:10])
         more = f" … ja {len(new_names) - 10} muuta" if len(new_names) > 10 else ""

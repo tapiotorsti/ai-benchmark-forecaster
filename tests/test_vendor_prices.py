@@ -233,3 +233,36 @@ def test_same_date_different_hosts_allowed(env, tmp_path):  # noqa: F811
     assert any("1 mallilla useita isäntiä" in n for n in report.notes)
     a = repo.get_price_at_dates([date(2024, 7, 1)]).filter(model_id="model-a")
     assert a["blended"].to_list() == pytest.approx([1.25])
+
+
+def test_maintenance_alerts(env, tmp_path):  # noqa: F811
+    paths, repo = env
+    run_epoch(env)
+    src = tmp_path / "maint"
+    src.mkdir()
+    (src / "a.yaml").write_text(
+        "provider: Acme\nprices:\n"
+        "  - {model_id: model-a, input: 1, output: 1, valid_from: 2026-01-01,"
+        " source: 'https://example.com/a', status: verified, checked: 2026-01-01}\n"
+        "  - {model_id: model-a, input: 1, output: 1, valid_from: 2026-06-01, host: H,"
+        " source: 'https://example.com/h', status: verified, checked: 2026-06-01}\n"
+        "retirements:\n"
+        "  - {model_id: model-b-v2-2, retired: 2026-05-01, source: 'https://example.com/d',"
+        " status: verified, checked: 2026-04-01}\n"
+        "  - {model_id: model-a-v1, retired: 2026-03-01, source: 'https://example.com/e',"
+        " status: verified, checked: 2026-03-02}\n",
+        encoding="utf-8",
+    )
+    _install(paths, src)
+    vendor_prices.ingest(repo, paths)
+    alerts = {code: (level, msg) for level, code, msg in
+              vendor_prices.maintenance_alerts(repo, paths, date(2026, 7, 1))}  # fmt: skip
+    assert alerts["retirement_unconfirmed"][0] == "warning"
+    assert "model-b-v2-2" in alerts["retirement_unconfirmed"][1]
+    # Tarkistettu poistumispäivänä tai sen jälkeen → vahvistettu, ei varoitusta
+    assert "model-a-v1" not in alerts["retirement_unconfirmed"][1]
+    # 1.7.: valmistajan hinta 181 pv vanha → vanha; isäntä H 30 pv → kunnossa
+    assert alerts["stale_price"][1].endswith("model-a (valmistaja)")
+    # Poistumispäivä ei vielä mennyt ja hinnat tuoreet → ei varoituksia
+    earlier = vendor_prices.maintenance_alerts(repo, paths, date(2026, 2, 1))
+    assert not [a for a in earlier if a[0] == "warning"]
