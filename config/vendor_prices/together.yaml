@@ -30,3 +30,13 @@ prices:
     status: verified
     checked: 2026-12-11
     note: "DeepSeek V4.1 Flash 1017 (ei Fast- eikä US geo-pinned -tasoa); alkupäivä = havaintopäivä"
+  - model_id: gpt-oss-20b
+    input: 0.05
+    output: 0.20
+    valid_from: 2025-08-16
+    host: Together AI
+    source: https://www.together.ai/pricing
+    archive: http://web.archive.org/web/20250816045157/https://www.together.ai/pricing
+    status: verified
+    checked: 2026-12-17
+    note: "gpt-oss-20B; luettu arkistosivun kuvakaappauksesta"
