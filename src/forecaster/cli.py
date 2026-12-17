@@ -540,16 +540,18 @@ def update(
     Tarkoitettu ajastettavaksi (scripts/schedule_update.ps1). Loki: data/logs/.
     Paluukoodi 1, jos jokin kriittinen vaihe epäonnistui.
     """
+    from forecaster.power import keep_awake
     from forecaster.update import publish_public, run_update, run_vintage_backtest
 
     paths = get_paths(root)
-    res = run_update(
-        paths,
-        domains=not no_domains,
-        n_boot=n_boot,
-        publish=publish_public if publish else None,
-        vintage=None if no_vintage else run_vintage_backtest,
-    )
+    with keep_awake():  # lepotila kesken ajon pitäisi kannan lukittuna tunteja
+        res = run_update(
+            paths,
+            domains=not no_domains,
+            n_boot=n_boot,
+            publish=publish_public if publish else None,
+            vintage=None if no_vintage else run_vintage_backtest,
+        )
     color = {"ok": "green", "warning": "yellow"}.get(res.status, "red")
     typer.secho(res.summary(), fg=color)
     if res.status == "failed":
