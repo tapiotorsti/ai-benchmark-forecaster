@@ -160,8 +160,8 @@ retirements:
     retired: 2026-12-11
     source: https://developers.openai.com/api/docs/deprecations
     status: verified
-    checked: 2026-12-10
-    note: "gpt-5-2025-08-07, ilmoitettu poistumispäivä"
+    checked: 2026-12-17
+    note: "gpt-5 ja gpt-5-2025-08-07; toteutunut (Past deprecations, mallisivulla 'Status: Shut down')"
   - model_id: o3-mini
     retired: 2026-10-23
     source: https://developers.openai.com/api/docs/deprecations
