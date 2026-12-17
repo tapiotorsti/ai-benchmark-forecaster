@@ -1,0 +1,23 @@
+# Käsin lisätyt mallit (CC0 1.0), joita Epoch AI:n datassa ei vielä ole.
+#
+# Mallit tulevat muuten vain Epochin metatiedoista. Tämä tiedosto lisää mallin heti
+# julkaisusta, jotta OpenRouterin ja muiden lähteiden hinnat sekä oma hintakanta
+# (config/vendor_prices/) kohdistuvat siihen. Ilman benchmark-tuloksia mallilla ei ole θ:aa,
+# joten se ei ole mukana kyvykkyysrintamassa eikä kustannustason malleissa. Sen hinta voi
+# silti vaikuttaa markkinan lattiaan, joka rajaa kustannusennustetta alhaalta.
+#
+# model_id: käytä Epochin tunnistetyyliä (slug malliryhmän nimestä), jotta Epochin myöhemmin
+# lisäämä malli korvaa tämän rivin. OpenRouterin nimi kohdistuu automaattisesti vain, jos sen
+# nimen tai tunnisteen slug on sama kuin model_id; muuten lisää alias model_aliases.yaml:iin.
+# Kun Epoch lisää saman tunnisteen, sen tiedot voittavat ja tuonti huomauttaa, että rivi
+# voidaan poistaa.
+# source = valmistajan julkaisutiedote; checked = milloin julkaisupäivä luettiin lähteestä.
+models:
+  - model_id: deepseek-v4-1-flash-1214
+    display_name: DeepSeek-V4.1-Flash-1214
+    provider: DeepSeek
+    release_date: 2026-12-14
+    is_open_weights: true
+    source: https://api-docs.deepseek.com/news/news261214
+    checked: 2026-12-17
+    note: "Painot Hugging Facessa (deepseek-ai/DeepSeek-V4.1-Flash-1214); API-nimi deepseek-flash"

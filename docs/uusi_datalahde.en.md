@@ -36,6 +36,7 @@ def ingest(repo: Repository, paths: Paths, payload: Path, ...) -> IngestReport:
 ## 3. Configuration
 
 - **New benchmarks:** add them to `config/benchmarks.yaml` (domain, raw_min/raw_max, guessing_floor on the normalised scale, contamination_risk and weight). Justify the guessing floor.
+- **Model missing entirely:** if there is no model for a name because Epoch has not added it yet (for example a new dated version), add the model to `config/manual_models.yaml` in Epoch's identifier style. Do not map the name to an older version, because the new version's price would then be recorded for the old model.
 - **Manual name mapping:** add mappings to `config/model_aliases.yaml`. For price sources (OpenRouter, llm-prices), the command `forecaster aliases` suggests candidates, which are checked by hand. For a new price source, it has to be extended to read the source's raw file (`ingest/alias_candidates.py`).
 
 ## 4. Wiring

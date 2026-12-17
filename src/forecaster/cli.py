@@ -21,6 +21,7 @@ from forecaster.config import (
     load_anchors,
     load_benchmarks,
     load_epoch_benchmarks,
+    load_manual_models,
     load_model_aliases,
     load_vendor_prices,
 )
@@ -75,6 +76,7 @@ def check_config(root: RootOption = None) -> None:
         epoch = load_epoch_benchmarks(paths)
         aliases = load_model_aliases(paths)
         vendor = load_vendor_prices(paths)
+        manual_models = load_manual_models(paths)
         check_benchmark_id_conflicts(benchmarks, epoch)
     except (FileNotFoundError, ValidationError, ValueError) as exc:
         typer.secho(f"Konfiguraatio virheellinen:\n{exc}", fg=typer.colors.RED, err=True)
@@ -85,6 +87,7 @@ def check_config(root: RootOption = None) -> None:
     typer.echo(f"Omat benchmarkit:  {len(benchmarks.benchmarks)}")
     typer.echo(f"Epoch-benchmarkit: {len(epoch.benchmarks)} ({', '.join(domains)})")
     typer.echo(f"Käsin aliakset:    {len(aliases.aliases)}")
+    typer.echo(f"Käsin mallit:      {len(manual_models.models)}")
     n_vendor = sum(len(f.prices) for f in vendor)
     typer.echo(f"Omat hinnat:       {n_vendor} riviä, {len(vendor)} tiedostoa")
     typer.echo(

@@ -40,6 +40,7 @@ def env(tmp_path):
     """Väliaikainen projektijuuri: oikeat config-tiedostot, tyhjät aliakset."""
     shutil.copytree(PROJECT_ROOT / "config", tmp_path / "config")
     (tmp_path / "config" / "model_aliases.yaml").write_text("aliases: []\n", encoding="utf-8")
+    (tmp_path / "config" / "manual_models.yaml").write_text("models: []\n", encoding="utf-8")
     paths = Paths(root=tmp_path)
     repo = Repository.connect(":memory:")
     repo.init_db()
@@ -92,6 +93,63 @@ def test_score_ceiling_requires_source():
             {"benchmarks": {"PIQA": {"benchmark_id": "piqa", "domain": "general",
                                      "score_ceiling": 0.949}}}
         )  # fmt: skip
+
+
+MANUAL_MODELS = """models:
+  - model_id: new-model
+    display_name: New Model
+    provider: Acme
+    release_date: 2026-12-14
+    is_open_weights: true
+    source: https://example.com/new-model
+    checked: 2026-12-17
+  - model_id: model-a
+    display_name: Model A (käsin)
+    provider: Muu
+    release_date: 2020-01-01
+    source: https://example.com/model-a
+    checked: 2026-12-17
+"""
+
+
+def test_epoch_ingest_adds_manual_models(env):
+    """Käsin lisätty malli tulee kantaan ilman tuloksia; Epochin rivi voittaa saman
+    tunnisteen, ja raportti kehottaa poistamaan käsin lisätyn rivin."""
+    paths, repo = env
+    (paths.config_dir / "manual_models.yaml").write_text(MANUAL_MODELS, encoding="utf-8")
+    report = run_epoch(env)
+    new = repo._one(
+        "SELECT display_name, provider, release_date, is_open_weights FROM models "
+        "WHERE model_id = 'new-model'"
+    )
+    assert new == ("New Model", "Acme", date(2026, 12, 14), True)
+    assert repo._one("SELECT count(*) FROM evaluations WHERE model_id = 'new-model'") == (0,)
+    a = repo._one("SELECT provider, release_date FROM models WHERE model_id = 'model-a'")
+    assert a == ("Acme", date(2024, 1, 10))  # Epochin tiedot, ei käsin lisättyjä
+    assert any("Epoch sisältää nyt mallin model-a" in n for n in report.notes)
+    assert any("Käsin lisättyjä malleja 1" in n for n in report.notes)
+    # Kahdesti ajettu tuonti ei tuota duplikaatteja
+    run_epoch(env)
+    assert repo._one("SELECT count(*) FROM models WHERE model_id = 'new-model'") == (1,)
+
+
+def test_manual_models_validation():
+    from forecaster.config import ManualModelsFile
+
+    row = {
+        "model_id": "x-1",
+        "display_name": "X",
+        "provider": "P",
+        "release_date": "2026-01-01",
+        "source": "https://e.com",
+        "checked": "2026-01-02",
+    }
+    with pytest.raises(ValueError, match="Toistuvat"):
+        ManualModelsFile.model_validate({"models": [row, row]})
+    with pytest.raises(ValueError):
+        ManualModelsFile.model_validate({"models": [row | {"model_id": "X 1"}]})
+    with pytest.raises(ValueError):
+        ManualModelsFile.model_validate({"models": [row | {"source": "ei-url"}]})
 
 
 def test_epoch_manual_alias_maps_evaluations(env):

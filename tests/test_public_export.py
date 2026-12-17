@@ -16,7 +16,7 @@ from synthetic_db import pick_anchors, seed_repo
 from typer.testing import CliRunner
 
 from forecaster.cli import app
-from forecaster.db.models import AliasRow, PriceRow
+from forecaster.db.models import AliasRow, ModelRow, PriceRow
 from forecaster.db.repository import (
     PUBLIC_EXPORT_EXCLUDED,
     PUBLIC_EXPORT_TABLES,
@@ -62,6 +62,14 @@ def source(tmp_path_factory):
         [AliasRow(source_name=s, alias=f"{s}/{m}", model_id=m)
          for s in ("epoch_ai", "llm_prices", "openrouter")]
     )  # fmt: skip
+    # Käsin lisätty malli (config/manual_models.yaml): ei Epochin tuloksia eikä aliasta
+    repo.upsert_models(
+        [ModelRow(model_id="manual-model", display_name="Manual", provider="X",
+                  release_date=date(2026, 12, 14))]
+    )  # fmt: skip
+    repo.upsert_aliases(
+        [AliasRow(source_name="openrouter", alias="x/manual-model", model_id="manual-model")]
+    )
     for suffix in (*ALLOWED_FORECASTS, "cost:GPT-4", "backtest_cost:GPT-4"):
         repo.save_forecast(f"fc_1:{suffix}", run_id, "x", {}, {"suffix": suffix})
     alert = {"level": "info", "code": "x", "message": "openrouter/x"}
@@ -95,6 +103,8 @@ def test_export_keeps_epoch_results_and_drops_prices(public, source):
         assert counts["evaluations"] > 0 and counts["capability_scores"] > 0
         assert r.get_theta_covariance(source["run_id"]) is not None
         assert r._run("SELECT DISTINCT source_name FROM model_aliases") == [("epoch_ai",)]
+        assert r._one("SELECT count(*) FROM models WHERE model_id = 'manual-model'") == (0,)
+        assert counts["models"] > 1
         kept = {k.split(":", 1)[0] for k in r.get_latest_forecasts()}
         assert kept == ALLOWED_FORECASTS
         info = r.public_export_info()

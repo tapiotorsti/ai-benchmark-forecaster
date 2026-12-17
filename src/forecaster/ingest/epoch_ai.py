@@ -3,6 +3,7 @@
 Lähde: https://epoch.ai/data/benchmark_data.zip
 - benchmark_metadata.csv → benchmarkit (raja-arvot, A8) + epoch_benchmarks.yaml (domain ym.)
 - model_metadata.csv     → mallit (malliryhmä = model_id, A9) ja aliakset (versio → malli)
+- config/manual_models.yaml → käsin lisätyt mallit, joita Epochilla ei vielä ole (ilman tuloksia)
 - <benchmark>.csv        → tulokset versiotasolla
 
 Pisteet tuodaan RAAKOINA (ei Epochin valmiiksi korjattua performance-saraketta, A8).
@@ -18,7 +19,14 @@ from pathlib import Path
 import httpx
 import polars as pl
 
-from forecaster.config import BenchmarkConfig, EpochBenchmarksFile, Paths, load_epoch_benchmarks
+from forecaster.config import (
+    BenchmarkConfig,
+    EpochBenchmarksFile,
+    ManualModelsFile,
+    Paths,
+    load_epoch_benchmarks,
+    load_manual_models,
+)
 from forecaster.db.models import AliasRow, EvaluationRow, ModelRow
 from forecaster.db.repository import Repository
 from forecaster.ingest.base import IngestReport, download, manual_aliases, run_ingest, slugify
@@ -173,6 +181,33 @@ def build_models(
     return models, version_map, quarantine, notes
 
 
+def manual_model_rows(
+    epoch_models: list[ModelRow], manual: ManualModelsFile
+) -> tuple[list[ModelRow], list[str]]:
+    """Käsin lisätyt mallit (config/manual_models.yaml), joita Epochin datassa ei ole.
+
+    Epochin rivi voittaa: kun Epoch lisää saman tunnisteen, käsin lisättyä ei käytetä, ja
+    huomautus kehottaa poistamaan sen tiedostosta."""
+    epoch_ids = {m.model_id for m in epoch_models}
+    rows, notes = [], []
+    for m in manual.models:
+        if m.model_id in epoch_ids:
+            notes.append(f"manual_models.yaml: Epoch sisältää nyt mallin {m.model_id}, poista rivi")
+            continue
+        rows.append(
+            ModelRow(
+                model_id=m.model_id,
+                display_name=m.display_name,
+                provider=m.provider,
+                release_date=m.release_date,
+                is_open_weights=m.is_open_weights,
+            )
+        )
+    if rows:
+        notes.append(f"Käsin lisättyjä malleja {len(rows)} (ei Epochin datassa)")
+    return rows, notes
+
+
 def build_evaluations(
     extracted: Path, specs: list[FileSpec], version_map: dict[str, str]
 ) -> tuple[list[EvaluationRow], set[str], int, int, list[str]]:
@@ -236,6 +271,7 @@ def ingest(
     extracted: Path,
     *,
     mapping: EpochBenchmarksFile | None = None,
+    manual_models: ManualModelsFile | None = None,
 ) -> IngestReport:
     mapping = mapping or load_epoch_benchmarks(paths)
 
@@ -245,10 +281,13 @@ def ingest(
 
         benchmarks, specs, unmapped, notes_b = build_benchmarks(meta, mapping)
         models, version_map, quarantine, notes_m = build_models(model_meta)
+        extra, notes_mm = manual_model_rows(models, manual_models or load_manual_models(paths))
+        notes_m += notes_mm
         existing = repo.existing_ids("models", "model_id")
         # Käsin määritellyt aliakset ohittavat metatietojen vastaavuuden MYÖS tulosriveillä
         # (aiemmin ne päätyivät vain aliastauluun, ja version tulokset jäivät tuomatta).
         # Kohteen on oltava tunnettu malli (tästä ajosta tai jo kannassa).
+        models = models + extra
         known = existing | {m.model_id for m in models}
         manual = manual_aliases(paths, SOURCE)
         bad = sorted({a.model_id for a in manual} - known)

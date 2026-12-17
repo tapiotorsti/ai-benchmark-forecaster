@@ -193,7 +193,33 @@ class ModelAliasesFile(_Strict):
         return self
 
 
-# --- Ennusteet (K5) ----------------------------------------------------------------
+class ManualModel(_Strict):
+    """Käsin lisätty malli, jota Epochin datassa ei (vielä) ole. Ilman tuloksia mallilla ei
+    ole θ:aa, mutta hinnat ja aliakset kohdistuvat siihen julkaisusta alkaen."""
+
+    model_id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    display_name: str = Field(min_length=1)
+    provider: str = Field(min_length=1)
+    release_date: date
+    is_open_weights: bool = False
+    source: str = Field(pattern=r"^https?://")  # valmistajan julkaisutiedote
+    checked: date
+    note: str | None = None
+
+
+class ManualModelsFile(_Strict):
+    models: list[ManualModel] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _unique(self) -> ManualModelsFile:
+        ids = [m.model_id for m in self.models]
+        dupes = sorted({i for i in ids if ids.count(i) > 1})
+        if dupes:
+            raise ValueError(f"Toistuvat model_id:t: {dupes}")
+        return self
+
+
+# --- Ennusteet (K5)----------------------------------------------------------------
 
 
 class CostTarget(_Strict):
@@ -378,6 +404,14 @@ def load_model_aliases(paths: Paths | None = None) -> ModelAliasesFile:
     if not path.is_file():
         return ModelAliasesFile()
     return ModelAliasesFile.model_validate(_read_yaml(path))
+
+
+def load_manual_models(paths: Paths | None = None) -> ManualModelsFile:
+    paths = paths or get_paths()
+    path = paths.config_dir / "manual_models.yaml"
+    if not path.is_file():
+        return ManualModelsFile()
+    return ManualModelsFile.model_validate(_read_yaml(path))
 
 
 def check_benchmark_id_conflicts(manual: BenchmarksFile, epoch: EpochBenchmarksFile) -> None:
