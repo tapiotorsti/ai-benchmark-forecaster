@@ -120,3 +120,45 @@ prices:
     status: verified
     checked: 2026-12-11
     note: "DeepSeek-V4.1-Flash-1017, listahinta (sivulla tilapäinen '51% off' 0.098/0.294); alkupäivä = havaintopäivä"
+  # Varhaishinnat Internet Archiven tilannekuvista: alkupäivä = tilannekuvan päiväys,
+  # arvo luettu arkistosivulta (kuvakaappaus), tarkistettavissa archive-linkistä.
+  - model_id: mixtral-8x22b
+    input: 0.65
+    output: 0.65
+    valid_from: 2024-04-19
+    host: DeepInfra
+    source: https://deepinfra.com/mistralai/Mixtral-8x22B-Instruct-v0.1
+    archive: http://web.archive.org/web/20240419091806/https://deepinfra.com/mistralai/Mixtral-8x22B-Instruct-v0.1
+    status: verified
+    checked: 2026-12-17
+    note: "Mixtral-8x22B-Instruct-v0.1, '$0.65 / Mtoken' (sama hinta syötteelle ja tulosteelle); luettu arkistosivun kuvakaappauksesta"
+  - model_id: gemma-2-27b
+    input: 0.27
+    output: 0.27
+    valid_from: 2024-07-13
+    host: DeepInfra
+    source: https://deepinfra.com/google/gemma-2-27b-it
+    archive: http://web.archive.org/web/20240713043738/https://deepinfra.com/google/gemma-2-27b-it
+    status: verified
+    checked: 2026-12-17
+    note: "gemma-2-27b-it, '$0.27 / Mtoken' (sama hinta syötteelle ja tulosteelle); luettu arkistosivun kuvakaappauksesta"
+  - model_id: mistral-small-3
+    input: 0.07
+    output: 0.14
+    valid_from: 2025-02-14
+    host: DeepInfra
+    source: https://deepinfra.com/mistralai/Mistral-Small-24B-Instruct-2501
+    archive: http://web.archive.org/web/20250214024448/https://deepinfra.com/mistralai/Mistral-Small-24B-Instruct-2501
+    status: verified
+    checked: 2026-12-17
+    note: "Mistral-Small-24B-Instruct-2501; luettu arkistosivun kuvakaappauksesta"
+  - model_id: gemma-3-4b
+    input: 0.02
+    output: 0.04
+    valid_from: 2025-04-06
+    host: DeepInfra
+    source: https://deepinfra.com/google/gemma-3-4b-it
+    archive: http://web.archive.org/web/20250406125938/https://deepinfra.com/google/gemma-3-4b-it
+    status: verified
+    checked: 2026-12-17
+    note: "gemma-3-4b-it; luettu arkistosivun kuvakaappauksesta"

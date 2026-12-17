@@ -84,6 +84,16 @@ prices:
     status: verified
     checked: 2026-12-11
     note: "Mixtral MoE 8x22B Instruct; alkupäivä = havaintopäivä"
+  - model_id: mixtral-8x22b
+    input: 1.2
+    output: 1.2
+    valid_from: 2025-05-16
+    host: Fireworks AI
+    source: https://fireworks.ai/pricing
+    archive: http://web.archive.org/web/20250516224450/https://fireworks.ai/pricing
+    status: verified
+    checked: 2026-12-17
+    note: "Kokoluokka 'MoE 56.1B - 176B (e.g. DBRX, Mixtral 8x22B)' $1.20, malli mainittu esimerkkinä; luettu arkistosivun kuvakaappauksesta"
   - model_id: minimax-m3
     input: 0.3
     output: 1.2
