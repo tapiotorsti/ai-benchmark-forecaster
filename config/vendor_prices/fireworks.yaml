@@ -121,3 +121,13 @@ prices:
     status: verified
     checked: 2026-12-11
     note: "DeepSeek V4.1 Flash 1017; alkupäivä = havaintopäivä"
+  - model_id: gpt-oss-20b
+    input: 0.07
+    output: 0.30
+    valid_from: 2025-08-14
+    host: Fireworks AI
+    source: https://fireworks.ai/pricing
+    archive: http://web.archive.org/web/20250814235747/https://fireworks.ai/pricing
+    status: verified
+    checked: 2026-12-17
+    note: "OpenAI gpt OSS 20b; luettu arkistosivun kuvakaappauksesta"

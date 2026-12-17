@@ -162,3 +162,13 @@ prices:
     status: verified
     checked: 2026-12-17
     note: "gemma-3-4b-it; luettu arkistosivun kuvakaappauksesta"
+  - model_id: gpt-oss-20b
+    input: 0.04
+    output: 0.16
+    valid_from: 2025-08-11
+    host: DeepInfra
+    source: https://deepinfra.com/openai/gpt-oss-20b
+    archive: http://web.archive.org/web/20250811103505/https://deepinfra.com/openai/gpt-oss-20b
+    status: verified
+    checked: 2026-12-17
+    note: "openai/gpt-oss-20b; luettu arkistosivun kuvakaappauksesta"
