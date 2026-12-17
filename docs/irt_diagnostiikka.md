@@ -1,6 +1,6 @@
 # IRT-diagnostiikka
 
-_Generoitu 2026-12-17 komennolla `forecaster fit --report`. Ajo `irt_overall_20261217T201551552021_4cf5b12f`._
+_Generoitu 2026-12-17 komennolla `forecaster fit --report`. Ajo `irt_overall_20261217T203308011886_4cf5b12f`._
 
 > Data: [Epoch AI](https://epoch.ai/data), lisenssi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tämä raportti on johdettu aineistosta: tulokset on normalisoitu, aggregoitu ja niihin on sovitettu IRT-malli.
 
@@ -180,16 +180,75 @@ Suurimmat järjestyserot:
 | gemini-2-5-pro-may-2025 | 2.58 | 0.24 | 8 | 140.56 | 124.00 | 136.00 |
 | palm-2-l | -0.98 | 1.66 | 4 | 114.13 | 219.00 | 208.00 |
 | qwen3-30b-a3b-instruct-jul-2025 | 2.09 | 0.45 | 4 | 134.95 | 146.00 | 156.00 |
-| internlm-20b | -1.34 | 0.41 | 6 | 99.45 | 222.00 | 231.00 |
 | qwen-7b | -1.95 | 0.51 | 6 | 89.89 | 234.00 | 243.00 |
 | gemma-2-9b | -0.21 | 0.21 | 7 | 112.56 | 205.00 | 214.00 |
+| internlm-20b | -1.34 | 0.41 | 6 | 99.45 | 222.00 | 231.00 |
 
 ## 8. Vakaus: yksi benchmark kerrallaan pois
 Tunnusluvut vain malleille, jotka on testattu poistetulla benchmarkilla (`n_tested`). z = Δθ / √|SE²_lobo − SE²_full| (Hausman-tyyppinen heuristiikka); jos poisto ei muuta mallia systemaattisesti, z on likimain N(0,1) ja `share_z_within_1_96` ≈ 0.95. Jakauma on approksimaatio, koska sandwich-SE ja priorit rikkovat Hausman-testin tehokkuusoletuksen. `median_shift_se` = Δθ / SE_full (havainnollinen). `untested_median_shift_se` = muiden mallien muutos (asteikon siirtymä).
 
-Tarkistettu: vain siltatestit (2/61); kaikkien testien ajo: `forecaster fit --report --stability all`. Heikoin tarkistetuista: **math_level_5** (0.98); mediaani 0.99.
+Tarkistettu: kaikki 61 testiä. Heikoin tarkistetuista: **gso_bench** (0.78); mediaani 0.98.
 
 | benchmark_id | n_tested | median_z | share_z_within_1_96 | median_shift_se | max_shift | untested_median_shift_se | n_dropped |
 |---|---|---|---|---|---|---|---|
+| gso_bench | 27 | 0.79 | 0.78 | 0.16 | 0.07 | 0.04 | 1 |
+| gsm8k | 58 | 0.63 | 0.84 | 0.53 | 3.56 | 0.12 | 7 |
+| mirrorcode | 46 | 1.18 | 0.85 | 0.21 | 0.09 | 0.04 | 0 |
+| dtbench | 164 | 0.83 | 0.86 | 0.18 | 0.13 | 0.09 | 12 |
+| hellaswag | 63 | 0.85 | 0.87 | 0.33 | 0.83 | 0.07 | 2 |
+| arc_agi_2 | 96 | 0.81 | 0.89 | 0.20 | 0.19 | 0.05 | 0 |
+| frontiermath_t4_v2 | 84 | 0.68 | 0.89 | 0.25 | 0.13 | 0.04 | 0 |
+| anli | 11 | 0.19 | 0.91 | 0.04 | 0.96 | 0.00 | 0 |
+| surface_evolver_bench | 24 | 0.89 | 0.92 | 0.16 | 0.09 | 0.00 | 0 |
+| fiction_livebench | 49 | 0.62 | 0.92 | 0.26 | 0.32 | 0.02 | 1 |
+| critpt_v2 | 55 | 0.42 | 0.93 | 0.15 | 0.16 | 0.01 | 1 |
+| cadeval | 14 | 0.37 | 0.93 | 0.06 | 0.06 | 0.01 | 0 |
+| weirdml | 117 | 0.39 | 0.93 | 0.09 | 0.13 | 0.06 | 4 |
+| otis_mock_aime | 202 | 0.48 | 0.94 | 0.24 | 1.59 | 0.13 | 11 |
+| proofbench | 71 | 0.57 | 0.94 | 0.30 | 0.29 | 0.00 | 4 |
+| cybench | 19 | 0.56 | 0.95 | 0.22 | 0.11 | 0.04 | 1 |
+| frontiermath_2025_02 | 66 | 0.39 | 0.95 | 0.17 | 0.18 | 0.02 | 2 |
+| mmlu | 110 | 0.40 | 0.95 | 0.20 | 0.76 | 0.08 | 7 |
+| frontiermath_tier4_2025_07 | 50 | 0.46 | 0.96 | 0.13 | 0.10 | 0.02 | 1 |
+| furniture_assembly | 51 | 0.24 | 0.96 | 0.04 | 0.06 | 0.00 | 0 |
+| chess_puzzles | 107 | 0.60 | 0.96 | 0.16 | 0.21 | 0.02 | 0 |
+| frontierswe | 27 | 0.34 | 0.96 | 0.07 | 0.03 | 0.00 | 0 |
+| arc_agi | 98 | 0.42 | 0.97 | 0.15 | 0.16 | 0.02 | 0 |
+| metr_time_horizons | 33 | 0.47 | 0.97 | 0.09 | 0.05 | 0.09 | 2 |
+| terminal_bench | 34 | 0.53 | 0.97 | 0.17 | 0.35 | 0.02 | 3 |
+| ebr_bench | 38 | 0.55 | 0.97 | 0.17 | 0.08 | 0.02 | 0 |
+| bbh | 40 | 0.35 | 0.97 | 0.12 | 0.17 | 0.04 | 4 |
 | math_level_5 | 81 | 0.31 | 0.98 | 0.38 | 0.39 | 0.03 | 8 |
+| hle | 41 | 0.31 | 0.98 | 0.05 | 0.04 | 0.01 | 1 |
+| aider_polyglot | 44 | 0.67 | 0.98 | 0.25 | 0.30 | 0.04 | 3 |
+| mystery_game_puzzles | 96 | 0.39 | 0.98 | 0.08 | 0.06 | 0.01 | 1 |
+| simplebench | 102 | 0.31 | 0.98 | 0.07 | 0.05 | 0.01 | 2 |
+| simpleqa_verified | 108 | 0.75 | 0.98 | 0.14 | 0.17 | 0.01 | 0 |
+| arc_ai2 | 75 | 0.50 | 0.99 | 0.27 | 2.22 | 0.01 | 1 |
+| winogrande | 76 | 0.25 | 0.99 | 0.07 | 0.62 | 0.01 | 1 |
 | gpqa_diamond | 211 | 0.42 | 1.00 | 0.16 | 0.27 | 0.09 | 12 |
+| apex_agents | 66 | 0.42 | 1.00 | 0.07 | 0.05 | 0.00 | 1 |
+| balrog | 30 | 0.45 | 1.00 | 0.07 | 0.16 | 0.01 | 1 |
+| cl_bench | 19 | 0.17 | 1.00 | 0.02 | 0.01 | 0.00 | 0 |
+| cl_bench_life | 13 | 0.18 | 1.00 | 0.02 | 0.01 | 0.00 | 0 |
+| deepresearch_bench | 23 | 0.06 | 1.00 | 0.01 | 0.01 | 0.00 | 0 |
+| exploitbench | 8 | 0.35 | 1.00 | 0.04 | 0.01 | 0.00 | 0 |
+| frontiercode | 42 | 0.43 | 1.00 | 0.05 | 0.06 | 0.00 | 0 |
+| frontiermath_t1_3_v2 | 102 | 0.33 | 1.00 | 0.13 | 0.19 | 0.02 | 0 |
+| gdpval | 10 | 0.42 | 1.00 | 0.05 | 0.03 | 0.01 | 0 |
+| geobench | 43 | 0.25 | 1.00 | 0.04 | 0.04 | 0.00 | 0 |
+| lambada | 24 | 0.22 | 1.00 | 0.07 | 0.31 | 0.01 | 1 |
+| livebench | 38 | 0.39 | 1.00 | 0.12 | 0.22 | 0.03 | 2 |
+| lmca | 135 | 0.23 | 1.00 | 0.05 | 0.22 | 0.02 | 7 |
+| openbookqa | 41 | 0.38 | 1.00 | 0.18 | 0.53 | 0.01 | 1 |
+| osworld | 8 | 0.83 | 1.00 | 0.13 | 0.06 | 0.00 | 0 |
+| osworld_2 | 9 | 0.24 | 1.00 | 0.02 | 0.01 | 0.00 | 0 |
+| piqa | 54 | 0.16 | 1.00 | 0.05 | 0.48 | 0.01 | 3 |
+| posttrainbench | 24 | 0.15 | 1.00 | 0.02 | 0.01 | 0.00 | 0 |
+| remote_labor_index | 16 | 0.11 | 1.00 | 0.01 | 0.01 | 0.00 | 0 |
+| spireclimb | 18 | 0.98 | 1.00 | 0.19 | 0.23 | 0.00 | 0 |
+| swe_bench_verified | 31 | 0.21 | 1.00 | 0.03 | 0.08 | 0.00 | 0 |
+| the_agent_company | 14 | 0.46 | 1.00 | 0.17 | 0.18 | 0.01 | 0 |
+| triviaqa | 36 | 0.22 | 1.00 | 0.06 | 0.32 | 0.01 | 0 |
+| vpct | 23 | 0.24 | 1.00 | 0.05 | 0.05 | 0.02 | 0 |
+| weirdml_v3 | 27 | 0.23 | 1.00 | 0.05 | 0.03 | 0.00 | 0 |
