@@ -118,3 +118,4 @@ benchmarks:
   WeirdML v3:         {benchmark_id: weirdml_v3,     domain: coding,    contamination_risk: low}
   Furniture Assembly: {benchmark_id: furniture_assembly, domain: reasoning, contamination_risk: low}  # (?)
   SpireClimb:         {benchmark_id: spireclimb,     domain: agentic,   contamination_risk: low}
+  CritPt v2:          {benchmark_id: critpt_v2,      domain: reasoning, contamination_risk: low}  # tutkimustason fysiikka
