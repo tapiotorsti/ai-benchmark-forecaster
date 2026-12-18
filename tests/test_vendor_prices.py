@@ -358,6 +358,48 @@ def test_open_price_gap_and_open_weights_note(env, tmp_path):  # noqa: F811
     assert has_gap(date(2026, 7, 2))
 
 
+def test_mismatch_checks_silence_reviewed_mismatch(env, tmp_path):  # noqa: F811
+    """Kuitattu poikkeama (mismatch_checks) vaikenee; suunnan kääntyminen tai vanhentunut
+    kuittaus tuo sen takaisin."""
+    paths, repo = env
+    run_epoch(env)
+    src = tmp_path / "mism"
+    src.mkdir()
+    (src / "a.yaml").write_text(
+        "provider: Acme\nprices:\n"
+        "  - {model_id: model-a, input: 8, output: 8, valid_from: 2026-01-01,"
+        " source: 'https://example.com/a', status: verified, checked: 2026-01-01}\n",
+        encoding="utf-8",
+    )
+    _install(paths, src)
+    vendor_prices.ingest(repo, paths)
+    repo._run(
+        "INSERT INTO model_prices (model_id, valid_from, source_name, input_cost_per_1m,"
+        " output_cost_per_1m, blended_cost_per_1m) VALUES ('model-a', '2025-01-01', 'openrouter',"
+        " 2, 2, 2)"
+    )
+
+    def codes(today: date) -> list[str]:
+        return [c for _, c, _ in vendor_prices.maintenance_alerts(repo, paths, today)]
+
+    assert "price_mismatch" in codes(date(2026, 2, 1))
+
+    def ack(own_lower: str) -> None:
+        (src / "b.yaml").write_text(
+            "provider: Markkina\nmismatch_checks:\n"
+            f"  - {{model_id: model-a, valid_from: 2026-01-01, own_lower: {own_lower},"
+            " checked: 2026-01-15, note: muut lähteet jäljessä}\n",
+            encoding="utf-8",
+        )
+        _install(paths, src)
+
+    ack("false")  # oma 8 > muut 2
+    assert "price_mismatch" not in codes(date(2026, 2, 1))
+    assert "price_mismatch" in codes(date(2026, 6, 1))  # kuittaus yli STALE_DAYS vanha
+    ack("true")  # väärä suunta → ei kuittaa
+    assert "price_mismatch" in codes(date(2026, 2, 1))
+
+
 def test_maintenance_alerts(env, tmp_path):  # noqa: F811
     paths, repo = env
     run_epoch(env)

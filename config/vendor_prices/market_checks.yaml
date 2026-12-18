@@ -3,6 +3,9 @@
 # viikkoajon varoitus open_price_gap vaikenee. max_ratio = karkea kokonaislukuyläraja suhteelle
 # oma hinta / muiden lähteiden hinta; muiden lähteiden hintoja ei kirjata tähän. Varoitus
 # palaa, kun kuittaus on yli 90 päivää vanha tai suhde ylittää rajan.
+# mismatch_checks: tarkistetut poikkeamat (price_mismatch-tiedote) oman hinnan rivin
+# (model_id, valid_from) ja muiden lähteiden välillä. own_lower = oma hinta muita pienempi.
+# Tiedote palaa, kun suunta kääntyy, oma rivi vaihtuu tai kuittaus on yli 90 päivää vanha.
 provider: Markkinavertailu
 gap_checks:
   - model_id: deepseek-v3-mar-2025
@@ -30,3 +33,52 @@ gap_checks:
     checked: 2026-12-18
     source: https://openrouter.ai/qwen/qwen4-35b-a3b/providers
     note: "Useita valmistajan ja DeepInfran hintaa halvempia tarjoajia"
+mismatch_checks:
+  - model_id: mistral-large
+    valid_from: 2024-02-26
+    own_lower: false
+    checked: 2026-12-18
+    note: "Muiden lähteiden alias (mistral-large-latest, mistralai/mistral-large) osoittaa uudempaan Mistral Largeen; oma julkaisuhinta ohittaa ne. Myöhempi hinnanlasku puuttuu (päivä tuntematon, ks. mistral.yaml)"
+  - model_id: o1-mini
+    valid_from: 2024-09-12
+    own_lower: false
+    checked: 2026-12-18
+    note: "Muut lähteet näyttävät myöhemmän alennetun hinnan julkaisupäivästä; oma julkaisuhinta ja alennettu hinta (tallenne 2025-02-03) tarkistettu, ks. openai.yaml"
+  - model_id: gpt-5-6-sol
+    valid_from: 2026-12-01
+    own_lower: false
+    checked: 2026-12-18
+    source: https://developers.openai.com/api/docs/pricing
+    note: "Kampanja päättyi 30.11.2026 ('promotional pricing is available until November 30, 2026'); muut lähteet näyttävät vielä kampanjahintaa"
+  - model_id: qwen3-7-plus
+    valid_from: 2026-12-18
+    own_lower: false
+    checked: 2026-12-18
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    note: "Ero selittyy valmistajan sivun määräaikaisella alennuksella, jolle ei ole päättymispäivää (alennussääntö: vain huomautukseen, ks. alibaba_zai.yaml)"
+  - model_id: mixtral-8x22b
+    valid_from: 2024-04-19
+    own_lower: true
+    checked: 2026-12-18
+    note: "Avoin malli: kirjattu isäntä (DeepInfra) halvempi kuin valmistajan API-hinta muissa lähteissä"
+  - model_id: llama-3-1-8b
+    valid_from: 2026-12-10
+    own_lower: true
+    checked: 2026-12-18
+    note: "Avoin malli: kirjattu isäntä halvempi kuin muiden lähteiden halvin"
+  - model_id: deepseek-v4-flash-0731
+    valid_from: 2026-12-11
+    own_lower: true
+    checked: 2026-12-18
+    note: "Avoin malli: kirjattu isäntä hieman muita halvempi"
+  - model_id: qwen-3-8-27b
+    valid_from: 2026-12-18
+    own_lower: true
+    checked: 2026-12-18
+    note: "Avoin malli: DeepInfran listahinta muiden lähteiden halvinta pienempi"
+  - model_id: inkling-small
+    valid_from: 2026-12-18
+    own_lower: true
+    checked: 2026-12-18
+    source: https://thinkingmachines.ai/tinker/pricing/
+    note: "Oma hinta Tinker Serving -taulukosta; Training and sampling -taulukon hinta on korkeampi"

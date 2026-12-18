@@ -48,10 +48,12 @@ prices:
   - model_id: o1-mini
     input: 1.10
     output: 4.40
-    valid_from: 2025-01-31
-    source: https://developers.openai.com/api/docs/models/o1-mini
-    status: unverified
-    note: "Nykyhinta mallisivulta; voimaantulopäivä arvio (o3-minin julkaisu). Toisen käden tiedon mukaan arkistoitu hinnasto 2025-01-29 vanha hinta, 2025-02-01 uusi"
+    valid_from: 2025-02-03
+    source: https://openai.com/api/pricing/
+    archive: http://web.archive.org/web/20250203/https://openai.com/api/pricing/
+    status: verified
+    checked: 2026-12-18
+    note: "Hinnasto 2025-02-03, 'Other models': o1-mini-2024-09-12 '$1.10 / 1M tokens', '$4.40 / 1M tokens'. Alkupäivä = tilannekuvan päiväys; muutos todennäköisesti jo o3-minin julkaisussa 2025-01-31 (toisen käden tieto, 2025-01-29 tallenne oli tunnistautumissivu). Luettu arkistosivun kuvakaappauksesta"
   - model_id: gpt-4-turbo-nov-2023
     input: 10
     output: 30
@@ -112,8 +114,10 @@ prices:
     output: 10
     launch: true
     source: https://developers.openai.com/api/docs/models/gpt-6-sol
-    status: unverified
-    note: "Hinta luettu mallisivulta 2026-12-10; julkaisusta voimassa oleva hinta on oletus (rate card: GPT-6 Sol -hinnat koskevat myös aiempaa käyttöä)"
+    archive: http://web.archive.org/web/20260923/https://developers.openai.com/api/docs/models/gpt-6-sol
+    status: verified
+    checked: 2026-12-18
+    note: "Mallisivu 2026-09-23 (arkiston ensimmäiset tallenteet 22.9.2026): 'Price $2•$10 Input•Output', Text tokens Input $2.00, Output $10.00. Luettu arkistosivun kuvakaappauksesta"
   - model_id: gpt-6-1-terra
     input: 1
     output: 5

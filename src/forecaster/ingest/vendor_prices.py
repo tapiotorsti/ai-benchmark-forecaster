@@ -77,7 +77,12 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
                 if r.retired <= release[r.model_id]:
                     raise ValueError(f"{f.provider}: {r.model_id} poistuu ennen julkaisua")
                 retired[r.model_id] = r.retired
-        unknown |= {c.model_id for f in files for c in f.gap_checks if c.model_id not in release}
+        unknown |= {
+            c.model_id
+            for f in files
+            for c in [*f.gap_checks, *f.mismatch_checks]
+            if c.model_id not in release
+        }
         report.rows_upserted = repo.replace_source_prices(OWN_PRICE_SOURCES, rows)
         repo.replace_retirements(SOURCE, retired.items())
         report.unknown_aliases = sorted(unknown)
@@ -104,13 +109,33 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
                 f"ohittaa muut lähteet; kirjaa isäntähinnat): {', '.join(no_host)}"
             )
         # Ero muihin lähteisiin samana päivänä: väärä alkupäivä tai puuttuva hinnanmuutos?
+        mism = open_mismatches(repo, files, date.today())
         report.notes += [
             f"poikkeaa muista lähteistä: {m['model_id']} {m['valid_from']} oma "
             f"{m['own']:.4g}, muut {m['other']:.4g} (tarkista alkupäivä ja hinnanmuutokset)"
-            for m in repo.own_price_mismatches()
+            for m in mism
         ]
+        n_ack = len(repo.own_price_mismatches()) - len(mism)
+        if n_ack:
+            report.notes.append(f"{n_ack} tarkistettua poikkeamaa kuitattu (mismatch_checks)")
 
     return run_ingest(repo, SOURCE, work)
+
+
+def open_mismatches(repo: Repository, files: list, today: date) -> list[dict]:
+    """own_price_mismatches ilman kuitattuja (mismatch_checks): kuittaus koskee oman rivin
+    (model_id, valid_from) poikkeamaa samaan suuntaan, ja se vanhenee STALE_DAYS päivässä."""
+    acks = {(c.model_id, c.valid_from): c for f in files for c in f.mismatch_checks}
+
+    def acknowledged(m: dict) -> bool:
+        c = acks.get((m["model_id"], m["valid_from"]))
+        return (
+            c is not None
+            and (today - c.checked).days <= STALE_DAYS
+            and c.own_lower == (m["own"] < m["other"])
+        )
+
+    return [m for m in repo.own_price_mismatches() if not acknowledged(m)]
 
 
 def _blend(i: float, o: float) -> float:
@@ -152,7 +177,8 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
       1/OPEN_GAP_RATIO uusimmasta omasta → halpa hinta päätyy sarjaan, tarkista se. Aidoksi
       todettu ero kuitataan (gap_checks: max_ratio, checked); varoitus palaa, kun kuittaus on
       yli STALE_DAYS päivää vanha tai oma/muut ylittää max_ratio-rajan;
-    - price_mismatch ja unverified_prices (info): tunnetut erot eivät nosta ajon tilaa."""
+    - price_mismatch ja unverified_prices (info): tunnetut erot eivät nosta ajon tilaa.
+      Tarkistettu poikkeama kuitataan (mismatch_checks), ks. open_mismatches."""
     files = load_vendor_prices(paths)
     retired = {r.model_id: r for f in files for r in f.retirements}
     out: list[tuple[str, str, str]] = []
@@ -211,7 +237,7 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
                     f"Avoimen mallin muiden lähteiden hinta alle 1/{OPEN_GAP_RATIO:g} omasta "
                     f"(päätyy sarjaan; tarkista, onko se vanhentunut tai virheellinen): "
                     f"{listed(gaps)}"))  # fmt: skip
-    mism = [f"{m['model_id']} {m['valid_from']}" for m in repo.own_price_mismatches()]
+    mism = [f"{m['model_id']} {m['valid_from']}" for m in open_mismatches(repo, files, today)]
     if mism:
         out.append(("info", "price_mismatch",
                     f"Oma hinta poikkeaa muista lähteistä (> 10 %): {listed(mism)}"))  # fmt: skip
