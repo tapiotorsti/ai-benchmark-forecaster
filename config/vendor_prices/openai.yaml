@@ -93,16 +93,20 @@ prices:
     input: 4
     output: 20
     valid_from: 2026-08-21
-    source: https://community.openai.com/t/20-price-reduction-for-gpt-5-6-sol-api-codex-credits-and-chatgpt-work/1391726
-    status: unverified
-    note: "Kampanjahinta. OpenAI:n sivu (gpt-5-6) sanoo vain 'over 20% for the next 3 months' (2026-08-21); luvut foorumiviestistä, jonka lähettäjää ei voitu todentaa OpenAI:n henkilöstöksi"
+    source: https://developers.openai.com/api/docs/pricing
+    archive: http://web.archive.org/web/20260826053520/https://developers.openai.com/api/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Kampanjahinta, lyhyt konteksti; hinnastossa 2026-08-26. Alkupäivä OpenAI:n gpt-5-6-sivulta ('over 20% for the next 3 months', 2026-08-21). Luettu arkistosivun kuvakaappauksesta"
   - model_id: gpt-5-6-sol
     input: 5
     output: 30
-    valid_from: 2026-11-30
-    source: https://help.openai.com/en/articles/20001415-chatgpt-rate-card-enterprise-token-based-pricing
-    status: unverified
-    note: "Kampanja päättynyt (rate card); päättymispäivä 2026-11-30 toisen käden tieto (foorumi). OpenAI:n oma ilmoitus ('next 3 months' 2026-08-21) viittaa 2026-11-21:een; ristiriita ei vaikuta kuukausisarjaan"
+    valid_from: 2026-12-01
+    source: https://developers.openai.com/api/docs/pricing
+    archive: http://web.archive.org/web/20261122212922/https://developers.openai.com/api/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Paluu julkaisuhintaan. Hinnasto 2026-11-22: 'GPT-5.6 Sol's promotional pricing is available until November 30, 2026'; maininta poistunut 2026-12-02 (web/20261202024916). Luettu arkistosivun kuvakaappauksista"
   - model_id: gpt-6-sol
     input: 2
     output: 10
