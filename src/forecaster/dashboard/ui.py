@@ -65,7 +65,8 @@ def _public_info_cached(token) -> dict | None:
 
 
 # Sivut: tiedosto (app/pages/) → (otsikko suomeksi, englanniksi, ikoni). Julkisesta versiosta
-# pois hintasivu ja ylläpitosivu.
+# pois ylläpitosivu. Kustannukset-sivu on julkinen, koska julkisessa kannassa on vain oman
+# hintakannan (CC0) hinnat; sivu, joka tarvitsee muita hintalähteitä, kuuluu LOCAL_ONLY_PAGESiin.
 PAGES = {
     "overview.py": ("Yleiskuva", "Overview", ":material/show_chart:"),
     "models.py": ("Mallit", "Models", ":material/smart_toy:"),
@@ -74,7 +75,7 @@ PAGES = {
     "simulator.py": ("Simulaattori", "Simulator", ":material/tune:"),
     "data_quality.py": ("Datan laatu", "Data quality", ":material/fact_check:"),
 }
-LOCAL_ONLY_PAGES = {"costs.py", "data_quality.py"}
+LOCAL_ONLY_PAGES = {"data_quality.py"}
 
 
 def page_files(public: bool, lang: str = i18n.DEFAULT) -> dict[str, tuple[str, str]]:
@@ -89,7 +90,7 @@ def page_files(public: bool, lang: str = i18n.DEFAULT) -> dict[str, tuple[str, s
 def public_info() -> dict | None:
     """Julkisen kannan vientitiedot, tai None (paikallinen kanta tai ei kantaa).
 
-    Julkisessa tilassa ei ole hintoja eikä ylläpitosivuja."""
+    Julkisessa tilassa hinnat ovat vain omasta hintakannasta, eikä ylläpitosivuja ole."""
     token = db_token()
     return None if token[1] == 0.0 else _public_info_cached(token)
 
@@ -312,11 +313,12 @@ def status_banner() -> None:
         exported = f"{pub['exported_at']:%Y-%m-%d}"
         st.caption(
             tr(
-                "Julkinen versio: vain Epoch AI:n benchmark-data, ei hintoja eikä "
-                "kustannusennusteita. "
+                "Julkinen versio: benchmark-data vain Epoch AI:lta ja hinnat vain omasta "
+                "hintakannasta (CC0). "
                 + (f"IRT-sovitus {irt}, " if irt else "")
                 + f"julkinen kanta viety {exported}.",
-                "Public version: Epoch AI benchmark data only, no prices or cost forecasts. "
+                "Public version: benchmark data from Epoch AI only, and prices from our own "
+                "price collection (CC0) only. "
                 + (f"IRT fit {irt}, " if irt else "")
                 + f"public database exported {exported}.",
             )
@@ -392,11 +394,15 @@ def license_note() -> None:
                 "Data: Epoch AI, https://epoch.ai/data, lisenssi CC BY 4.0 "
                 "(https://creativecommons.org/licenses/by/4.0/). Tulokset on normalisoitu, ja "
                 "θ-arvot, ennusteet ja vertailut on laskettu tästä datasta (IRT-sovitus). "
+                "Hinnat: oma hintakanta (config/vendor_prices, CC0 1.0), joka on koottu "
+                "valmistajien ja isäntien hinnastoista; lähde on merkitty jokaiselle riville. "
                 "θ-asteikko: GPT-4 (kesäkuu 2023) = 0, GPT-5 = 3.5.",
                 "Data: Epoch AI, https://epoch.ai/data, licence CC BY 4.0 "
                 "(https://creativecommons.org/licenses/by/4.0/). Scores are normalised, and the "
                 "θ values, forecasts and comparisons are computed from this data (IRT fit). "
-                "θ scale: GPT-4 (June 2023) = 0, GPT-5 = 3.5.",
+                "Prices: our own price collection (config/vendor_prices, CC0 1.0), compiled "
+                "from the price lists of model makers and hosts, with the source recorded on "
+                "every row. θ scale: GPT-4 (June 2023) = 0, GPT-5 = 3.5.",
             )
         )
         return

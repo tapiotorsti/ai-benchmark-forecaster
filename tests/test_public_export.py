@@ -1,8 +1,8 @@
 """Julkinen kanta ja dashboardin julkinen tila.
 
-Julkiseen kantaan saa päätyä vain Epoch AI -data (CC BY 4.0) ja siitä johdetut tulokset: ei
-hintoja (llm-prices: ei lisenssiä, OpenRouter: käyttöehdot), ei kustannusennusteita eikä
-päivityslokia.
+Julkiseen kantaan saa päätyä vain Epoch AI -data (CC BY 4.0), siitä johdetut tulokset ja oman
+hintakannan (CC0) hinnat: ei muiden lähteiden hintoja (llm-prices: ei lisenssiä, OpenRouter:
+käyttöehdot), ei tallennettuja kustannusennusteita eikä päivityslokia.
 """
 
 import re
@@ -18,6 +18,7 @@ from typer.testing import CliRunner
 from forecaster.cli import app
 from forecaster.db.models import AliasRow, ModelRow, PriceRow
 from forecaster.db.repository import (
+    OWN_PRICE_SOURCES,
     PUBLIC_EXPORT_EXCLUDED,
     PUBLIC_EXPORT_TABLES,
     Repository,
@@ -56,8 +57,16 @@ def source(tmp_path_factory):
     repo.upsert_prices(
         [PriceRow(model_id=m, valid_from=date(2025, 1, 1), source_name=s,
                   input_cost_per_1m=1.0, output_cost_per_1m=2.0)
-         for s in ("llm_prices", "openrouter", "manual")]
+         for s in ("llm_prices", "openrouter", "openrouter_backfill", "manual", *OWN_PRICE_SOURCES)]
     )  # fmt: skip
+    # Oman hintakannan hinnat: Epoch-mallien rivit ja poistuminen julkisiksi, käsin lisätyn
+    # mallin (ei julkisessa kannassa) rivit eivät
+    repo.upsert_prices(
+        [PriceRow(model_id=mid, valid_from=date(2025, 6, 1), source_name="vendor",
+                  input_cost_per_1m=0.5, output_cost_per_1m=1.0)
+         for mid in sorted(synth.theta)[1:4]]
+    )  # fmt: skip
+    repo.replace_retirements("vendor", [(sorted(synth.theta)[1], date(2026, 6, 1))])
     repo.upsert_aliases(
         [AliasRow(source_name=s, alias=f"{s}/{m}", model_id=m)
          for s in ("epoch_ai", "llm_prices", "openrouter")]
@@ -70,6 +79,10 @@ def source(tmp_path_factory):
     repo.upsert_aliases(
         [AliasRow(source_name="openrouter", alias="x/manual-model", model_id="manual-model")]
     )
+    repo.upsert_prices(
+        [PriceRow(model_id="manual-model", valid_from=date(2026, 12, 14), source_name="vendor",
+                  input_cost_per_1m=0.3, output_cost_per_1m=1.2)]
+    )  # fmt: skip
     for suffix in (*ALLOWED_FORECASTS, "cost:GPT-4", "backtest_cost:GPT-4"):
         repo.save_forecast(f"fc_1:{suffix}", run_id, "x", {}, {"suffix": suffix})
     alert = {"level": "info", "code": "x", "message": "openrouter/x"}
@@ -95,10 +108,15 @@ def test_every_schema_table_is_classified():
     assert tables == set(PUBLIC_EXPORT_TABLES) | PUBLIC_EXPORT_EXCLUDED
 
 
-def test_export_keeps_epoch_results_and_drops_prices(public, source):
+def test_export_keeps_epoch_results_and_own_prices_only(public, source):
     with Repository.connect(public["path"], read_only=True) as r:
         counts = r.table_counts()
-        assert counts["model_prices"] == 0
+        # Hinnoista vain oma hintakanta (CC0), ei käsin lisätyn mallin rivejä
+        sources = {s for (s,) in r._run("SELECT DISTINCT source_name FROM model_prices")}
+        assert sources == set(OWN_PRICE_SOURCES)
+        assert counts["model_prices"] == 5
+        assert r._one("SELECT count(*) FROM model_prices WHERE model_id = 'manual-model'") == (0,)
+        assert counts["model_retirements"] == 1
         assert counts["pipeline_runs"] == counts["ingest_runs"] == 0
         assert counts["evaluations"] > 0 and counts["capability_scores"] > 0
         assert r.get_theta_covariance(source["run_id"]) is not None
@@ -168,7 +186,7 @@ def test_cli_export_public(source, tmp_path):
 
 def test_dashboard_public_mode(source, public, tmp_path, monkeypatch):
     """Ilman paikallista kantaa dashboard lukee public/benchmark.duckdb:n ja näyttää julkisen
-    tilan: ei hintasivuja, lisenssiteksti vain Epoch."""
+    tilan: hinnat vain omasta hintakannasta, Epochin lisenssiteksti."""
     from streamlit.testing.v1 import AppTest
 
     root = tmp_path / "proj"
@@ -177,7 +195,9 @@ def test_dashboard_public_mode(source, public, tmp_path, monkeypatch):
     shutil.copy(public["path"], root / "public" / "benchmark.duckdb")
     monkeypatch.setenv("FORECASTER_ROOT", str(root))
     # simulaattori: lähdemaininta näkyy jo ennen uudelleensovitusta (sivu pysähtyy st.stop()iin)
-    for page in ("dashboard.py", "pages/models.py", "pages/benchmarks.py", "pages/simulator.py"):
+    pages = ("dashboard.py", "pages/models.py", "pages/benchmarks.py", "pages/simulator.py",
+             "pages/costs.py")  # fmt: skip
+    for page in pages:
         at = AppTest.from_file(str(PROJECT_ROOT / "app" / page), default_timeout=120)
         at.run()
         assert not at.exception, (page, at.exception)
@@ -187,6 +207,8 @@ def test_dashboard_public_mode(source, public, tmp_path, monkeypatch):
         if page == "dashboard.py":
             # oletuskieli julkisessa versiossa: englanti
             assert "Public version" in captions and "IRT fit 20" in captions
+        if page == "pages/costs.py":
+            assert any("own price collection" in i.value for i in at.info)
 
 
 def test_public_mode_defaults_to_english(source, public, tmp_path, monkeypatch):
@@ -206,12 +228,12 @@ def test_public_mode_defaults_to_english(source, public, tmp_path, monkeypatch):
     assert "Public version" in captions and "creativecommons.org/licenses/by/4.0" in captions
 
 
-def test_public_pages_exclude_costs_and_data_quality():
+def test_public_pages_exclude_data_quality_only():
     from forecaster.dashboard.ui import page_files
 
     local, public = page_files(public=False), page_files(public=True)
     assert {"costs.py", "data_quality.py"} <= set(local)
-    assert set(public) == set(local) - {"costs.py", "data_quality.py"}
+    assert set(public) == set(local) - {"data_quality.py"}
 
 
 def test_local_db_takes_precedence(source, public, tmp_path, monkeypatch):

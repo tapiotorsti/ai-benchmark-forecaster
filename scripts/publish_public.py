@@ -1,7 +1,7 @@
 """Julkisen dashboardin julkaisu: haara public-data = main + julkinen kanta.
 
 Streamlit Community Cloud ajaa haaraa public-data (pääskripti app/dashboard.py). Skripti
-1. vie julkisen kannan (`forecaster export-public`: vain Epoch AI -data, ei hintoja),
+1. vie julkisen kannan (`forecaster export-public`: Epoch AI -data ja vain oman hintakannan hinnat),
 2. asettaa haaran public-data mainin kohdalle erillisessä työkansiossa data/public_site
    (pääkansion työpuuhun ei kosketa, joten ajastettu päivitys ei häiriinny),
 3. lisää kannan (public/benchmark.duckdb) ja Streamlit Cloudin requirements.txt:n yhdeksi

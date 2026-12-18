@@ -13,6 +13,21 @@ mo = tr("kk", "mo")
 st.title(tr("Kustannukset", "Costs"))
 ui.page_guide("costs")
 token = ui.require_db()
+if ui.public_info() is not None:
+    st.info(
+        tr(
+            "Hinnat ovat vain omasta hintakannasta (CC0), joka kattaa rajatun joukon malleja. "
+            "Luvut voivat siksi poiketa versiosta, jossa on mukana kaikki hintalähteet: tason "
+            "halvin hinta voi olla korkeampi, ja puoliintumisaika ja tila voivat erota kumpaan "
+            "suuntaan tahansa. Markkinan lattia on tämän hintakannan halvin hinta.",
+            "Prices come only from our own price collection (CC0), which covers a limited set "
+            "of models. The figures can therefore differ from a version with all price sources: "
+            "the cheapest price of a level can be higher, and the halving time and status can "
+            "differ in either direction. The market price floor is the cheapest price in this "
+            "collection.",
+        ),
+        icon=":material/info:",
+    )
 run_id = ui.overall_run(token)
 models = ui.models(token, run_id, "overall")
 ff = ui.forecast_file()
@@ -39,6 +54,7 @@ target = c2.slider(
 fc = ui.cost_view(token, run_id, round(target, 2), date.today())
 if fc.get("status") == "insufficient":
     st.warning(tr("Ei laskettavissa: ", "Cannot be computed: ") + str(fc.get("note")))
+    ui.license_note()
     st.stop()
 
 status_badge = {

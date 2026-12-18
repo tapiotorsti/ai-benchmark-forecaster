@@ -30,17 +30,25 @@ OWN_PRICE_SOURCES = ("vendor", "vendor_open")
 ADDITIVE_MIGRATIONS_FROM = {1, 2, 3, 4}
 EPSILON = 1e-3  # määrittely 4.1
 
-# Julkinen kanta: vain Epoch AI:n aineisto (CC BY 4.0) ja siitä johdetut
-# tulokset. Taulu → WHERE-ehto (None = kaikki rivit), viiteavainten mukaisessa järjestyksessä.
+# Julkinen kanta: Epoch AI:n aineisto (CC BY 4.0), siitä johdetut tulokset ja oma hintakanta
+# (CC0). Taulu → WHERE-ehto (None = kaikki rivit), viiteavainten mukaisessa järjestyksessä.
 # Jokainen skeeman taulu on joko tässä tai joukossa PUBLIC_EXPORT_EXCLUDED (testi valvoo), jotta
 # uusi taulu ei päädy julkiseen kantaan huomaamatta.
-PUBLIC_EXPORT_TABLES: dict[str, str | None] = {
-    # Vain Epochin metatiedoista tulleet mallit, ei config/manual_models.yaml:n malleja (niillä
-    # ei ole Epoch-aliasta, tuloksia eikä θ:aa). capability_scores mukana, koska vanhat IRT-ajot
-    # viittaavat malleihin, joiden nimen Epoch on sittemmin muuttanut.
-    "models": "model_id IN (SELECT model_id FROM src.model_aliases WHERE source_name = 'epoch_ai' "
+# Vain Epochin metatiedoista tulleet mallit, ei config/manual_models.yaml:n malleja (niillä
+# ei ole Epoch-aliasta, tuloksia eikä θ:aa). capability_scores mukana, koska vanhat IRT-ajot
+# viittaavat malleihin, joiden nimen Epoch on sittemmin muuttanut.
+_PUBLIC_MODELS = (
+    "model_id IN (SELECT model_id FROM src.model_aliases WHERE source_name = 'epoch_ai' "
     "UNION SELECT model_id FROM src.evaluations WHERE source_name = 'epoch_ai' "
-    "UNION SELECT model_id FROM src.capability_scores)",
+    "UNION SELECT model_id FROM src.capability_scores)"
+)
+PUBLIC_EXPORT_TABLES: dict[str, str | None] = {
+    "models": _PUBLIC_MODELS,
+    # Hinnoista vain oma hintakanta (config/vendor_prices, CC0). Muut lähteet eivät saa
+    # päätyä julkiseen kantaan (llm-prices: ei lisenssiä, OpenRouter: käyttöehdot).
+    "model_prices": f"source_name IN {OWN_PRICE_SOURCES} AND {_PUBLIC_MODELS}",
+    # Poistumiset tulevat vain omasta hintakannasta (vendor_prices-tiedostojen retirements).
+    "model_retirements": f"source_name IN {OWN_PRICE_SOURCES} AND {_PUBLIC_MODELS}",
     "benchmarks": None,
     "model_aliases": "source_name = 'epoch_ai'",
     "evaluations": "source_name = 'epoch_ai'",
@@ -53,13 +61,10 @@ PUBLIC_EXPORT_TABLES: dict[str, str | None] = {
     "theta_covariance": None,
     "benchmark_irt_covariance": None,
 }
-# model_prices: llm-prices (ei lisenssiä) ja OpenRouter (käyttöehdot kieltävät jakamisen).
 # pipeline_runs ja ingest-loki: ylläpitonäkymä (Datan laatu -sivu ei ole julkisessa versiossa),
 # ja hälytyksissä ja tuntemattomissa nimissä on hintalähteiden mallinimiä.
 PUBLIC_EXPORT_EXCLUDED = {
     "schema_version",
-    "model_prices",
-    "model_retirements",
     "pipeline_runs",
     "ingest_runs",
     "ingest_quarantine",

@@ -35,7 +35,7 @@ from forecaster.dashboard import ui  # noqa: E402
 st.set_page_config(page_title="AI Capability Forecast", layout="wide")
 
 PAGES = Path(__file__).parent / "pages"
-# Julkinen versio: ei hintoja eikä ylläpitosivua, oletuskieli englanti
+# Julkinen versio: hinnat vain omasta hintakannasta, ei ylläpitosivua, oletuskieli englanti
 public = ui.is_public()
 lang = ui.language_selector()
 pages = {

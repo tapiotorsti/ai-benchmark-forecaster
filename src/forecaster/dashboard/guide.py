@@ -240,7 +240,13 @@ PAGE_GUIDES: dict[str, str] = {
   oletetaan näkyvän kyvykkyyden nousuna samalla hinnalla. Uudet halvat mallit voivat laskea
   lattiaa.
 - **Mitä ei voi päätellä:** jos tasolla on alle vuoden hintahistoria, puoliintumisaika on hyvin
-  epävarma, eikä lyhyt jakso kerro, jatkuuko lasku. Hintadataa ei julkaista lisenssisyistä.
+  epävarma, eikä lyhyt jakso kerro, jatkuuko lasku.
+- **Hintalähteet:** julkisessa versiossa hinnat ovat vain omasta hintakannasta (CC0), joka
+  kattaa rajatun joukon malleja. Osalla malleista (etenkin avoimilla) sen historia alkaa vasta
+  havaintopäivästä. Siksi luvut voivat poiketa paikallisesta versiosta, jossa on mukana kaikki
+  hintalähteet: tason halvin hinta voi olla korkeampi, ja puoliintumisaika ja tila voivat
+  erota kumpaan suuntaan tahansa. Markkinan lattia on julkisessa versiossa hintakannan halvin
+  hinta. Muita hintalähteitä ei julkaista lisenssi- tai käyttöehtosyistä.
 """,
     "simulator": """
 - **Mitä tapahtuu:** IRT sovitetaan uudelleen muutetuilla painoilla tai ilman valittuja testejä.
@@ -514,7 +520,13 @@ PAGE_GUIDES_EN: dict[str, str] = {
   models can lower the floor.
 - **What cannot be concluded:** if the level has less than a year of price history, the halving
   time is very uncertain, and a short period does not tell whether the decline continues.
-  Price data is not published for licensing reasons.
+- **Price sources:** in the public version, prices come only from our own price collection
+  (CC0). It covers a limited set of models, and for some models (mainly open ones) its history
+  starts only at the observation date. The figures can therefore differ from the local version,
+  which uses all price sources: the cheapest price of a level can be higher, and the halving
+  time and status can differ in either direction. In the public version the market price floor
+  is the cheapest price in the collection. The other price sources are not published for
+  licensing or terms-of-service reasons.
 """,
     "simulator": """
 - **What happens:** IRT is refitted with changed weights or without the selected benchmarks.
