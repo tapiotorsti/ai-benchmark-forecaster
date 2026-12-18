@@ -19,3 +19,22 @@ prices:
     status: verified
     checked: 2026-12-10
     note: "Alkupäivä = havaintopäivä"
+  # Julkaisukampanja Internet Archiven tilannekuvasta (luettu arkistosivun kuvakaappauksesta)
+  - model_id: glm-5-3-flash
+    input: 0.075
+    output: 0.25
+    valid_from: 2026-09-02
+    source: https://docs.z.ai/guides/overview/pricing
+    archive: http://web.archive.org/web/20260902/https://docs.z.ai/guides/overview/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "50 %:n kampanja, päättyy 2026-09-09 24:00 (UTC+8); alkupäivä = havaintopäivä. Sama alennus DeepInfralla 2026-09-05 ilman päättymispäivää (ei kirjattu). Luettu arkistosivun kuvakaappauksesta"
+  - model_id: glm-5-3-flash
+    input: 0.15
+    output: 0.50
+    valid_from: 2026-09-10
+    source: https://docs.z.ai/guides/overview/pricing
+    archive: http://web.archive.org/web/20260902/https://docs.z.ai/guides/overview/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Paluu listahintaan kampanjan jälkeen (listahinta yliviivattuna samalla sivulla). Luettu arkistosivun kuvakaappauksesta"
