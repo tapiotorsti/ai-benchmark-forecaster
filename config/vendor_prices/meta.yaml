@@ -1,0 +1,21 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+provider: Meta
+prices:
+  - model_id: muse-ember
+    input: 0.10
+    output: 0.50
+    valid_from: 2026-12-18
+    source: https://dev.meta.ai/models/muse-ember-1-0
+    status: verified
+    checked: 2026-12-18
+    note: "muse-ember-1.0, taso < 200k konteksti; alkupäivä = havaintopäivä"
+  - model_id: muse-ember-1-1
+    input: 0.07
+    output: 0.35
+    valid_from: 2026-12-16
+    source: https://dev.meta.ai/resources/blog/build-with-muse-ember-1-1
+    status: verified
+    checked: 2026-12-18
+    note: "'Regular pricing ... $0.07 for input, $0.35 for output'. Esittelyhinta $0 2026-12-08–15 jätetty kirjaamatta (nollahinta), joten oma hinta alkaa normaalihinnasta"

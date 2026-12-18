@@ -1,0 +1,13 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+provider: Thinking Machines
+prices:
+  - model_id: inkling-2-mini
+    input: 0.15
+    output: 0.50
+    valid_from: 2026-12-18
+    source: https://thinkingmachines.ai/tinker/pricing/
+    status: verified
+    checked: 2026-12-18
+    note: "Tinker Serving (Beta), thinkingmachines/Inkling-2-Mini; alkupäivä = havaintopäivä"

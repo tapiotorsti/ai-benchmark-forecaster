@@ -49,3 +49,12 @@ prices:
     status: verified
     checked: 2026-12-17
     note: "gpt-oss-20B; luettu arkistosivun kuvakaappauksesta"
+  - model_id: tencent-hy4
+    input: 0.834
+    output: 2.501
+    valid_from: 2026-12-18
+    host: Together AI
+    source: https://docs.together.ai/docs/serverless-models
+    status: verified
+    checked: 2026-12-18
+    note: "Hy4 (mallisivulla pyöristettynä 0.83/2.50); alkupäivä = havaintopäivä"

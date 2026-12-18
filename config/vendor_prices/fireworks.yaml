@@ -131,3 +131,12 @@ prices:
     status: verified
     checked: 2026-12-17
     note: "OpenAI gpt OSS 20b; luettu arkistosivun kuvakaappauksesta"
+  - model_id: inkling-2-mini
+    input: 0.15
+    output: 0.50
+    valid_from: 2026-12-18
+    host: Fireworks AI
+    source: https://fireworks.ai/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Inkling 2 Mini, Standard (ei Spot-tasoa); alkupäivä = havaintopäivä"

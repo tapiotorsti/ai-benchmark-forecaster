@@ -121,6 +121,22 @@ prices:
     source: https://openai.com/index/introducing-gpt-6-1-terra/
     status: verified
     checked: 2026-12-10
+  - model_id: gpt-6-2-sol
+    input: 2
+    output: 10
+    launch: true
+    source: https://openai.com/index/introducing-gpt-6-2-astra-sol
+    status: verified
+    checked: 2026-12-18
+    note: "'GPT-6.2 Sol carries forward GPT-6.1 Sol's rates of $2 for input ... and $10 for output'; lyhyt konteksti (<= 272K), sama hinnastossa"
+  - model_id: gpt-6-2-astra
+    input: 8
+    output: 40
+    launch: true
+    source: https://openai.com/index/introducing-gpt-6-2-astra-sol
+    status: verified
+    checked: 2026-12-18
+    note: "'Standard API rates per million tokens are $8 for input ... and $40 for output'; lyhyt konteksti (<= 272K), sama hinnastossa"
 retirements:
   - model_id: gpt-4-mar-2023
     retired: 2026-03-26

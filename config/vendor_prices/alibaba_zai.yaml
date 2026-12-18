@@ -38,3 +38,27 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "Paluu listahintaan kampanjan jälkeen (listahinta yliviivattuna samalla sivulla). Luettu arkistosivun kuvakaappauksesta"
+  - model_id: qwen4-max
+    input: 1.5
+    output: 4.5
+    valid_from: 2026-12-18
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Alibaba Cloud Model Studio, kansainvälinen (Singapore), taso 0 < tokenit <= 1M; alkupäivä = havaintopäivä"
+  - model_id: qwen4-35b-a3b
+    input: 0.06
+    output: 0.36
+    valid_from: 2026-12-18
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Kansainvälinen (Singapore), taso 0 < tokenit <= 1M, otsikon 'Qwen-Open Source Edition' alla; avoimet painot (Hugging Face Qwen/Qwen4-35B-A3B, Apache 2.0); alkupäivä = havaintopäivä"
+  - model_id: glm-5-4
+    input: 1.4
+    output: 4.4
+    valid_from: 2026-12-18
+    source: https://docs.z.ai/guides/overview/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "glm-5.4; alkupäivä = havaintopäivä"

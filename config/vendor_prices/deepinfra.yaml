@@ -191,3 +191,12 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "Qwen/Qwen3-32B, fp8; alkupäivä = ensimmäinen tilannekuva; sama hinta myös 2025-08-11; luettu arkistosivun kuvakaappauksista"
+  - model_id: qwen4-35b-a3b
+    input: 0.06
+    output: 0.36
+    valid_from: 2026-12-18
+    host: DeepInfra
+    source: https://deepinfra.com/Qwen/Qwen4-35B-A3B
+    status: verified
+    checked: 2026-12-18
+    note: "Qwen4-35B-A3B, Standard (sama hinnastosivulla); alkupäivä = havaintopäivä"

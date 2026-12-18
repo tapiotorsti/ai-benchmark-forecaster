@@ -32,6 +32,14 @@ prices:
     source: https://www.anthropic.com/news/claude-3-family
     status: verified
     checked: 2026-12-11
+  - model_id: claude-fable-5-2
+    input: 8
+    output: 40
+    launch: true
+    source: https://www.anthropic.com/claude-fable-and-mythos-5-2
+    status: verified
+    checked: 2026-12-18
+    note: "'$8 per million input tokens and $40 per million output tokens'; sama API-hinnastossa (platform.claude.com)"
 retirements:
   - model_id: claude-3-haiku
     retired: 2026-04-20
