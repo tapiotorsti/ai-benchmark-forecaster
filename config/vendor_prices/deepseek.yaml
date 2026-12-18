@@ -28,4 +28,12 @@ prices:
     source: https://api-docs.deepseek.com/news/news260910/
     status: verified
     checked: 2026-12-11
-    note: "DeepSeek-V4.1-Flash API Pricing, peak; off-peak 0.15/0.60; voimassa 2026-09-10 alkaen. 1017-päivitys (news261017) ei muuttanut hintaa; sama hinnastosivulla 2026-12-11"
+    note: "DeepSeek-V4.1-Flash API Pricing, peak; off-peak 0.15/0.60; voimassa 2026-09-10 alkaen. 1017-päivitys (news261017) ei muuttanut hintaa; sama hinnastosivulla 2026-12-11. API-nimi deepseek-flash ohjautuu 2026-12-14 alkaen 1214-versioon"
+  - model_id: deepseek-v4-1-flash-1214
+    input: 0.30
+    output: 1.20
+    launch: true
+    source: https://api-docs.deepseek.com/quick_start/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "deepseek-flash ('now served by DeepSeek-V4.1-Flash-1214'), peak; off-peak 0.15/0.60. Tiedote news261214 ei mainitse hinnanmuutosta"

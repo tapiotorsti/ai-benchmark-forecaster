@@ -30,6 +30,15 @@ prices:
     status: verified
     checked: 2026-12-11
     note: "DeepSeek V4.1 Flash 1017 (ei Fast- eikä US geo-pinned -tasoa); alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash-1214
+    input: 0.24
+    output: 0.96
+    valid_from: 2026-12-18
+    host: Together AI
+    source: https://docs.together.ai/docs/serverless-models
+    status: verified
+    checked: 2026-12-18
+    note: "deepseek-ai/DeepSeek-V4.1-Flash-1214, perushinta (ei Fast-, Spot- eikä US-only-tasoa); sama hinnastosivulla; alkupäivä = havaintopäivä"
   - model_id: gpt-oss-20b
     input: 0.05
     output: 0.20
