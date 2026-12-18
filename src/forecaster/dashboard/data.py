@@ -484,12 +484,14 @@ def price_landscape(scores: pl.DataFrame, current: pl.DataFrame) -> pl.DataFrame
     """Hinta vs. kyvykkyys: mallit, joilla on sekä θ että voimassa oleva hinta.
 
     scores: forecast_input-suodatetut mallit (model_id, display_name, provider, release_date,
-    theta, theta_se). current: get_price_at_dates([as_of]) (model_id, blended).
+    theta, theta_se). current: get_price_components_at(as_of) (model_id, blended ja
+    valinnaisesti input, output).
     on_cost_frontier: kustannusrintama eli Pareto-tehokkaat mallit (yksikään toinen malli ei
     ole enintään yhtä kallis ja kyvykkäämpi tai halvempi ja yhtä kyvykäs). Täsmälleen saman
     hinnan ja θ:n malleista rintamalle merkitään vain ensimmäinen model_id:n mukaan.
     Järjestys: hinta nousevasti."""
-    df = scores.join(current.select("model_id", "blended"), on="model_id", how="inner").sort(
+    cols = [c for c in ("model_id", "blended", "input", "output") if c in current.columns]
+    df = scores.join(current.select(cols), on="model_id", how="inner").sort(
         ["blended", "theta", "model_id"], descending=[False, True, False]
     )
     if df.is_empty():

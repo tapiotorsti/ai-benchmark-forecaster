@@ -686,6 +686,35 @@ class Repository:
         finally:
             self.conn.unregister("_dates")
 
+    def get_price_components_at(self, as_of: date) -> pl.DataFrame:
+        """Voimassa oleva blended-hinta päivänä as_of (get_price_at_dates-säännöin) sekä sen
+        input- ja output-hinta. Osat haetaan riviltä, jonka blended vastaa valittua hintaa
+        (uusin valid_from ≤ as_of, tasatilanteessa halvin input); vain näyttöä varten. Jos
+        kahdella lähteellä on sama blended mutta eri jako, osat voivat tulla eri lähteestä kuin
+        valittu hinta (nykydatassa ei esiinny).
+        Sarakkeet: model_id, blended, input, output (osat voivat puuttua)."""
+        cur = self.get_price_at_dates([as_of]).select("model_id", "blended")
+        if cur.is_empty():
+            return cur.with_columns(input=pl.lit(None, pl.Float64), output=pl.lit(None, pl.Float64))
+        self.conn.register("_cur", cur.to_arrow())
+        try:
+            return self._pl(
+                """
+                SELECT c.model_id, c.blended, p.input_cost_per_1m AS input,
+                       p.output_cost_per_1m AS output
+                FROM _cur c
+                LEFT JOIN model_prices p
+                  ON p.model_id = c.model_id AND p.valid_from <= ?
+                 AND abs(p.blended_cost_per_1m - c.blended) < 1e-9
+                QUALIFY row_number() OVER (PARTITION BY c.model_id
+                        ORDER BY p.valid_from DESC NULLS LAST, p.input_cost_per_1m) = 1
+                ORDER BY c.model_id
+                """,
+                [as_of],
+            )
+        finally:
+            self.conn.unregister("_cur")
+
     def get_price_sources(self) -> dict[str, list[str]]:
         """Malli → hintalähteet, joista sillä on rivejä (hinta-auditointi)."""
         rows = self._run(

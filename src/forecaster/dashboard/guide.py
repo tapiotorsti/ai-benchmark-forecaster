@@ -237,7 +237,10 @@ PAGE_GUIDES: dict[str, str] = {
   tuki).
 - **Iso-kyvykkyyskäyrä:** joka kuukausi halvin malli, jonka θ ≥ valittu taso. Kun käyrä laskee,
   sama kyvykkyys halpenee.
-- **Hinta** on halvin julkaistu listahinta (3 × input + output) / 4 USD / 1 M tokenia.
+- **Hinta** on halvin julkaistu listahinta (3 × input + output) / 4 USD / 1 M tokenia
+  (yhdistetty hinta, kuvaajissa ja taulukoissa "blended"). Valmistajien hinnastot ilmoittavat
+  input- ja output-hinnan erikseen; Mallit-näkymän hinta–kyvykkyys-kuvaajan hover-ruutu ja
+  taulukko näyttävät ne.
   Toteutunut keskihinta voi olla moninkertainen, joten luvut kuvaavat parasta mahdollista
   hintaa, eivät tyypillistä.
 - **Puoliintumisaika** kertoo, kuinka nopeasti tason halvin hinta puolittuu nykyvauhdilla.
@@ -527,7 +530,10 @@ PAGE_GUIDES_EN: dict[str, str] = {
   support for image input).
 - **Iso-capability curve:** each month, the cheapest model with θ ≥ the selected level. When the
   curve falls, the same capability gets cheaper.
-- **Price** is the cheapest published list price (3 × input + output) / 4 USD / 1 M tokens.
+- **Price** is the cheapest published list price (3 × input + output) / 4 USD / 1 M tokens
+  (a combined price, labelled "blended" in the charts and tables). Vendor price lists show the
+  input and output prices separately; the hover box of the Models view's price–capability
+  chart and the table show them.
   The average price actually paid can be several times higher, so the figures describe the
   best possible price, not a typical one.
 - **Halving time** tells how fast the cheapest price of the level halves at the current rate.

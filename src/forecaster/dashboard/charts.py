@@ -56,6 +56,21 @@ def _static(fig: go.Figure) -> go.Figure:
     return fig
 
 
+_PRICE_TICKS = [m * 10.0**e for e in range(-4, 5) for m in (1, 2, 5)]
+
+
+def _price_axis(fig: go.Figure, lang: str) -> None:
+    """Hinta-akseli log-asteikolla kokonaisin luvuin (1–2–5): Plotlyn oletus näytti
+    välimerkinnät katkaistuina ("5" = 50 tai 0,5), mikä luettiin väärin (2026-12-18)."""
+    fig.update_yaxes(
+        type="log",
+        tickmode="array",
+        tickvals=_PRICE_TICKS,
+        ticktext=[f"{v:g}" for v in _PRICE_TICKS],
+        title_text=tr(lang, "USD / 1M tokenia (blended, log)", "USD / 1M tokens (blended, log)"),
+    )
+
+
 def _band(fig: go.Figure, x, lo, hi, color: str, name: str, edge: str | None = None) -> None:
     line = dict(width=1, color=edge, dash="dot") if edge else dict(width=0)
     fig.add_trace(
@@ -286,7 +301,8 @@ def cost(
                     lang, "Halvin tason ylittävä malli", "Cheapest model at or above the level"
                 ),
                 customdata=monthly.select("model_id").rows(),
-                hovertemplate="%{x|%Y-%m}: %{y:.3g} $/1M<br>%{customdata[0]}<extra></extra>",
+                hovertemplate="%{x|%Y-%m}: %{y:.3g} $/1M (blended)<br>%{customdata[0]}"
+                "<extra></extra>",
             )
         )
     if horizons.height:
@@ -311,7 +327,7 @@ def cost(
                 mode="lines+markers",
                 name=tr(lang, "Ennuste (P50)", "Forecast (P50)"),
                 line=dict(color=BLUE, width=2, dash="dash"),
-                hovertemplate="%{x|%Y-%m}: %{y:.3g} $/1M<extra>"
+                hovertemplate="%{x|%Y-%m}: %{y:.3g} $/1M (blended)<extra>"
                 + tr(lang, "ennuste", "forecast")
                 + "</extra>",
             )
@@ -323,12 +339,8 @@ def cost(
             annotation_text=tr(lang, "markkinan lattia", "market price floor") + f" {floor:.3g} $",
             annotation_position="bottom right",
         )
-    fig.update_layout(
-        **(_LAYOUT | _titled(title)),
-        yaxis_type="log",
-        yaxis_title=tr(lang, "USD / 1M tokenia (blended, log)", "USD / 1M tokens (blended, log)"),
-        height=480,
-    )
+    fig.update_layout(**(_LAYOUT | _titled(title)), height=480)
+    _price_axis(fig, lang)
     return _static(fig)
 
 
@@ -338,7 +350,21 @@ def price_vs_capability(
     """Nykyhinta (log) θ:n funktiona: muut mallit harmaina, kustannusrintama sinisenä
     porrasviivana, valitut mallit oranssina nimineen."""
     fig = go.Figure()
-    hover = "%{customdata[0]}<br>θ %{x:.2f}<br>%{y:.3g} $/1M<extra></extra>"
+    hover = (
+        "%{customdata[0]}<br>θ %{x:.2f}<br>%{y:.3g} $/1M (blended)"
+        "<br>input %{customdata[1]} · output %{customdata[2]} $/1M<extra></extra>"
+    )
+
+    def _custom(sub: pl.DataFrame) -> list:
+        def fmt(v):
+            return "–" if v is None else f"{v:.3g}"
+
+        ins = sub["input"].to_list() if "input" in sub.columns else [None] * sub.height
+        outs = sub["output"].to_list() if "output" in sub.columns else [None] * sub.height
+        return [
+            [n, fmt(i), fmt(o)]
+            for n, i, o in zip(sub["display_name"].to_list(), ins, outs, strict=True)
+        ]
 
     def _points(sub: pl.DataFrame, name: str, color: str, size: int, text: bool = False):
         fig.add_trace(
@@ -350,7 +376,7 @@ def price_vs_capability(
                 text=sub["display_name"] if text else None,
                 textposition="top center",
                 name=name,
-                customdata=sub.select("display_name").rows(),
+                customdata=_custom(sub),
                 hovertemplate=hover,
             )
         )
@@ -367,7 +393,7 @@ def price_vs_capability(
                 line=dict(shape="vh", color=BLUE, width=2),
                 marker=dict(color=BLUE, size=8),
                 name=tr(lang, "Kustannusrintama", "Cost frontier"),
-                customdata=front.select("display_name").rows(),
+                customdata=_custom(front),
                 hovertemplate=hover,
             )
         )
@@ -377,10 +403,9 @@ def price_vs_capability(
     fig.update_layout(
         **(_LAYOUT | _titled(title)),
         xaxis_title=tr(lang, "kyvykkyys θ", "capability θ"),
-        yaxis_type="log",
-        yaxis_title=tr(lang, "USD / 1M tokenia (blended, log)", "USD / 1M tokens (blended, log)"),
         height=520,
     )
+    _price_axis(fig, lang)
     return _static(fig)
 
 
@@ -396,15 +421,12 @@ def price_history(hist: pl.DataFrame, names: dict[str, str], lang: str = "fi") -
                 mode="lines+markers",
                 line=dict(shape="hv", width=2),
                 name=name,
-                hovertemplate=f"{name}<br>" + "%{x|%Y-%m-%d}: %{y:.3g} $/1M<extra></extra>",
+                hovertemplate=f"{name}<br>"
+                + "%{x|%Y-%m-%d}: %{y:.3g} $/1M (blended)<extra></extra>",
             )
         )
-    fig.update_layout(
-        **_LAYOUT,
-        yaxis_type="log",
-        yaxis_title=tr(lang, "USD / 1M tokenia (blended, log)", "USD / 1M tokens (blended, log)"),
-        height=400,
-    )
+    fig.update_layout(**_LAYOUT, height=400)
+    _price_axis(fig, lang)
     return _static(fig)
 
 

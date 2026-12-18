@@ -204,9 +204,10 @@ def prices(token, fit_start: date, as_of: date) -> pl.DataFrame:
 
 @st.cache_resource(show_spinner=False)
 def current_prices(token, as_of: date) -> pl.DataFrame:
-    """Voimassa oleva hinta päivänä as_of (kuukausisarjassa näkyy vasta kuun alun hinta)."""
+    """Voimassa oleva hinta päivänä as_of (kuukausisarjassa näkyy vasta kuun alun hinta):
+    model_id, blended, input, output."""
     with _repo(token) as r:
-        return r.get_price_at_dates([as_of])
+        return r.get_price_components_at(as_of)
 
 
 @st.cache_resource(show_spinner=False)

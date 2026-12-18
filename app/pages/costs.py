@@ -106,12 +106,12 @@ if view == MODELS:
         )
     shown = land.filter(pl.col("model_id").is_in(selected)) if selected else land
     table = shown.select(
-        "display_name", "provider", "release_date", "theta", "theta_se", "blended",
-        "on_cost_frontier",
+        "display_name", "provider", "release_date", "theta", "theta_se", "blended", "input",
+        "output", "on_cost_frontier",
     ).sort("theta", descending=True)  # fmt: skip
     ui.table(
         table,
-        ["display_name", "theta", "blended", "on_cost_frontier"],
+        ["display_name", "theta", "blended", "input", "output", "on_cost_frontier"],
         "cost_models",
         alt=tr("Mallien hinnat ja kyvykkyys", "Prices and capability of the models"),
         column_config={
@@ -120,7 +120,16 @@ if view == MODELS:
             "release_date": tr("Julkaistu", "Released"),
             "theta": st.column_config.NumberColumn("θ", format="%.2f"),
             "theta_se": st.column_config.NumberColumn("θ-SE", format="%.2f"),
-            "blended": st.column_config.NumberColumn(tr("$/1M", "$/1M"), format="%.3g"),
+            "blended": st.column_config.NumberColumn(
+                tr("Blended $/1M", "Blended $/1M"),
+                format="%.3g",
+                help=tr(
+                    "Yhdistetty hinta (3 × input + output) / 4",
+                    "Combined price (3 × input + output) / 4",
+                ),
+            ),
+            "input": st.column_config.NumberColumn("Input $/1M", format="%.3g"),
+            "output": st.column_config.NumberColumn("Output $/1M", format="%.3g"),
             "on_cost_frontier": tr("Rintamalla", "On frontier"),
         },
     )
@@ -182,7 +191,7 @@ grid.metric(
 )
 cur = fc.get("current_cheapest") or {}
 grid.metric(
-    tr("Halvin nyt ($/1M)", "Cheapest now ($/1M)"),
+    tr("Halvin nyt ($/1M, blended)", "Cheapest now ($/1M, blended)"),
     f"{cur.get('cost', float('nan')):.3g}",
     help=f"{cur.get('model_id', '–')}. {term('cheapest')}",
 )
