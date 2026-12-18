@@ -13,7 +13,16 @@ prices:
     source: https://techcrunch.com/2024/02/26/mistral-ai-releases-new-model-to-rival-gpt-4-and-its-own-chat-assistant/
     status: verified
     checked: 2026-12-11
-    note: "mistral-large-2402. Julkaisupäivän uutinen: 'It currently costs $8 per million of input tokens and $24 per million of output tokens'. Myöhempi alennus (toisen käden tieto 4/12 viimeistään 2024-06) puuttuu, koska päivää ei löytynyt"
+    note: "mistral-large-2402. Julkaisupäivän uutinen: 'It currently costs $8 per million of input tokens and $24 per million of output tokens'. Myöhempi alennus seuraavalla rivillä"
+  - model_id: mistral-large
+    input: 4
+    output: 12
+    valid_from: 2024-05-29
+    source: https://mistral.ai/technology/
+    archive: http://web.archive.org/web/20240529/https://mistral.ai/technology/
+    status: verified
+    checked: 2026-12-18
+    note: "Pay-as-you-go pricing, Optimized models: mistral-large-2402 '$4 /1M tokens', '$12 /1M tokens'. Alkupäivä = tilannekuvan päiväys; tarkka alennuspäivä on välillä 2024-02-26 – 2024-05-29. Luettu arkistosivun kuvakaappauksesta"
 retirements:
   - model_id: mistral-large
     retired: 2025-06-16
