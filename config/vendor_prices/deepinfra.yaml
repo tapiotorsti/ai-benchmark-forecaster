@@ -172,3 +172,13 @@ prices:
     status: verified
     checked: 2026-12-17
     note: "openai/gpt-oss-20b; luettu arkistosivun kuvakaappauksesta"
+  - model_id: qwen3-32b
+    input: 0.10
+    output: 0.30
+    valid_from: 2025-08-11
+    host: DeepInfra
+    source: https://deepinfra.com/Qwen/Qwen3-32B
+    archive: http://web.archive.org/web/20250811/https://deepinfra.com/Qwen/Qwen3-32B
+    status: verified
+    checked: 2026-12-18
+    note: "Qwen/Qwen3-32B, fp8; alkupäivä = havaintopäivä; luettu arkistosivun kuvakaappauksesta"
