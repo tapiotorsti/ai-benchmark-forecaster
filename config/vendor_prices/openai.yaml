@@ -40,9 +40,11 @@ prices:
     input: 3
     output: 12
     launch: true
-    source: https://openai.com/index/openai-o1-mini-advancing-cost-efficient-reasoning/
-    status: unverified
-    note: "Johdettu: tiedote '80% cheaper than OpenAI o1-preview' (15/60) → 3/12; TechCrunch 2025-01-31: o3-mini (1.10/4.40) '63% cheaper than o1-mini' → 3/12. Mallisivun nykyhinta 1.10/4.40, alennuksen päivä tuntematon (aikaisintaan 2025-01-31)"
+    source: https://openai.com/api/pricing/
+    archive: http://web.archive.org/web/20240913/https://openai.com/api/pricing/
+    status: verified
+    checked: 2026-12-18
+    note: "o1-mini ja o1-mini-2024-09-12 hinnastossa 2024-09-13 (julkaisu 2024-09-12). Luettu arkistosivun kuvakaappauksesta"
   - model_id: o1-mini
     input: 1.10
     output: 4.40
