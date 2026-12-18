@@ -166,13 +166,31 @@ prices:
     checked: 2026-12-18
     note: "Tiedote 2026-09-03: 'OpenAI API Standard pricing is $10 per million input tokens and $50 per million output tokens'; sama hinnastossa 2026-12-18"
   - model_id: gpt-5-6-terra
+    input: 2.50
+    output: 15
+    launch: true
+    source: https://developers.openai.com/api/docs/pricing
+    archive: http://web.archive.org/web/20260712/https://developers.openai.com/api/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Hinnasto 2026-07-12 (julkaisu 2026-07-09), Standard, Short context: gpt-5.6-terra Input $2.50, Output $15.00. Luettu arkistosivun kuvakaappauksesta"
+  - model_id: gpt-5-6-terra
     input: 2
     output: 12
     valid_from: 2026-12-18
     source: https://developers.openai.com/api/docs/pricing
     status: verified
     checked: 2026-12-18
-    note: "Standard, lyhyt konteksti (<= 272K); alkupäivä = havaintopäivä"
+    note: "Standard, lyhyt konteksti (<= 272K); hinnanlasku tapahtui välillä 2026-07-12 – 2026-12-18, alkupäivä = havaintopäivä"
+  - model_id: gpt-5-6-luna
+    input: 1.00
+    output: 6
+    launch: true
+    source: https://developers.openai.com/api/docs/pricing
+    archive: http://web.archive.org/web/20260712/https://developers.openai.com/api/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Hinnasto 2026-07-12 (julkaisu 2026-07-09), Standard, Short context: gpt-5.6-luna Input $1.00, Output $6.00. Luettu arkistosivun kuvakaappauksesta"
   - model_id: gpt-5-6-luna
     input: 0.20
     output: 1.20
@@ -180,7 +198,7 @@ prices:
     source: https://developers.openai.com/api/docs/pricing
     status: verified
     checked: 2026-12-18
-    note: "Standard, lyhyt konteksti (<= 272K); alkupäivä = havaintopäivä"
+    note: "Standard, lyhyt konteksti (<= 272K); hinnastossa ei kampanjamainintaa 2026-12-18, vaikka GPT-6:n tiedote (2026-09-22) kutsuu GPT-5.6 Lunan hintaa 'promotional pricing'. Hinnanlasku tapahtui välillä 2026-07-12 – 2026-09-22, alkupäivä = havaintopäivä"
 retirements:
   - model_id: gpt-4-mar-2023
     retired: 2026-03-26

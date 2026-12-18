@@ -67,11 +67,12 @@ prices:
   - model_id: claude-fable-5-1
     input: 10
     output: 50
-    valid_from: 2026-12-18
+    launch: true
     source: https://platform.claude.com/docs/en/about-claude/pricing
+    archive: http://web.archive.org/web/20260904/https://platform.claude.com/docs/en/about-claude/pricing
     status: verified
     checked: 2026-12-18
-    note: "Alkupäivä = havaintopäivä"
+    note: "Hinnasto 2026-09-04 (julkaisu 2026-09-01): Claude Fable 5.1 '$10 / MTok' base input, '$50 / MTok' output; sama 2026-12-18. Luettu arkistosivun kuvakaappauksesta"
   - model_id: claude-sonnet-5
     input: 2
     output: 10
