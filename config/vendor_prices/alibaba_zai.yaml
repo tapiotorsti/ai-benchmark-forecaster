@@ -61,7 +61,23 @@ prices:
     source: https://docs.z.ai/guides/overview/pricing
     status: verified
     checked: 2026-12-18
-    note: "glm-5.4; alkupäivä = havaintopäivä"
+    note: "glm-5.4 (ei avoimia painoja Hugging Facessa 2026-12-18); alkupäivä = havaintopäivä"
+  - model_id: glm-5-2
+    input: 1.4
+    output: 4.4
+    valid_from: 2026-12-18
+    source: https://docs.z.ai/guides/overview/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "GLM-5.2 (avoimet painot, MIT); alkupäivä = havaintopäivä"
+  - model_id: glm-5-3
+    input: 1.4
+    output: 4.4
+    valid_from: 2026-12-18
+    source: https://docs.z.ai/guides/overview/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "GLM-5.3 (avoimet painot, oma lisenssi glm-5.3); alkupäivä = havaintopäivä"
   - model_id: qwen-3-8-max
     input: 2
     output: 6

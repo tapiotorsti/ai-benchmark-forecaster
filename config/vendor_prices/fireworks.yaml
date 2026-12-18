@@ -140,3 +140,39 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "Inkling 2 Mini, Standard (ei Spot-tasoa); alkupäivä = havaintopäivä"
+  - model_id: glm-5-3
+    input: 1.40
+    output: 4.40
+    valid_from: 2026-12-18
+    host: Fireworks AI
+    source: https://fireworks.ai/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "glm-5p3, Standard; alkupäivä = havaintopäivä"
+  - model_id: muse-spark-open
+    input: 1.25
+    output: 4.25
+    valid_from: 2026-12-18
+    host: Fireworks AI
+    source: https://fireworks.ai/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "muse-spark-open, Standard; alkupäivä = havaintopäivä"
+  - model_id: kimi-k3
+    input: 3.00
+    output: 15.00
+    valid_from: 2026-12-18
+    host: Fireworks AI
+    source: https://fireworks.ai/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "kimi-k3, Standard; alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash
+    input: 0.30
+    output: 1.20
+    valid_from: 2026-12-18
+    host: Fireworks AI
+    source: https://fireworks.ai/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "deepseek-v4p1-flash (alkuperäinen versio), Standard; alkupäivä = havaintopäivä"

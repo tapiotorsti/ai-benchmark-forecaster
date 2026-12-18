@@ -20,3 +20,13 @@ gap_checks:
     checked: 2026-12-11
     source: https://openrouter.ai/z-ai/glm-5.3-flash/providers
     note: "Useita valmistajan hintaa halvempia tarjoajia"
+  - model_id: glm-5-3
+    max_ratio: 6
+    checked: 2026-12-18
+    source: https://openrouter.ai/z-ai/glm-5.3/providers
+    note: "Useita kirjattuja isäntiä halvempia tarjoajia; DeepInfran alennushinta (ks. deepinfra.yaml)"
+  - model_id: qwen4-35b-a3b
+    max_ratio: 4
+    checked: 2026-12-18
+    source: https://openrouter.ai/qwen/qwen4-35b-a3b/providers
+    note: "Useita valmistajan ja DeepInfran hintaa halvempia tarjoajia"

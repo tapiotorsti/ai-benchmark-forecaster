@@ -200,3 +200,75 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "Qwen4-35B-A3B, Standard (sama hinnastosivulla); alkupäivä = havaintopäivä"
+  - model_id: glm-5-2
+    input: 0.75
+    output: 2.40
+    valid_from: 2026-12-18
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "zai-org/GLM-5.2, listahinta (sivulla '25% off' 0.5625/1.80 ilman päättymispäivää); alkupäivä = havaintopäivä"
+  - model_id: glm-5-3
+    input: 0.90
+    output: 4.00
+    valid_from: 2026-12-18
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "zai-org/GLM-5.3, listahinta (sivulla '38% off' 0.5625/2.50 ilman päättymispäivää); alkupäivä = havaintopäivä"
+  - model_id: kimi-k3
+    input: 2.85
+    output: 14.25
+    valid_from: 2026-12-18
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "moonshotai/Kimi-K3; alkupäivä = havaintopäivä"
+  - model_id: qwen-3-8-27b
+    input: 0.20
+    output: 2.50
+    valid_from: 2026-12-18
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Qwen/Qwen3.8-27B (Apache 2.0), listahinta (sivulla '25% off' 0.15/1.875 ilman päättymispäivää); alkupäivä = havaintopäivä"
+  - model_id: nemotron-3-ultra
+    input: 0.50
+    output: 2.20
+    valid_from: 2026-12-18
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B (OpenMDW 1.1); alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-pro-0813
+    input: 1.30
+    output: 2.60
+    valid_from: 2026-12-18
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "deepseek-ai/DeepSeek-V4-Pro-0813 (MIT); alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash
+    input: 0.20
+    output: 0.60
+    valid_from: 2026-12-18
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "deepseek-ai/DeepSeek-V4.1-Flash (alkuperäinen versio, MIT), listahinta (sivulla '30% off' 0.14/0.42 ilman päättymispäivää); alkupäivä = havaintopäivä"
+  - model_id: mimo-v2-6-flash
+    input: 0.14
+    output: 0.28
+    valid_from: 2026-12-18
+    host: DeepInfra
+    source: https://deepinfra.com/models/text-generation
+    status: verified
+    checked: 2026-12-18
+    note: "XiaomiMiMo/MiMo-V2.6-Flash (MIT); alkupäivä = havaintopäivä"

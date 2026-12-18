@@ -37,3 +37,11 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "deepseek-flash ('now served by DeepSeek-V4.1-Flash-1214'), peak; off-peak 0.15/0.60. Tiedote news261214 ei mainitse hinnanmuutosta"
+  - model_id: deepseek-v4-pro-0813
+    input: 1.32
+    output: 3.96
+    valid_from: 2026-12-18
+    source: https://api-docs.deepseek.com/quick_start/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "deepseek-v4-pro (DeepSeek-V4-Pro-0813), peak; off-peak 0.66/1.98. Julkaisutiedotteen news260813 hinnat vain kuvana, joten alkupäivä = havaintopäivä"
