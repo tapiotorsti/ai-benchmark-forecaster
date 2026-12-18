@@ -19,3 +19,27 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "'Regular pricing ... $0.07 for input, $0.35 for output'. Esittelyhinta $0 2026-12-08–15 jätetty kirjaamatta (nollahinta), joten oma hinta alkaa normaalihinnasta"
+  - model_id: muse-spark-1-2
+    input: 1.25
+    output: 4.25
+    valid_from: 2026-12-18
+    source: https://dev.meta.ai/models/muse-spark-1-2
+    status: verified
+    checked: 2026-12-18
+    note: "muse-spark-1.2 ('Not used to improve our products'); muse-spark-1.2-contributor 0.10/0.20 käyttää dataa tuotekehitykseen, joten ei vakiotaso; alkupäivä = havaintopäivä"
+  - model_id: muse-spark-1-3
+    input: 1.25
+    output: 4.25
+    valid_from: 2026-12-18
+    source: https://dev.meta.ai/models/muse-spark
+    status: verified
+    checked: 2026-12-18
+    note: "muse-spark-1.3 ('Not used to improve our products'); muse-spark-1.3-contributor 0.10/0.20 käyttää dataa tuotekehitykseen, joten ei vakiotaso; alkupäivä = havaintopäivä"
+  - model_id: muse-wonder
+    input: 4.00
+    output: 20.00
+    valid_from: 2026-12-18
+    source: https://dev.meta.ai/models/muse-wonder
+    status: verified
+    checked: 2026-12-18
+    note: "muse-wonder-1.0 (Model API); alkupäivä = havaintopäivä"
