@@ -144,27 +144,27 @@ prices:
   - model_id: gpt-6-1-sol
     input: 2
     output: 10
-    valid_from: 2026-12-18
-    source: https://developers.openai.com/api/docs/pricing
+    launch: true
+    source: https://openai.com/index/introducing-gpt-6-1-sol
     status: verified
     checked: 2026-12-18
-    note: "Standard, lyhyt konteksti (<= 272K); alkupäivä = havaintopäivä"
+    note: "Tiedote: 'Its standard API prices are $2 per million input tokens ... and $10 per million output tokens'; sama hinnastossa 2026-12-18 (Standard, <= 272K)"
   - model_id: gpt-6-luna
     input: 0.10
     output: 0.50
-    valid_from: 2026-12-18
-    source: https://developers.openai.com/api/docs/pricing
+    launch: true
+    source: https://openai.com/index/introducing-gpt-6-sol-and-luna/
     status: verified
     checked: 2026-12-18
-    note: "Standard, lyhyt konteksti (<= 272K); taustapyyntöjen 30-40 % alennus ei kuulu vakiohintaan; alkupäivä = havaintopäivä"
+    note: "Tiedote 2026-09-22, taulukko 'GPT-6 API pricing': GPT-6 Luna $0.10 / $0.50; sama hinnastossa 2026-12-18 (Standard, <= 272K; taustapyyntöjen alennus ei kuulu vakiohintaan)"
   - model_id: gpt-6-astra
     input: 10
     output: 50
-    valid_from: 2026-12-18
-    source: https://developers.openai.com/api/docs/pricing
+    launch: true
+    source: https://openai.com/index/gpt-6-astra/
     status: verified
     checked: 2026-12-18
-    note: "Standard, lyhyt konteksti (<= 272K); alkupäivä = havaintopäivä"
+    note: "Tiedote 2026-09-03: 'OpenAI API Standard pricing is $10 per million input tokens and $50 per million output tokens'; sama hinnastossa 2026-12-18"
   - model_id: gpt-5-6-terra
     input: 2
     output: 12
