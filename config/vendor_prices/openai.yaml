@@ -137,6 +137,46 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "'Standard API rates per million tokens are $8 for input ... and $40 for output'; lyhyt konteksti (<= 272K), sama hinnastossa"
+  - model_id: gpt-6-1-sol
+    input: 2
+    output: 10
+    valid_from: 2026-12-18
+    source: https://developers.openai.com/api/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Standard, lyhyt konteksti (<= 272K); alkupäivä = havaintopäivä"
+  - model_id: gpt-6-luna
+    input: 0.10
+    output: 0.50
+    valid_from: 2026-12-18
+    source: https://developers.openai.com/api/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Standard, lyhyt konteksti (<= 272K); taustapyyntöjen 30-40 % alennus ei kuulu vakiohintaan; alkupäivä = havaintopäivä"
+  - model_id: gpt-6-astra
+    input: 10
+    output: 50
+    valid_from: 2026-12-18
+    source: https://developers.openai.com/api/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Standard, lyhyt konteksti (<= 272K); alkupäivä = havaintopäivä"
+  - model_id: gpt-5-6-terra
+    input: 2
+    output: 12
+    valid_from: 2026-12-18
+    source: https://developers.openai.com/api/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Standard, lyhyt konteksti (<= 272K); alkupäivä = havaintopäivä"
+  - model_id: gpt-5-6-luna
+    input: 0.20
+    output: 1.20
+    valid_from: 2026-12-18
+    source: https://developers.openai.com/api/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Standard, lyhyt konteksti (<= 272K); alkupäivä = havaintopäivä"
 retirements:
   - model_id: gpt-4-mar-2023
     retired: 2026-03-26

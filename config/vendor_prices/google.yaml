@@ -60,6 +60,46 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "Paid Tier, Standard; julkaisutiedotetta ei löytynyt; alkupäivä = havaintopäivä"
+  - model_id: gemini-3-8-flash
+    input: 0.75
+    output: 3.75
+    valid_from: 2026-12-18
+    source: https://aistudio.google.com/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Paid Tier, Standard: '$0.75 through December 31, 2026'; alkupäivä = havaintopäivä"
+  - model_id: gemini-3-8-flash
+    input: 1.50
+    output: 7.50
+    valid_from: 2027-01-01
+    source: https://aistudio.google.com/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Ilmoitettu hinnanmuutos: '$1.50 starting January 1, 2027', output '$7.50 starting January 1, 2027'"
+  - model_id: gemini-3-6-flash
+    input: 0.75
+    output: 3.75
+    valid_from: 2026-12-18
+    source: https://aistudio.google.com/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Paid Tier, Standard: '$0.75 through December 31, 2026'; alkupäivä = havaintopäivä"
+  - model_id: gemini-3-6-flash
+    input: 1.50
+    output: 7.50
+    valid_from: 2027-01-01
+    source: https://aistudio.google.com/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Ilmoitettu hinnanmuutos: '$1.50 starting January 1, 2027', output '$7.50 starting January 1, 2027'"
+  - model_id: gemini-3-5-flash-lite
+    input: 0.30
+    output: 2.50
+    valid_from: 2026-12-18
+    source: https://aistudio.google.com/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Paid Tier, Standard, tekstisyöte; alkupäivä = havaintopäivä"
 retirements:
   - model_id: gemini-1-5-flash-sep-2024
     retired: 2025-09-24
