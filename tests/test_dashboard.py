@@ -510,6 +510,48 @@ def test_english_texts_match_finnish_keys():
 FINNISH_MARKERS = ("Miten tätä", "Näytä kaikki", "lisenssi", "Malli", "Osa-alue", " ja ")
 
 
+def test_price_landscape_cost_frontier():
+    """Kustannusrintama: malli on rintamalla, jos halvempaa yhtä kyvykästä tai kyvykkäämpää
+    mallia ei ole (tasapelit: sama hinta → vain kyvykkäin, sama θ → vain halvin)."""
+    scores = pl.DataFrame({
+        "model_id": ["a", "b", "c", "d", "e", "f"],
+        "display_name": ["A", "B", "C", "D", "E", "F"],
+        "theta": [1.0, 2.0, 1.5, 3.0, 2.0, 0.5],
+    })  # fmt: skip
+    current = pl.DataFrame({
+        "at": [AS_OF] * 5,
+        "model_id": ["a", "b", "c", "d", "e"],  # f: ei hintaa → pois
+        "blended": [0.1, 1.0, 2.0, 5.0, 1.0],
+    })  # fmt: skip
+    land = data.price_landscape(scores, current)
+    assert set(land["model_id"]) == {"a", "b", "c", "d", "e"}
+    front = dict(zip(land["model_id"], land["on_cost_frontier"], strict=True))
+    # c on kalliimpi ja heikompi kuin b; e on yhtä kallis ja yhtä kyvykäs kuin b (vain toinen)
+    assert front["a"] and front["d"] and not front["c"]
+    assert front["b"] != front["e"]
+    assert land["blended"].is_sorted()
+    assert data.price_landscape(scores, current.clear())["model_id"].to_list() == []
+    fig = charts.price_vs_capability(land, ["c"], "t", "en")
+    assert {t.name for t in fig.data} == {"Other models", "Cost frontier", "Selected"}
+
+
+def test_costs_models_view(app_env, synth):
+    """Mallit-näkymä: hajontakuva, valittujen mallien hintahistoria ja taulukko."""
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "costs.py"), default_timeout=120)
+    at.session_state["lang"] = "en"
+    at.run()
+    at.segmented_control(key="cost_view").set_value("Models").run()
+    assert not at.exception, at.exception
+    assert not at.subheader  # historia vasta, kun malleja on valittu
+    picks = sorted(synth.theta, key=synth.theta.get)[-2:]
+    at.multiselect(key="cost_models").set_value(picks).run()
+    assert not at.exception, at.exception
+    assert [s.value for s in at.subheader] == ["Price history"]
+    assert any("cost frontier" in c.value for c in at.caption)
+
+
 @pytest.mark.parametrize("page", PAGES)
 def test_page_in_english(app_env, page):
     """jokainen sivu toimii englanniksi, eikä otsikoissa, selitteissä tai mittareissa ole

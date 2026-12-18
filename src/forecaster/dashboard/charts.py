@@ -332,6 +332,82 @@ def cost(
     return _static(fig)
 
 
+def price_vs_capability(
+    df: pl.DataFrame, selected: list[str], title: str, lang: str = "fi"
+) -> go.Figure:
+    """Nykyhinta (log) θ:n funktiona: muut mallit harmaina, kustannusrintama sinisenä
+    porrasviivana, valitut mallit oranssina nimineen."""
+    fig = go.Figure()
+    hover = "%{customdata[0]}<br>θ %{x:.2f}<br>%{y:.3g} $/1M<extra></extra>"
+
+    def _points(sub: pl.DataFrame, name: str, color: str, size: int, text: bool = False):
+        fig.add_trace(
+            go.Scatter(
+                x=sub["theta"],
+                y=sub["blended"],
+                mode="markers+text" if text else "markers",
+                marker=dict(color=color, size=size),
+                text=sub["display_name"] if text else None,
+                textposition="top center",
+                name=name,
+                customdata=sub.select("display_name").rows(),
+                hovertemplate=hover,
+            )
+        )
+
+    front = df.filter(pl.col("on_cost_frontier")).sort("theta")
+    _points(df.filter(~pl.col("on_cost_frontier")), tr(lang, "Muut mallit", "Other models"),
+            MUTED, 7)  # fmt: skip
+    if front.height:
+        fig.add_trace(
+            go.Scatter(
+                x=front["theta"],
+                y=front["blended"],
+                mode="lines+markers",
+                line=dict(shape="vh", color=BLUE, width=2),
+                marker=dict(color=BLUE, size=8),
+                name=tr(lang, "Kustannusrintama", "Cost frontier"),
+                customdata=front.select("display_name").rows(),
+                hovertemplate=hover,
+            )
+        )
+    sel = df.filter(pl.col("model_id").is_in(selected))
+    if sel.height:
+        _points(sel, tr(lang, "Valitut", "Selected"), ORANGE, 11, text=True)
+    fig.update_layout(
+        **(_LAYOUT | _titled(title)),
+        xaxis_title=tr(lang, "kyvykkyys θ", "capability θ"),
+        yaxis_type="log",
+        yaxis_title=tr(lang, "USD / 1M tokenia (blended, log)", "USD / 1M tokens (blended, log)"),
+        height=520,
+    )
+    return _static(fig)
+
+
+def price_history(hist: pl.DataFrame, names: dict[str, str], lang: str = "fi") -> go.Figure:
+    """Valittujen mallien hinta ajan funktiona (porrasviivat, log-asteikko)."""
+    fig = go.Figure()
+    for (mid,), sub in hist.group_by("model_id", maintain_order=True):
+        name = names.get(mid, mid)
+        fig.add_trace(
+            go.Scatter(
+                x=sub["at"],
+                y=sub["blended"],
+                mode="lines+markers",
+                line=dict(shape="hv", width=2),
+                name=name,
+                hovertemplate=f"{name}<br>" + "%{x|%Y-%m-%d}: %{y:.3g} $/1M<extra></extra>",
+            )
+        )
+    fig.update_layout(
+        **_LAYOUT,
+        yaxis_type="log",
+        yaxis_title=tr(lang, "USD / 1M tokenia (blended, log)", "USD / 1M tokens (blended, log)"),
+        height=400,
+    )
+    return _static(fig)
+
+
 def sim_delta(cmp: pl.DataFrame, top: int = 30, lang: str = "fi") -> go.Figure:
     """Δθ (simuloitu − tallennettu) kärkimalleille, vaakapalkit."""
     sub = cmp.filter(pl.col("theta_sim").is_not_null()).head(top).reverse()

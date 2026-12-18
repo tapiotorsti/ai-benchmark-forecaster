@@ -480,6 +480,32 @@ def cost_view(
     return fc | {"monthly_df": monthly, "horizons_df": pl.DataFrame(horizons)}
 
 
+def price_landscape(scores: pl.DataFrame, current: pl.DataFrame) -> pl.DataFrame:
+    """Hinta vs. kyvykkyys: mallit, joilla on sekä θ että voimassa oleva hinta.
+
+    scores: forecast_input-suodatetut mallit (model_id, display_name, provider, release_date,
+    theta, theta_se). current: get_price_at_dates([as_of]) (model_id, blended).
+    on_cost_frontier: kustannusrintama eli Pareto-tehokkaat mallit (yksikään toinen malli ei
+    ole enintään yhtä kallis ja kyvykkäämpi tai halvempi ja yhtä kyvykäs). Täsmälleen saman
+    hinnan ja θ:n malleista rintamalle merkitään vain ensimmäinen model_id:n mukaan.
+    Järjestys: hinta nousevasti."""
+    df = scores.join(current.select("model_id", "blended"), on="model_id", how="inner").sort(
+        ["blended", "theta", "model_id"], descending=[False, True, False]
+    )
+    if df.is_empty():
+        return df.with_columns(on_cost_frontier=pl.lit(False))
+    best, flags = -math.inf, []
+    for th in df["theta"].to_list():
+        flags.append(th > best)
+        best = max(best, th)
+    return df.with_columns(on_cost_frontier=pl.Series(flags))
+
+
+def price_history(prices: pl.DataFrame, model_ids: list[str]) -> pl.DataFrame:
+    """Valittujen mallien kuukausihinnat (price_grid-taulusta): at, model_id, blended."""
+    return prices.filter(pl.col("model_id").is_in(model_ids)).sort("model_id", "at")
+
+
 def price_grid(prices_fn, ff: ForecastFile, as_of: date) -> pl.DataFrame:
     """prices_fn = Repository.get_price_at_dates; kuukauden alut fit_start → as_of."""
     return prices_fn(month_starts(ff.fit_start, as_of))

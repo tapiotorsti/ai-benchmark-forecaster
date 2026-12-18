@@ -1,11 +1,12 @@
-"""Sivu 4: iso-kyvykkyyskäyrä, θ_target-liukusäädin ja puoliintumisaika väleineen."""
+"""Sivu 4: iso-kyvykkyyskäyrä, θ_target-liukusäädin ja puoliintumisaika väleineen sekä
+mallikohtainen näkymä (hinta vs. kyvykkyys, valittujen mallien hintahistoria)."""
 
 from datetime import date
 
 import polars as pl
 import streamlit as st
 
-from forecaster.dashboard import charts, ui
+from forecaster.dashboard import charts, data, ui
 from forecaster.dashboard.ui import term, tr
 
 lang = ui.lang()
@@ -32,6 +33,99 @@ run_id = ui.overall_run(token)
 models = ui.models(token, run_id, "overall")
 ff = ui.forecast_file()
 theta_of = dict(zip(models["model_id"], models["theta"], strict=True))
+
+LEVEL, MODELS = tr("Hinta tasolla", "Price at a level"), tr("Mallit", "Models")
+view = st.segmented_control(
+    tr("Näkymä", "View"), [LEVEL, MODELS], default=LEVEL, key="cost_view",
+    label_visibility="collapsed",
+)  # fmt: skip
+
+if view == MODELS:
+    today = date.today()
+    land = data.price_landscape(
+        data.forecast_input(models, ff, today), ui.current_prices(token, today)
+    )
+    if land.is_empty():
+        st.warning(
+            tr(
+                "Malleja, joilla on θ (θ-SE rajan sisällä) ja hinta, ei ole.",
+                "There are no models with θ (θ-SE within the limit) and a price.",
+            )
+        )
+        ui.license_note()
+        st.stop()
+    names = dict(zip(land["model_id"], land["display_name"], strict=True))
+    selected = st.multiselect(
+        tr("Valitse mallit vertailuun", "Select models to compare"),
+        land.sort("display_name")["model_id"].to_list(),
+        format_func=names.get,
+        key="cost_models",
+        placeholder=tr("Esim. kaksi kilpailijaa", "For example two competitors"),
+    )
+    ui.chart(
+        charts.price_vs_capability(
+            land, selected, tr("Nykyhinta ja kyvykkyys", "Current price and capability"), lang
+        ),
+        alt=tr(
+            "Mallien nykyhinta kyvykkyyden funktiona, kustannusrintama korostettuna",
+            "Current price of each model against capability, cost frontier highlighted",
+        ),
+    )
+    st.caption(
+        tr(
+            f"{land.height} mallia, joilla on θ (θ-SE ≤ {ff.max_theta_se:g}) ja voimassa "
+            f"oleva hinta {today}. Malli on kustannusrintamalla, jos mikään muu malli ei ole "
+            "sitä parempi kyvykkyydessä tai hinnassa olematta huonompi toisessa. "
+            "Hinta = (3 × input + output) / 4.",
+            f"{land.height} models with θ (θ-SE ≤ {ff.max_theta_se:g}) and a price in effect "
+            f"on {today}. A model is on the cost frontier if no other model beats it on "
+            "capability or price without being worse on the other. "
+            "Price = (3 × input + output) / 4.",
+        )
+    )
+    if selected:
+        hist = data.price_history(ui.prices(token, ff.fit_start, today), selected)
+        now = land.filter(pl.col("model_id").is_in(selected)).select(
+            pl.lit(today).alias("at"), "model_id", "blended"
+        )
+        hist = pl.concat([hist, now]).unique(["model_id", "at"], keep="last").sort("model_id", "at")
+        st.subheader(tr("Hintahistoria", "Price history"))
+        ui.chart(
+            charts.price_history(hist, names, lang),
+            alt=tr(
+                "Valittujen mallien hinta ajan funktiona", "Price of the selected models over time"
+            ),  # fmt: skip
+        )
+        st.caption(
+            tr(
+                "Hinta kunkin kuukauden alussa ja tänään. Kuukauden sisäiset muutokset näkyvät "
+                "seuraavan kuun alussa (kuluvan kuun muutokset tämän päivän pisteessä).",
+                "Price at the start of each month and today. Changes within a month show at "
+                "the start of the next month (this month's changes in today's point).",
+            )
+        )
+    shown = land.filter(pl.col("model_id").is_in(selected)) if selected else land
+    table = shown.select(
+        "display_name", "provider", "release_date", "theta", "theta_se", "blended",
+        "on_cost_frontier",
+    ).sort("theta", descending=True)  # fmt: skip
+    ui.table(
+        table,
+        ["display_name", "theta", "blended", "on_cost_frontier"],
+        "cost_models",
+        alt=tr("Mallien hinnat ja kyvykkyys", "Prices and capability of the models"),
+        column_config={
+            "display_name": tr("Malli", "Model"),
+            "provider": tr("Tarjoaja", "Provider"),
+            "release_date": tr("Julkaistu", "Released"),
+            "theta": st.column_config.NumberColumn("θ", format="%.2f"),
+            "theta_se": st.column_config.NumberColumn("θ-SE", format="%.2f"),
+            "blended": st.column_config.NumberColumn(tr("$/1M", "$/1M"), format="%.3g"),
+            "on_cost_frontier": tr("Rintamalla", "On frontier"),
+        },
+    )
+    ui.license_note()
+    st.stop()
 
 presets = {
     f"{t.label} (θ {theta_of[t.model_id]:.2f})": theta_of[t.model_id]

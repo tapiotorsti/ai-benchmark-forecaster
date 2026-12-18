@@ -224,6 +224,17 @@ PAGE_GUIDES: dict[str, str] = {
   ei poisteta. Laajaa, tasaista kontaminaatiota suodatin ei havaitse.
 """,
     "costs": """
+- **Näkymät:** *Hinta tasolla* näyttää valitun kyvykkyystason halvimman hinnan ja ennusteen.
+  *Mallit* näyttää nykyhinnan kyvykkyyden funktiona malleille, joiden θ on riittävän tarkka
+  (θ-SE ≤ ennusteiden raja), sekä valittujen mallien hintahistorian.
+- **Kustannusrintama** (Mallit-näkymä): malli on rintamalla, jos mikään muu malli ei ole
+  sitä parempi kyvykkyydessä tai hinnassa olematta huonompi toisessa. Rintaman ulkopuolelle
+  jäävälle mallille on olemassa vähintään yhtä kyvykäs malli, joka ei ole kalliimpi.
+  Rintama lasketaan θ:n piste-estimaateista: useimmat rintaman ulkopuoliset mallit ovat
+  θ-keskivirheen päässä niitä hallitsevasta mallista. Hinta on tokenia kohden; tehtävää
+  kohden kustannus riippuu myös tokenimäärästä. θ ei myöskään kerro kaikesta, mikä tekee
+  mallista käyttökelpoisen (esim. nopeus, kontekstiikkunan enimmäispituus tai kuvasyötteen
+  tuki).
 - **Iso-kyvykkyyskäyrä:** joka kuukausi halvin malli, jonka θ ≥ valittu taso. Kun käyrä laskee,
   sama kyvykkyys halpenee.
 - **Hinta** on halvin julkaistu listahinta (3 × input + output) / 4 USD / 1 M tokenia.
@@ -503,6 +514,17 @@ PAGE_GUIDES_EN: dict[str, str] = {
   removed. The filter does not detect broad, even contamination.
 """,
     "costs": """
+- **Views:** *Price at a level* shows the cheapest price and the forecast for the selected
+  capability level. *Models* shows the current price against capability for the models whose
+  θ is precise enough (θ-SE ≤ the forecasts' limit), and the price history of the selected
+  models.
+- **Cost frontier** (Models view): a model is on the frontier if no other model beats it on
+  capability or price without being worse on the other. For a model off the frontier there is
+  a model at least as capable that costs no more. The frontier uses point estimates of θ: most
+  models off the frontier are within θ standard error of a model that dominates them. Price is
+  per token; the cost per task also depends on how many tokens a model uses. θ also does not
+  capture everything that makes a model useful (for example speed, maximum context window or
+  support for image input).
 - **Iso-capability curve:** each month, the cheapest model with θ ≥ the selected level. When the
   curve falls, the same capability gets cheaper.
 - **Price** is the cheapest published list price (3 × input + output) / 4 USD / 1 M tokens.
