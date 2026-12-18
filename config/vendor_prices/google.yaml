@@ -31,9 +31,11 @@ prices:
     input: 0.10
     output: 0.40
     launch: true
-    source: https://developers.googleblog.com/en/gemini-2-family-expands/
-    status: unverified
-    note: "Tiedotteen hintataulukko on kuvana; luvut toisen käden lähteistä (malli poistunut nykyhinnastosta)"
+    source: https://ai.google.dev/gemini-api/docs/pricing
+    archive: http://web.archive.org/web/20250211/https://ai.google.dev/gemini-api/docs/pricing
+    status: verified
+    checked: 2026-12-18
+    note: "Teksti-, kuva- ja video-input; audio $0.70. Hinnaston ensimmäinen tilannekuva 2025-02-11 (julkaisu 2025-02-05, tiedotteen hintataulukko kuvana). Luettu arkistosivun kuvakaappauksesta"
 retirements:
   - model_id: gemini-1-5-flash-sep-2024
     retired: 2025-09-24

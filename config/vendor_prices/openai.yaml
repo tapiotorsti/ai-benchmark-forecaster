@@ -23,9 +23,11 @@ prices:
     input: 5
     output: 15
     launch: true
-    source: https://openai.com/index/hello-gpt-4o/
-    status: unverified
-    note: "Johdettu: tiedote sanoo 'half the price' GPT-4 Turboon (10/30) nähden; mallisivu näyttää vain myöhemmän snapshotin hinnan 2.5/10"
+    source: https://openai.com/api/pricing/
+    archive: http://web.archive.org/web/20240515/https://openai.com/api/pricing/
+    status: verified
+    checked: 2026-12-18
+    note: "gpt-4o ja gpt-4o-2024-05-13 hinnastossa 2024-05-15 (julkaisu 2024-05-13). Luettu arkistosivun kuvakaappauksesta"
   - model_id: o1-preview
     input: 15
     output: 60
