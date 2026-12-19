@@ -82,9 +82,3 @@ mismatch_checks:
     own_lower: true
     checked: 2026-12-18
     note: "Avoin malli: DeepInfran listahinta muiden lähteiden halvinta pienempi"
-  - model_id: inkling-small
-    valid_from: 2026-12-18
-    own_lower: true
-    checked: 2026-12-18
-    source: https://thinkingmachines.ai/tinker/pricing/
-    note: "Oma hinta Tinker Serving -taulukosta; Training and sampling -taulukon hinta on korkeampi"

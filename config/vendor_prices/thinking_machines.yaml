@@ -11,11 +11,5 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "Tinker Serving (Beta), thinkingmachines/Inkling-2-Mini; alkupäivä = havaintopäivä"
-  - model_id: inkling-small
-    input: 0.30
-    output: 1.20
-    valid_from: 2026-12-18
-    source: https://thinkingmachines.ai/tinker/pricing/
-    status: verified
-    checked: 2026-12-18
-    note: "Tinker Serving (Beta), thinkingmachines/Inkling-Small:peft:262144:sampling-nvfp4 (Training and sampling -taulukossa 0.58/1.44); alkupäivä = havaintopäivä"
+# Inkling-Small on avoimen painon malli (Epochin metatiedot), joten sille kirjataan hinta vasta,
+# kun myös isäntähinta (DeepInfra, Together, Fireworks) löytyy; Tinker Serving 0.30/1.20 (2026-12-18).

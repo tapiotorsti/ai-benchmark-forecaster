@@ -2,7 +2,8 @@
 # eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
 # voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
 # Moonshotin API-hinnaston (platform.kimi.ai/docs/pricing/chat) taulukot täytetään
-# JavaScriptillä, eikä niitä voi lukea sivun tekstistä; hinnat julkaisutiedotteista.
+# JavaScriptillä, eikä niitä voi lukea sivun lähdetekstistä; hinnat luetaan selaimessa
+# näkyvästä taulukosta (kuvakaappaus) tai julkaisutiedotteista.
 provider: Moonshot AI
 prices:
   - model_id: kimi-k3
@@ -13,3 +14,11 @@ prices:
     status: verified
     checked: 2026-12-19
     note: "kimi-k3, tiedote 2026-07-16: 'Pricing is $0.30/MTok for cache-hit input, $3.00/MTok for cache-miss input, and $15.00/MTok for output.' Avoimet painot (moonshotai/Kimi-K3), isäntähinnat isäntien tiedostoissa"
+  - model_id: kimi-k3-1-pro
+    input: 2.00
+    output: 10.00
+    valid_from: 2026-12-19
+    source: https://platform.kimi.ai/docs/pricing/chat-k3
+    status: verified
+    checked: 2026-12-19
+    note: "kimi-k3.1-pro, K3 Series Models -taulukko: Input $2.00 / MTok, Output $10.00 / MTok (kimi-k3 samassa taulukossa $3.00 / $15.00). Avoimet painot (moonshotai/Kimi-K3.1-Pro). Luettu sivun kuvakaappauksesta; alkupäivä = havaintopäivä"
