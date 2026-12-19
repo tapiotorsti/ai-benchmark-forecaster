@@ -177,6 +177,8 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
       1/OPEN_GAP_RATIO uusimmasta omasta → halpa hinta päätyy sarjaan, tarkista se. Aidoksi
       todettu ero kuitataan (gap_checks: max_ratio, checked); varoitus palaa, kun kuittaus on
       yli STALE_DAYS päivää vanha tai oma/muut ylittää max_ratio-rajan;
+    - open_without_host (warning): avoimen painon mallilla on vain valmistajan rivejä, joten
+      sitä käsitellään suljettuna ja oma hinta ohittaa halvemmat lähteet;
     - price_mismatch ja unverified_prices (info): tunnetut erot eivät nosta ajon tilaa.
       Tarkistettu poikkeama kuitataan (mismatch_checks), ks. open_mismatches."""
     files = load_vendor_prices(paths)
@@ -237,6 +239,20 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
                     f"Avoimen mallin muiden lähteiden hinta alle 1/{OPEN_GAP_RATIO:g} omasta "
                     f"(päätyy sarjaan; tarkista, onko se vanhentunut tai virheellinen): "
                     f"{listed(gaps)}"))  # fmt: skip
+    # Avoimen painon malli ilman isäntäriviä käsitellään suljettuna: oma hinta ohittaisi
+    # halvemmat lähteet (2026-12-18 Inkling-Small jäi tuonnin huomautukseksi huomaamatta)
+    priced = {p.model_id for f in files for p in f.prices}
+    hosted = {p.model_id for f in files for p in f.prices if p.host is not None}
+    no_host = sorted(
+        m
+        for m in (priced - hosted) & repo.get_open_weight_models()
+        if m not in retired or retired[m].retired > today
+    )
+    if no_host:
+        out.append(("warning", "open_without_host",
+                    "Avoimen painon mallilla vain valmistajan hinta (käsitellään suljettuna, oma "
+                    "hinta ohittaa halvemmat lähteet; kirjaa isäntähinta tai poista rivi): "
+                    f"{listed(no_host)}"))  # fmt: skip
     mism = [f"{m['model_id']} {m['valid_from']}" for m in open_mismatches(repo, files, today)]
     if mism:
         out.append(("info", "price_mismatch",

@@ -319,6 +319,11 @@ def test_open_price_gap_and_open_weights_note(env, tmp_path):  # noqa: F811
     report = vendor_prices.ingest(repo, paths)
     assert any("ilman isäntäriviä" in n and "model-b-v2-2" in n for n in report.notes)
     assert not any("ilman isäntäriviä" in n and "model-a," in n for n in report.notes)
+    # Sama myös viikkoajon varoituksena: vain isännätön avoin malli (model-b-v2-2)
+    nh = [a for a in vendor_prices.maintenance_alerts(repo, paths, date(2026, 7, 2))
+          if a[1] == "open_without_host"]  # fmt: skip
+    assert len(nh) == 1 and nh[0][0] == "warning"
+    assert "model-b-v2-2" in nh[0][2] and "model-a" not in nh[0][2]
     for d, b in ((date(2026, 1, 1), 0.3), (date(2026, 7, 1), 0.6)):
         repo._run(
             "INSERT INTO model_prices (model_id, valid_from, source_name, input_cost_per_1m,"
