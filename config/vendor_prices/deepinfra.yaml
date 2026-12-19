@@ -119,7 +119,7 @@ prices:
     source: https://deepinfra.com/pricing
     status: verified
     checked: 2026-12-11
-    note: "DeepSeek-V4.1-Flash-1017, listahinta (sivulla tilapäinen '51% off' 0.098/0.294); alkupäivä = havaintopäivä"
+    note: "DeepSeek-V4.1-Flash-1017, listahinta; mallisivulla 'promotional pricing, 51% off already applied' (0.098/0.294) ilman päättymispäivää, joten kampanja vain huomautukseen (tarkistettu 2026-12-19); alkupäivä = havaintopäivä"
   - model_id: deepseek-v4-1-flash-1214
     input: 0.20
     output: 0.60
@@ -128,7 +128,7 @@ prices:
     source: https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash-1214
     status: verified
     checked: 2026-12-18
-    note: "DeepSeek V4.1 Flash 1214, listahinta (sivulla '51% off' 0.098/0.294 ilman päättymispäivää, kuten 1017:llä); alkupäivä = havaintopäivä"
+    note: "DeepSeek V4.1 Flash 1214, listahinta; mallisivulla '51% off' (0.098/0.294) ilman päättymispäivää ja ilman sanaa 'promotional', mutta sama alennus kuin 1017:llä, jonka sivu kutsuu sitä kampanjaksi, joten vain huomautukseen (tarkistettu 2026-12-19); alkupäivä = havaintopäivä"
   # Varhaishinnat Internet Archiven tilannekuvista: alkupäivä = tilannekuvan päiväys,
   # arvo luettu arkistosivulta (kuvakaappaus), tarkistettavissa archive-linkistä.
   - model_id: mixtral-8x22b
@@ -208,7 +208,7 @@ prices:
     source: https://deepinfra.com/pricing
     status: verified
     checked: 2026-12-18
-    note: "zai-org/GLM-5.2, listahinta (sivulla '25% off' 0.5625/1.80 ilman päättymispäivää); alkupäivä = havaintopäivä"
+    note: "zai-org/GLM-5.2, listahinta; mallisivulla 'promotional pricing, 25% off already applied' (0.5625/1.80) ilman päättymispäivää, joten kampanja vain huomautukseen (tarkistettu 2026-12-19); alkupäivä = havaintopäivä"
   - model_id: glm-5-3
     input: 0.90
     output: 4.00
@@ -217,7 +217,7 @@ prices:
     source: https://deepinfra.com/pricing
     status: verified
     checked: 2026-12-18
-    note: "zai-org/GLM-5.3, listahinta (sivulla '38% off' 0.5625/2.50 ilman päättymispäivää); alkupäivä = havaintopäivä"
+    note: "zai-org/GLM-5.3, listahinta; mallisivulla 'promotional pricing, 38% off already applied' (0.5625/2.50) ilman päättymispäivää, joten kampanja vain huomautukseen (tarkistettu 2026-12-19); alkupäivä = havaintopäivä"
   - model_id: kimi-k3
     input: 2.85
     output: 14.25
@@ -235,7 +235,7 @@ prices:
     source: https://deepinfra.com/pricing
     status: verified
     checked: 2026-12-18
-    note: "Qwen/Qwen3.8-27B (Apache 2.0), listahinta (sivulla '25% off' 0.15/1.875 ilman päättymispäivää); alkupäivä = havaintopäivä"
+    note: "Qwen/Qwen3.8-27B (Apache 2.0), listahinta; mallisivulla 'promotional pricing, 25% off already applied' (0.15/1.875) ilman päättymispäivää, joten kampanja vain huomautukseen (tarkistettu 2026-12-19); alkupäivä = havaintopäivä"
   - model_id: nemotron-3-ultra
     input: 0.50
     output: 2.20
@@ -262,7 +262,7 @@ prices:
     source: https://deepinfra.com/pricing
     status: verified
     checked: 2026-12-18
-    note: "deepseek-ai/DeepSeek-V4.1-Flash (alkuperäinen versio, MIT), listahinta (sivulla '30% off' 0.14/0.42 ilman päättymispäivää); alkupäivä = havaintopäivä"
+    note: "deepseek-ai/DeepSeek-V4.1-Flash (alkuperäinen versio, MIT), listahinta; mallisivulla 'promotional pricing, 30% off already applied' (0.14/0.42) ilman päättymispäivää, joten kampanja vain huomautukseen (tarkistettu 2026-12-19); alkupäivä = havaintopäivä"
   - model_id: mimo-v2-6-flash
     input: 0.14
     output: 0.28
