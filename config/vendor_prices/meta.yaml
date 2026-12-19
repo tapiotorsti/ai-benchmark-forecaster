@@ -22,24 +22,27 @@ prices:
   - model_id: muse-spark-1-2
     input: 1.25
     output: 4.25
-    valid_from: 2026-12-18
+    valid_from: 2026-10-09
     source: https://dev.meta.ai/models/muse-spark-1-2
+    archive: http://web.archive.org/web/20261009/https://dev.meta.ai/models/muse-spark-1-2
     status: verified
     checked: 2026-12-18
-    note: "muse-spark-1.2 ('Not used to improve our products'); muse-spark-1.2-contributor 0.10/0.20 käyttää dataa tuotekehitykseen, joten ei vakiotaso; alkupäivä = havaintopäivä"
+    note: "muse-spark-1.2 ('Not used to improve our products') $1.25 / $4.25 tallenteessa 2026-10-09 ja 2026-12-18; muse-spark-1.2-contributor 0.10/0.20 käyttää dataa tuotekehitykseen, joten ei vakiotaso. Alkupäivä = tilannekuvan päiväys (julkaisu 2026-08-05). Luettu arkistosivun kuvakaappauksesta"
   - model_id: muse-spark-1-3
     input: 1.25
     output: 4.25
-    valid_from: 2026-12-18
+    valid_from: 2026-10-09
     source: https://dev.meta.ai/models/muse-spark
+    archive: http://web.archive.org/web/20261009/https://dev.meta.ai/models/muse-spark-1-2
     status: verified
     checked: 2026-12-18
-    note: "muse-spark-1.3 ('Not used to improve our products'); muse-spark-1.3-contributor 0.10/0.20 käyttää dataa tuotekehitykseen, joten ei vakiotaso; alkupäivä = havaintopäivä"
+    note: "muse-spark-1.3 ('Not used to improve our products') $1.25 / $4.25 Muse Spark 1.2 -sivun taulukossa 2026-10-09 ja mallisivulla 2026-12-18; contributor-taso 0.10/0.20 ei vakiotaso. Alkupäivä = tilannekuvan päiväys (julkaisu 2026-09-02). Luettu arkistosivun kuvakaappauksesta"
   - model_id: muse-wonder
     input: 4.00
     output: 20.00
-    valid_from: 2026-12-18
+    launch: true
     source: https://dev.meta.ai/models/muse-wonder
+    archive: http://web.archive.org/web/20261014/https://dev.meta.ai/models/muse-wonder
     status: verified
     checked: 2026-12-18
-    note: "muse-wonder-1.0 (Model API); alkupäivä = havaintopäivä"
+    note: "muse-wonder-1.0 (Model API) $4.00 / $20.00 tallenteessa 2026-10-14 (julkaisu 2026-10-12) ja 2026-12-18. Luettu arkistosivun kuvakaappauksesta"
