@@ -74,6 +74,7 @@ PAGES = {
     "costs.py": ("Kustannukset", "Costs", ":material/payments:"),
     "simulator.py": ("Simulaattori", "Simulator", ":material/tune:"),
     "data_quality.py": ("Datan laatu", "Data quality", ":material/fact_check:"),
+    "help.py": ("Ohje", "Guide", ":material/menu_book:"),
 }
 LOCAL_ONLY_PAGES = {"data_quality.py"}
 

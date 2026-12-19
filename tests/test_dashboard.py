@@ -552,6 +552,30 @@ def test_costs_models_view(app_env, synth):
     assert any("cost frontier" in c.value for c in at.caption)
 
 
+def test_help_page(app_env):
+    """Ohjesivu: osiot molemmilla kielillä samassa järjestyksessä, sanasto kattaa kaikki termit,
+    eikä englanninkielisessä näkymässä ole suomenkielisiä tekstejä."""
+    from streamlit.testing.v1 import AppTest
+
+    from forecaster.dashboard import guide
+
+    assert len(guide.HELP) == len(guide.HELP_EN)
+    assert set(guide.TERM_LABELS) == set(guide.TERMS)
+    for lng, title in (("fi", "Ohje"), ("en", "Guide")):
+        at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "help.py"), default_timeout=120)
+        at.session_state["lang"] = lng
+        at.run()
+        assert not at.exception, (lng, at.exception)
+        assert [t.value for t in at.title] == [title]
+        heads = [s.value for s in at.subheader]
+        assert heads[:-1] == [h for h, _ in guide.help_sections(lng)]
+        assert len(at.expander) == len(guide.TERM_LABELS)
+    texts = [s.value for s in at.subheader] + [c.value for c in at.caption]
+    texts += [e.label for e in at.expander] + [m.value for m in at.markdown]
+    leaks = [t for t in texts for w in FINNISH_MARKERS if w in t]
+    assert not leaks, leaks
+
+
 @pytest.mark.parametrize("page", PAGES)
 def test_page_in_english(app_env, page):
     """jokainen sivu toimii englanniksi, eikä otsikoissa, selitteissä tai mittareissa ole
