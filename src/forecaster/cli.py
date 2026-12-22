@@ -283,6 +283,7 @@ def forecast(
     from forecaster.config import load_forecast
     from forecaster.db.repository import Repository
     from forecaster.models.forecast_run import run_forecasts, write_report
+    from forecaster.update import record_forecasts
 
     paths = get_paths(root)
     ff = load_forecast(paths)
@@ -295,6 +296,13 @@ def forecast(
         except ValueError as exc:
             typer.secho(f"Ennuste epäonnistui: {exc}", fg=typer.colors.RED, err=True)
             raise typer.Exit(code=1) from exc
+    # Heti tallennuksen jälkeen: uusinta-ajo korvaisi kannan rivin. Ennuste on jo tallessa, joten
+    # kirjauksen virhe on varoitus.
+    try:
+        typer.echo(f"Ennustekirja: {record_forecasts(paths)} – pusku: forecaster ledger --push")
+    except (RuntimeError, OSError) as exc:
+        typer.secho(f"Varoitus: ennustekirjaa ei päivitetty: {exc}", fg=typer.colors.YELLOW,
+                    err=True)  # fmt: skip
     out = write_report(res, paths)
     c = res.capability
     full = c["slope_per_year_full_period"]
@@ -524,8 +532,9 @@ def update(
         bool,
         typer.Option(
             "--publish",
-            help="Julkaise lopuksi julkinen data (scripts/publish_public.py --push), jos "
-            "kriittisiä virheitä ei ollut",
+            help="Puske ennustekirja (haara forecast-ledger) ja julkaise "
+            "lopuksi julkinen data (scripts/publish_public.py --push), jos kriittisiä virheitä "
+            "ei ollut",
         ),
     ] = False,
     no_vintage: Annotated[
@@ -541,7 +550,13 @@ def update(
     Paluukoodi 1, jos jokin kriittinen vaihe epäonnistui.
     """
     from forecaster.power import keep_awake
-    from forecaster.update import publish_public, run_update, run_vintage_backtest
+    from forecaster.update import (
+        publish_public,
+        record_forecasts,
+        run_update,
+        run_vintage_backtest,
+        update_forecast_ledger,
+    )
 
     paths = get_paths(root)
     with keep_awake():  # lepotila kesken ajon pitäisi kannan lukittuna tunteja
@@ -551,11 +566,34 @@ def update(
             n_boot=n_boot,
             publish=publish_public if publish else None,
             vintage=None if no_vintage else run_vintage_backtest,
+            ledger=update_forecast_ledger if publish else record_forecasts,
         )
     color = {"ok": "green", "warning": "yellow"}.get(res.status, "red")
     typer.secho(res.summary(), fg=color)
     if res.status == "failed":
         raise typer.Exit(code=1)
+
+
+@app.command()
+def ledger(
+    push: Annotated[
+        bool, typer.Option("--push", help="Puske haara forecast-ledger GitHubiin (ei --force)")
+    ] = False,
+    root: RootOption = None,
+) -> None:
+    """Lisää tallennetut kyvykkyysennusteet ennustekirjaan (haara forecast-ledger).
+
+    Vanhoja ennusteita ei muuteta. forecast ja update tekevät tämän itse; update --publish
+    myös puskee.
+    """
+    from forecaster.ledger import update_ledger
+
+    try:
+        msg = update_ledger(get_paths(root), push=push)
+    except RuntimeError as e:
+        typer.secho(str(e), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from e
+    typer.echo(f"Ennustekirja: {msg}" + ("" if push else " – ei puskettu (--push)"))
 
 
 @app.command("export-public")

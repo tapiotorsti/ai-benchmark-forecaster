@@ -22,6 +22,8 @@ data/*.duckdb.wal
 public/
 data/public_site/
 data/public_export.duckdb
+# Ennustekirjan työkansio (haara forecast-ledger, forecaster ledger)
+data/forecast_ledger/
 # Päivitysajojen lokit (voivat sisältää paikallisia polkuja virheilmoituksissa)
 data/logs/
 *.parquet

@@ -97,6 +97,7 @@ def run_update(
     wait_seconds: float = 120.0,
     publish: Callable[[Paths], str] | None = None,
     vintage: Callable[[Paths, date], str] | None = None,
+    ledger: Callable[[Paths], str] | None = None,
 ) -> UpdateResult:
     """publish: julkisen datan julkaisu viimeisenä vaiheena (esim. publish_public). Ajetaan vain,
     jos kriittisiä virheitä ei ollut, jottei puutteellista dataa julkaista. Epäonnistuminen on
@@ -104,7 +105,11 @@ def run_update(
 
     vintage: ajankohtaan sidottu backtest (esim. run_vintage_backtest) ennusteiden jälkeen, jotta
     Yleiskuvan backtest-kortti käyttää samaa IRT-ajoa kuin muu sivu. Epäonnistuminen on
-    varoitus."""
+    varoitus.
+
+    ledger: ennustekirja (update_forecast_ledger). Ajetaan, kun ennustevaihe onnistui, myös
+    muun kriittisen virheen jälkeen: kirjaan kuuluvat kaikki tallennetut ennusteet.
+    Epäonnistuminen on varoitus, ja puuttuvat ennusteet lisätään seuraavassa ajossa."""
     from forecaster.models.forecast_run import run_forecasts
     from forecaster.models.forecast_run import write_report as write_forecast_report
     from forecaster.models.irt_engine import IRTConfig
@@ -225,8 +230,11 @@ def run_update(
 
         if not step("ennusteet", forecast):
             alert("critical", "forecast_failed", last_msg())
-        elif vintage is not None and not step("backtest", lambda: vintage(paths, today)):
-            alert("warning", "vintage_failed", f"Ajankohtaan sidottu backtest: {last_msg()}")
+        else:
+            if ledger is not None and not step("ennustekirja", lambda: ledger(paths)):
+                alert("warning", "ledger_failed", f"Ennustekirjaa ei päivitetty: {last_msg()}")
+            if vintage is not None and not step("backtest", lambda: vintage(paths, today)):
+                alert("warning", "vintage_failed", f"Ajankohtaan sidottu backtest: {last_msg()}")
 
     # 5. Julkaisu (kanta ei auki: vienti lukee sen omalla yhteydellään)
     if publish is not None:
@@ -257,6 +265,20 @@ def run_vintage_backtest(paths: Paths, today: date) -> str:
     if not a:
         return "ei toteumia"
     return f"{a['n_origins']} lähtöpäivää, välin sisällä {a['mean_origin_share']:.2f}"
+
+
+def update_forecast_ledger(paths: Paths) -> str:
+    """Päivitysajon ennustekirja: uudet ennusteet haaraan forecast-ledger ja pusku."""
+    from forecaster.ledger import update_ledger
+
+    return update_ledger(paths, push=True)
+
+
+def record_forecasts(paths: Paths) -> str:
+    """Ennustekirja ilman puskua: ennuste commitoidaan paikallisesti, pusku tulee myöhemmin."""
+    from forecaster.ledger import update_ledger
+
+    return update_ledger(paths, push=False)
 
 
 def publish_public(paths: Paths) -> str:

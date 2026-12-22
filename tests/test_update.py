@@ -164,6 +164,24 @@ def test_vintage_runs_after_forecasts_and_failure_is_a_warning(project):
     assert [a.code for a in res.alerts] == ["vintage_failed"]
 
 
+def test_ledger_runs_after_forecasts_and_failure_is_a_warning(project):
+    """Ennustekirja ennusteiden jälkeen, myös muun lähteen kriittisen virheen jälkeen."""
+    calls = []
+    res = _run(project, [fake_source("src_down", fail=True)], domains=False,
+               ledger=lambda p: calls.append(p) or "1 uutta")  # fmt: skip
+    names = [s["name"] for s in res.steps]
+    assert calls == [project] and names.index("ennusteet") < names.index("ennustekirja")
+
+    def broken(p):
+        raise RuntimeError("git push epäonnistui")
+
+    published = []
+    res = _run(project, [fake_source("src_a")], domains=False, ledger=broken,
+               publish=lambda p: published.append(p) or "x")  # fmt: skip
+    assert res.status == "warning" and published == [project]
+    assert [a.code for a in res.alerts] == ["ledger_failed"]
+
+
 def test_publish_skipped_after_critical_failure(project):
     """Puutteellista dataa ei julkaista: kriittinen virhe ohittaa julkaisun."""
     calls = []

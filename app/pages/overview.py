@@ -9,6 +9,7 @@ import streamlit as st
 
 from forecaster.dashboard import charts, data, ui
 from forecaster.dashboard.ui import term, tr
+from forecaster.ledger import LEDGER_URL
 from forecaster.models.forecaster import METHOD_VERSION, add_months
 
 lang = ui.lang()
@@ -177,6 +178,17 @@ with c_track:
                 f"{pc['n_forecasts']} weekly forecasts, {pc['n_unique_points']} realised "
                 "frontier models. Consecutive forecasts are evaluated on the same models, so "
                 "the figures will remain very uncertain for a long time.",
+            )
+        )
+    if domain == "overall":
+        st.caption(
+            tr(
+                f"Tallennetut ennusteet kirjataan [julkiseen ennustekirjaan]({LEDGER_URL}), johon "
+                "vain lisätään. Ennen 2026-12-22 tehdyt on lisätty jälkikäteen, eikä kirja "
+                "todista, että ne tehtiin etukäteen.",
+                f"Saved forecasts are recorded in a [public forecast ledger]({LEDGER_URL}) that is "
+                "only added to. Those made before 2026-12-22 were added afterwards, and the "
+                "ledger does not prove that they were made in advance.",
             )
         )
 
