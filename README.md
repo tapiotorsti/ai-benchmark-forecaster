@@ -1,15 +1,21 @@
 # Forecast ledger
 
-Append-only record of the overall capability forecasts made by
+Append-only record of the overall capability forecasts and test-result forecasts made by
 [AI Benchmark Aggregator & Forecaster](https://github.com/tapiotorsti/ai-benchmark-forecaster)
-([dashboard](https://ai-capability-forecast.streamlit.app/)). Every overall
-capability forecast that the project's `forecast` and `update` commands save is added here, whether
-or not it later turns out to be right.
+([dashboard](https://ai-capability-forecast.streamlit.app/)). Every such
+forecast that the project's `forecast`, `forecast-results` and `update` commands save is added
+here, whether or not it later turns out to be right.
 
 - `forecasts/*.json`: one file per forecast. `prediction_p10_p50_p90` is the interval for a single
   new frontier model, `trend_p10_p50_p90` the interval for the trend line. `monthly` gives the
   same by month (not stored before 2026-11-19).
-- `index.csv`: one row per forecast with the SHA-256 of the file.
+- `results/*.json`: one file per run of the test-result forecasts (from 2026-12-22). For models
+  released in the past 12 months, `forecasts` gives `[P10, P50, P90]` for the tests on which Epoch
+  AI's data package had no result for the model yet. Scores are on a 0-1 scale (share of the test's
+  maximum), and the target coverage of the interval is 80%. A forecast is resolved by the first
+  result that appears in the data package; tests that are never run stay unresolved. `validation`
+  is the result on earlier data packages. These forecasts have their own method version (`R1b`).
+- `index.csv`: one row per file with its SHA-256.
 - θ is a relative capability scale: GPT-4 (June 2023) = 0, GPT-5 = 3.5. `frontier` lists the
   record-setting models and their θ as estimated when the forecast was made. Their release dates are
   those in the project's database when the forecast was recorded.
@@ -28,13 +34,14 @@ or not it later turns out to be right.
   own database, and this ledger does not prove that they were made in advance. The ledger was
   started on 2026-12-22, so this applies to the forecasts made before that day.
 - Rerunning a forecast on the same day with the same model fit replaces the earlier one in the
-  project's database. Versions replaced before the ledger was started are therefore missing. If
-  recording fails, a version can also be missing later.
+  project's database, and only the latest test-result forecasts are kept there. Versions replaced
+  before the ledger was started are therefore missing. If recording fails, a version can also be
+  missing later.
 - Cost forecasts are not included, because they use price sources that may not be republished.
 
 ## Checking a file
 
-`sha256sum forecasts/<file>` must match the row in `index.csv`.
+`sha256sum <file>` (`<file>` as in `index.csv`) must match the row in `index.csv`.
 
 ## Source
 
