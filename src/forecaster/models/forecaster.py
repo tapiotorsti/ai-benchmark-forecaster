@@ -1091,6 +1091,7 @@ def prospective_calibration(history: list[dict], scores: pl.DataFrame, as_of: da
         pairs += own
         for p in own:
             p["method_version"] = r.get("method_version", UNVERSIONED)
+            p["forecast_date"], p["frontier_at_forecast"] = f_as_of, old_theta
         forecasts.append({
             "run_id": h["run_id"], "as_of": f_as_of, "n_points": len(own), "scale_shift": shift,
             "method_version": r.get("method_version", UNVERSIONED),
@@ -1124,6 +1125,7 @@ def prospective_calibration(history: list[dict], scores: pl.DataFrame, as_of: da
         # 6.1: tulokset menetelmäversioittain (eri versioiden ennusteita ei yhdistetä tulkinnassa)
         "by_method_version": _calibration_by_version(forecasts, pairs),
         "forecasts": forecasts,
+        "pairs": pairs,  # A41: pistekirjan rivit
     }
 
 

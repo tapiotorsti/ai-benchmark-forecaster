@@ -303,6 +303,9 @@ else:
                 "afterwards.",
             )
         )
+    ui.page_link("scorecard.py", tr("Katso osumat ja hudit pistekirjasta",
+                                    "See the hits and misses in the scorecard"),
+                 icon=":material/scoreboard:")  # fmt: skip
     with st.expander(tr("Miten luotettavuutta mitataan", "How reliability is measured")):
         if va:
             cutoffs = [o["cutoff"] for o in vb["result"]["origins"] if o.get("status") == "ok"]

@@ -458,7 +458,7 @@ def test_models_page_without_comparison(project, tmp_path, monkeypatch, case):
 
 # --- Hyväksymiskriteerit: sivut (Streamlit AppTest) ------------------------------------
 
-PAGES = ["overview", "models", "benchmarks", "costs", "simulator", "data_quality"]
+PAGES = ["overview", "models", "scorecard", "benchmarks", "costs", "simulator", "data_quality"]
 
 
 @pytest.fixture
@@ -733,3 +733,40 @@ def test_models_page_shows_result_forecast_interval(project, tmp_path, monkeypat
     at.run()
     assert not at.exception, at.exception
     assert any("79 %" in c.value and "71–86 %" in c.value for c in at.caption)
+
+
+def test_scorecard_page_shows_outcomes(project, tmp_path, monkeypatch):
+    """A41: osuvuus, vertailukohta ja suurin huti; etukäteen tehdyt erillään validoinnista."""
+    from streamlit.testing.v1 import AppTest
+
+    def pair(model, test, y):
+        return {"model_id": model, "benchmark_id": test, "date": "2026-01-01",
+                "resolved": "2026-02-01", "p10": 0.4, "p50": 0.5, "p90": 0.6, "y": y,
+                "base": 0.2, "base_prev": 0.3, "method_version": "R1b"}  # fmt: skip
+
+    root = tmp_path / "proj"
+    shutil.copytree(project["root"], root)
+    point = {"model_id": "x", "date": "2026-02-01", "theta": 2.0, "vintage": {"band": [1, 2, 3]}}
+    vintage = {"holdout_months": 12, "vintage": {}, "origins": [
+        {"status": "ok", "cutoff": "2026-01-01", "vintage_frontier_theta": 1.0,
+         "points": [point]}]}  # fmt: skip
+    with Repository.connect(root / "data" / "benchmark.duckdb") as r:
+        r.save_vintage_backtest(project["run_id"], {}, vintage)
+        r.save_result_forecasts(project["run_id"], {
+            "method_version": "R1b", "n_forecasts": 9, "forecasts": {}, "validation": {},
+            "validation_pairs": [pair(f"m{i}", "t", 0.55) for i in range(6)],
+            "resolved": [pair("late", "t", 0.9)],
+        })  # fmt: skip
+    monkeypatch.setenv("FORECASTER_ROOT", str(root))
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "scorecard.py"),
+                           default_timeout=120)  # fmt: skip
+    at.run()
+    assert not at.exception, at.exception
+    values = [m.value for m in at.metric if m.label == "Toteutunut osuvuus"]
+    assert values == ["100 %", "0 %"]  # backtest (ei etukäteisiä toteumia) ja ratkennut huti
+    text = " ".join(m.value for m in at.markdown)
+    assert "**late – t**: tulos 90 %, ennuste 40–60 %" in text and "vasta 1 mallista" in text
+    at.session_state["sc_tests"] = "test"
+    at.run()
+    assert not at.exception, at.exception
+    assert [m.value for m in at.metric if m.label == "Toteutunut osuvuus"] == ["100 %", "100 %"]

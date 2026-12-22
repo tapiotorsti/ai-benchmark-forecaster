@@ -70,6 +70,7 @@ def _public_info_cached(token) -> dict | None:
 PAGES = {
     "overview.py": ("Yleiskuva", "Overview", ":material/show_chart:"),
     "models.py": ("Mallit", "Models", ":material/smart_toy:"),
+    "scorecard.py": ("Pistekirja", "Scorecard", ":material/scoreboard:"),
     "benchmarks.py": ("Benchmarkit", "Benchmarks", ":material/quiz:"),
     "costs.py": ("Kustannukset", "Costs", ":material/payments:"),
     "simulator.py": ("Simulaattori", "Simulator", ":material/tune:"),
@@ -229,6 +230,30 @@ def result_forecasts(token, run_id: str) -> dict | None:
     with _repo(token) as r:
         row = r.get_latest_result_forecasts()
     return row["result"] if row and row["irt_run_id"] == run_id else None
+
+
+@st.cache_resource(show_spinner=False)
+def latest_result_forecasts(token) -> dict | None:
+    """Pistekirjaan (A41): uusin testitulosennusteiden ajo, vaikka IRT olisi sovitettu sen
+    jälkeen uudelleen (toteumat eivät riipu θ:sta)."""
+    with _repo(token) as r:
+        row = r.get_latest_result_forecasts()
+    return row["result"] if row else None
+
+
+@st.cache_resource(show_spinner=False)
+def frontier_scorecard(token, run_id: str) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Pistekirjan rintamarivit (A41): etukäteen tehdyt ennusteet ja backtest (A35). Samat
+    ennusteet, mallit ja päivä kuin tallennetussa toteumaseurannassa (A30)."""
+    from forecaster.models.forecaster import prospective_calibration
+    from forecaster.models.scorecard import frontier_rows, vintage_rows
+
+    stored = latest_forecasts(token).get("prospective") or {}
+    as_of = date.fromisoformat(stored["as_of"]) if stored.get("as_of") else date.today()
+    used = data.forecast_input(models(token, run_id, "overall"), forecast_file(), as_of)
+    live = prospective_calibration(forecast_history(token), used, as_of)
+    vb = vintage_backtest(token)
+    return frontier_rows(live), vintage_rows(vb["result"] if vb else {})
 
 
 @st.cache_resource(show_spinner=False)

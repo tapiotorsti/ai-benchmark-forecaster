@@ -90,6 +90,69 @@ def _band(fig: go.Figure, x, lo, hi, color: str, name: str, edge: str | None = N
     )
 
 
+def _hit_groups(rows: pl.DataFrame, lang: str):
+    """Osumat sinisinä ympyröinä ja hudit oransseina rasteina (muoto erottaa ilman väriäkin)."""
+    for hit, name, color, symbol in (
+        (True, tr(lang, "Osui välille", "Inside the interval"), BLUE, "circle"),
+        (False, tr(lang, "Ohi", "Missed"), ORANGE, "x"),
+    ):
+        sub = rows.filter(pl.col("inside") == hit)
+        if sub.height:
+            yield sub, name, dict(color=color, symbol=symbol, line=dict(width=1, color="white"))
+
+
+def scorecard_intervals(models: pl.DataFrame, lang: str = "fi") -> go.Figure:
+    """Pistekirja (A41): ennustettu P10–P90-väli janana ja toteuma pisteenä, malli per rivi
+    (vanhin ylimpänä). models: dashboard.scorecard.per_model."""
+    fig = go.Figure()
+    x, y = [], []
+    for r in models.iter_rows(named=True):
+        x += [r["p10"], r["p90"], None]
+        y += [r["label"], r["label"], None]
+    fig.add_trace(go.Scatter(
+        x=x, y=y, mode="lines", line=dict(color=BAND_TREND, width=10), hoverinfo="skip",
+        name=tr(lang, "Ennusteväli P10–P90", "Prediction interval P10–P90"),
+    ))  # fmt: skip
+    for sub, name, marker in _hit_groups(models, lang):
+        fig.add_trace(go.Scatter(
+            x=sub["y"], y=sub["label"], mode="markers", name=name, marker=marker | {"size": 11},
+            customdata=sub.select("p10", "p90", pl.col("date").cast(pl.String)).rows(),
+            hovertemplate="<b>%{y}</b><br>"
+            + tr(lang, "toteuma", "outcome") + " θ %{x:.2f}<br>"
+            + tr(lang, "ennuste", "forecast") + " %{customdata[0]:.2f}–%{customdata[1]:.2f} "
+            "(%{customdata[2]})<extra></extra>",
+        ))  # fmt: skip
+    fig.update_layout(**_LAYOUT, height=130 + 34 * models.height)
+    fig.update_xaxes(title_text=tr(lang, "Kyvykkyys θ", "Capability θ"))
+    fig.update_yaxes(
+        categoryorder="array", categoryarray=models["label"].to_list(), autorange="reversed"
+    )
+    return _static(fig)
+
+
+def scorecard_scatter(rows: pl.DataFrame, lang: str = "fi") -> go.Figure:
+    """Pistekirja (A41): ennustettu ja toteutunut testitulos prosentteina. Lävistäjällä
+    ennuste olisi täsmälleen oikea."""
+    fig = go.Figure(go.Scatter(
+        x=[0, 100], y=[0, 100], mode="lines", line=dict(color=MUTED, width=1, dash="dash"),
+        name=tr(lang, "Ennuste = tulos", "Forecast = score"), hoverinfo="skip",
+    ))  # fmt: skip
+    for sub, name, marker in _hit_groups(rows, lang):
+        fig.add_trace(go.Scatter(
+            x=sub["p50"] * 100, y=sub["y"] * 100, mode="markers", name=name,
+            marker=marker | {"size": 8, "opacity": 0.75},
+            customdata=sub.select("model", "test", pl.col("p10", "p90") * 100).rows(),
+            hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]}<br>"
+            + tr(lang, "tulos", "score") + " %{y:.0f} %<br>"
+            + tr(lang, "ennuste", "forecast")
+            + " %{x:.0f} % (%{customdata[2]:.0f}–%{customdata[3]:.0f})<extra></extra>",
+        ))  # fmt: skip
+    fig.update_layout(**_LAYOUT, height=460)
+    fig.update_xaxes(title_text=tr(lang, "Ennuste, %", "Forecast, %"), range=[-2, 102])
+    fig.update_yaxes(title_text=tr(lang, "Tulos, %", "Score, %"), range=[-2, 102])
+    return _static(fig)
+
+
 def overview(
     scores: pl.DataFrame,
     band: pl.DataFrame | None,

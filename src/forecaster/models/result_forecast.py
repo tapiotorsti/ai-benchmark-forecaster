@@ -254,6 +254,9 @@ class ForwardData:
     current: pl.DataFrame
     irt_run_id: str
     data_date: str  # Epochin datapaketin päivä
+    # A41: vertailukohdat ennustekirjaan ennen tuloksia ja kirjan jo ratkenneet ennusteet
+    baselines: dict | None = None
+    resolved: list[dict] | None = None
 
 
 def attach_outcomes(rows: pl.DataFrame, first: dict[tuple[str, str], tuple[date, float]]):
@@ -277,6 +280,51 @@ def _check_same_fit(repo: Repository, res: IRTResult) -> str:
     if set(saved) != set(now) or max(abs(saved[m] - now[m]) for m in now) > 0.01:
         raise ValueError("Data on muuttunut viimeisen IRT-ajon jälkeen – aja 'forecaster fit'")
     return run
+
+
+def baselines(train: pl.DataFrame, pairs: pl.DataFrame, provider: dict[str, str],
+              release: dict[str, date]) -> dict:  # fmt: skip
+    """Nykyisten ennusteiden vertailukohdat: testin keskiarvo ja saman tarjoajan edellisen
+    mallin tulos (vain, jos sellainen on)."""
+    mean = dict(train.group_by("benchmark_id").agg(pl.col("y").mean()).sort("benchmark_id")
+                .iter_rows())  # fmt: skip
+    prev: dict[str, dict[str, float]] = {}
+    values, found = provider_previous(train, pairs, provider, release)
+    keys = pairs.select("model_id", "benchmark_id").iter_rows()
+    for (m, b), v, ok in zip(keys, values, found, strict=True):
+        if ok:
+            prev.setdefault(m, {})[b] = round(float(v), 4)
+    return {"test_mean": {b: round(v, 4) for b, v in mean.items()}, "provider_previous": prev}
+
+
+def ledger_outcomes(
+    paths, repo: Repository, specs, keys: pl.DataFrame,
+    archived: dict[tuple[str, str], tuple[date, float]],
+) -> list[dict] | None:  # fmt: skip
+    """Ennustekirjan ratkenneet testitulosennusteet (A41). None, jos kirjaa ei ole.
+
+    archived: tulosten ensimmäinen arkistopaketti. Myös ennustetta vanhemmat paketit käydään
+    läpi, jotta aiemmin julkaistu ja välillä poistunut tulos ei palatessaan näytä uudelta."""
+    from forecaster.ingest import epoch_ai
+    from forecaster.ingest.epoch_archive import presence
+    from forecaster.models.scorecard import ledger_results, resolve
+    from forecaster.models.vintage import vintage_eval_ids
+
+    entries = ledger_results(paths.data_dir / "forecast_ledger")
+    if entries is None:
+        return None
+    first = dict(archived)
+    for d in sorted((paths.raw_dir / epoch_ai.SOURCE).iterdir()):
+        package = d / "benchmark_data.zip"
+        if not package.is_file():
+            continue
+        day = date.fromisoformat(d.name)
+        ids = vintage_eval_ids(keys, presence(package, specs), day)
+        seen = repo.get_observation_matrix("overall", exclude_outliers=False, eval_ids=ids)
+        for m, b, y in seen.select("model_id", "benchmark_id", "y").iter_rows():
+            if (m, b) not in first or day < first[m, b][0]:
+                first[m, b] = (day, y)
+    return resolve(entries, first)
 
 
 def run_forward(paths, as_of: date, *, wait_seconds: float = 0.0) -> ForwardData:
@@ -316,6 +364,7 @@ def run_forward(paths, as_of: date, *, wait_seconds: float = 0.0) -> ForwardData
             g = forward_origin(repo, ids, snap.day, truth, release, provider, cfg)
             if g.height:
                 rows.append(g)
+        resolved = ledger_outcomes(paths, repo, specs, keys, first)
     for m, b, y in truth.select("model_id", "benchmark_id", "y").iter_rows():
         first.setdefault((m, b), (as_of, y))
     data = attach_outcomes(pl.concat(rows), first) if rows else pl.DataFrame()
@@ -325,7 +374,8 @@ def run_forward(paths, as_of: date, *, wait_seconds: float = 0.0) -> ForwardData
     cal = calibrate(cv_residuals(fit.obs, cfg, ValidationConfig()))
     have = set(truth.select("model_id", "benchmark_id").iter_rows())
     current = predict_pairs(fit.result, cal, open_pairs(fit.result, have, release, as_of))
-    return ForwardData(data, with_band(current, forward_quantiles(done)), irt_run, latest.name)
+    return ForwardData(data, with_band(current, forward_quantiles(done)), irt_run, latest.name,
+                       baselines(fit.obs, current, provider, release), resolved)  # fmt: skip
 
 
 def stored_result(data: ForwardData, as_of: date) -> dict:
@@ -347,7 +397,17 @@ def stored_result(data: ForwardData, as_of: date) -> dict:
         "n_calibration": first_forecasts(data.rows).height,
         "validation": {k: v[k] for k in keep},
         "forecasts": out,
-    }
+        "baselines": data.baselines,
+        # A41: pistekirjan rivit. Validoinnin rivit eivät mene ennustekirjaan (jälkikäteen
+        # laskettuja), ja ratkenneet lasketaan kirjasta.
+        "validation_pairs": [
+            {k: str(v) if isinstance(v, date) else round(v, 4) if isinstance(v, float) else v
+             for k, v in r.items()}
+            for r in r1b.select("model_id", "benchmark_id", "resolved", "p10", "p50", "p90", "y",
+                                "base_prev", date="origin", base="base_mean").iter_rows(named=True)
+        ],
+        "resolved": data.resolved,
+    }  # fmt: skip
 
 
 def run_and_save(paths, as_of: date, *, report: bool = False, wait_seconds: float = 0.0) -> dict:

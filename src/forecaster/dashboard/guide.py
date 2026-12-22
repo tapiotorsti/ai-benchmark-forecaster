@@ -194,6 +194,31 @@ PAGE_GUIDES: dict[str, str] = {
     kattavuutta ole mitattu.
   - Osa-alueiden θ on laskettu kokonaisasteikon testiparametreilla.
 """,
+    "scorecard": """
+- **Etukäteen tehdyt** ennusteet on tallennettu ennen kuin tulos oli Epoch AI:n datassa. Tulos on
+  voinut olla julki muualla, mutta ennuste ei käyttänyt sitä. Ne ovat vahvin näyttö, mutta
+  toteumia kertyy hitaasti.
+- **Testi vanhalla datalla** on laskettu jälkikäteen niin, että jokainen ennuste näki vain silloin
+  julkaistut tulokset. Pistemäärät ja muut tiedot ovat nykyisestä datasta.
+- **Luvattu osuvuus** on 80 %: niin usein toteuman pitäisi osua P10–P90-välille. Selvästi pienempi
+  osuvuus tarkoittaa, että välit ovat liian kapeita tai ennusteet järjestelmällisesti liian matalia
+  tai korkeita. Selvästi suurempi tarkoittaa liian leveitä välejä.
+- **Epävarmuusväli** lasketaan malleittain, koska saman mallin tulokset riippuvat toisistaan.
+  Testituloksilla otetaan huomioon myös se, että saman testin virheet voivat olla samansuuntaisia.
+  Alle viidestä mallista väliä ei lasketa.
+- **Vertailukohta** on yksinkertainen arvaus, joka olisi voitu tehdä samana päivänä. Ennusteesta on
+  hyötyä vain, jos sen virhe on pienempi.
+- **Hudit:** selitys kertoo, sopiiko huti mittausvirheeseen tai näkyykö sama poikkeama mallin tai
+  testin muissa tuloksissa. Se ei kerro, mistä poikkeama johtuu.
+- **Testitulokset:** kunkin mallin ja testin ensimmäinen ennuste lasketaan, ja toteuma on
+  tulos, joka ilmestyi ensimmäisenä Epoch AI:n datapakettiin. Pistemäärä on nykyisestä datasta,
+  joten Epochin myöhempi korjaus muuttaa sitä.
+- **Mitä ei voi päätellä:**
+  - Kärjen toteumat (θ) ovat nykyisestä IRT-ajosta ja voivat muuttua, kun tuloksia tulee lisää.
+  - Epoch ei julkaise tuloksia satunnaisesti valituista testeistä, joten osuvuus koskee
+    julkaistuja tuloksia, ei kaikkia avoimia ennusteita.
+  - Vanhan datan testissä menetelmän asetukset valittiin osin saman jakson perusteella.
+""",
     "models": """
 - **Taulukko:** mallien kyvykkyys θ ja sen keskivirhe SE. Älä päättele
   kahden mallin järjestystä SE:istä, sillä mallien virheet korreloivat ja
@@ -485,6 +510,33 @@ PAGE_GUIDES_EN: dict[str, str] = {
     (A31) if the absolute bias is at least 0.05 θ. The correction is approximate, and the coverage
     of the corrected interval has not been measured.
   - Domain θ values are computed with the benchmark parameters of the overall scale.
+""",
+    "scorecard": """
+- **Made in advance:** these forecasts were saved before the result was in Epoch AI's data. The
+  result may have been public elsewhere, but the forecast did not use it. They are the strongest
+  evidence, but outcomes accumulate slowly.
+- **Test with old data** was computed afterwards so that every forecast saw only the results
+  published at the time. The scores and other details come from the current data.
+- **The promised accuracy** is 80 %: that is how often the outcome should fall within P10–P90. A
+  clearly lower accuracy means that the intervals are too narrow or the forecasts systematically too
+  low or too high. A clearly higher one means that the intervals are too wide.
+- **The uncertainty interval** is computed by model, because the results of one model depend on each
+  other. For test results it also accounts for errors on the same test pointing the same way. It is
+  not computed for fewer than five models.
+- **The baseline** is a simple guess that could have been made on the same day. The forecast is
+  useful only if its error is smaller.
+- **Misses:** the explanation tells whether the miss is compatible with measurement error or whether
+  the same deviation shows in other results of the model or the test. It does not tell what caused
+  the deviation.
+- **Test results:** the first forecast for each model and test is counted, and the outcome is the
+  result that first appeared in Epoch AI's data package. The score comes from the current data, so a
+  later correction by Epoch changes it.
+- **What cannot be concluded:**
+  - The outcomes of the frontier (θ) come from the current IRT run and can change as results are
+    added.
+  - Epoch does not publish results for randomly chosen tests, so the accuracy concerns published
+    results, not all open forecasts.
+  - In the test with old data, the method settings were chosen partly based on the same period.
 """,
     "models": """
 - **Table:** the models' capability θ and its standard error SE. Do not infer the order of
