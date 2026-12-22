@@ -9,13 +9,14 @@ here, whether or not it later turns out to be right.
 - `forecasts/*.json`: one file per forecast. `prediction_p10_p50_p90` is the interval for a single
   new frontier model, `trend_p10_p50_p90` the interval for the trend line. `monthly` gives the
   same by month (not stored before 2026-11-19).
-- `results/*.json`: one file per run of the test-result forecasts (from 2026-12-22). For models
-  in the IRT fit that were released in the past 12 months and have a θ standard error of at most 1,
-  `forecasts` gives `[P10, P50, P90]` for the tests on which Epoch
-  AI's data package of `data_date` had no result for the model yet. Scores are on a 0-1 scale (share of the test's
-  maximum), and the target coverage of the interval is 80%. A forecast is resolved by the first
-  result that appears in the data package; tests that are never run stay unresolved. `validation`
-  is the result on earlier data packages. These forecasts have their own method version (`R1b`).
+- `results/*.json`: one file per run of the test-result forecasts (from 2026-12-22). For models in
+  the IRT fit that were released in the past 12 months and have a θ standard error of at most 1,
+  `forecasts` gives `[P10, P50, P90]` for the tests on which Epoch AI's data package of `data_date`
+  had no result for the model yet (`data_date` is missing from the first file, where it was
+  2026-12-22). Scores are on a 0-1 scale (share of the test's maximum), and the target coverage of
+  the interval is 80%. A forecast is resolved by the first result that appears in the data package;
+  tests that are never run stay unresolved. `validation` is the result on earlier data packages.
+  These forecasts have their own method version (`R1b`).
 - `index.csv`: one row per file with its SHA-256.
 - θ is a relative capability scale: GPT-4 (June 2023) = 0, GPT-5 = 3.5. `frontier` lists the
   record-setting models and their θ as estimated when the forecast was made. Their release dates are
