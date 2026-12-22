@@ -16,7 +16,9 @@ here, whether or not it later turns out to be right.
   2026-12-22). Scores are on a 0-1 scale (share of the test's maximum), and the target coverage of
   the interval is 80%. A forecast is resolved by the first result that appears in the data package;
   tests that are never run stay unresolved. `validation` is the result on earlier data packages.
-  These forecasts have their own method version (`R1b`).
+  These forecasts have their own method version (`R1b`). `baselines` (missing from the first files)
+  gives the simple comparison values known at the time: the mean score on each test and the score
+  of the same provider's previous model.
 - `index.csv`: one row per file with its SHA-256.
 - θ is a relative capability scale: GPT-4 (June 2023) = 0, GPT-5 = 3.5. `frontier` lists the
   record-setting models and their θ as estimated when the forecast was made. Their release dates are
