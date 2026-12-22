@@ -1,0 +1,211 @@
+{
+ "ledger_format": 1,
+ "forecast_id": "fc_20261116_a3402083:capability",
+ "as_of": "2026-11-16",
+ "created_at_utc": "2026-11-16T19:48:37Z",
+ "method_version": "0",
+ "irt_run": {
+  "run_id": "irt_overall_20261116T214730857054_a3402083",
+  "n_models": 337,
+  "n_benchmarks": 60,
+  "n_observations": 3354
+ },
+ "frontier": [
+  {
+   "model_id": "gpt-4-mar-2023",
+   "release_date": "2023-03-14",
+   "theta": 0.394729,
+   "theta_se": 0.368595
+  },
+  {
+   "model_id": "gpt-4-turbo-nov-2023",
+   "release_date": "2023-11-06",
+   "theta": 0.578831,
+   "theta_se": 0.131914
+  },
+  {
+   "model_id": "gemini-1-5-pro-feb-2024",
+   "release_date": "2024-02-15",
+   "theta": 0.830852,
+   "theta_se": 0.275096
+  },
+  {
+   "model_id": "gpt-4o-may-2024",
+   "release_date": "2024-05-13",
+   "theta": 0.901516,
+   "theta_se": 0.168293
+  },
+  {
+   "model_id": "claude-3-5-sonnet",
+   "release_date": "2024-06-20",
+   "theta": 1.069819,
+   "theta_se": 0.254576
+  },
+  {
+   "model_id": "o1-mini",
+   "release_date": "2024-09-12",
+   "theta": 1.806001,
+   "theta_se": 0.129329
+  },
+  {
+   "model_id": "o1",
+   "release_date": "2024-12-17",
+   "theta": 2.557867,
+   "theta_se": 0.088921
+  },
+  {
+   "model_id": "gemini-2-5-pro-mar-2025",
+   "release_date": "2025-03-25",
+   "theta": 2.760405,
+   "theta_se": 0.189815
+  },
+  {
+   "model_id": "o3",
+   "release_date": "2025-04-16",
+   "theta": 3.0887,
+   "theta_se": 0.112521
+  },
+  {
+   "model_id": "o3-pro",
+   "release_date": "2025-06-10",
+   "theta": 3.14625,
+   "theta_se": 0.180653
+  },
+  {
+   "model_id": "gpt-5",
+   "release_date": "2025-08-07",
+   "theta": 3.5,
+   "theta_se": 0.0
+  },
+  {
+   "model_id": "gpt-5-pro",
+   "release_date": "2025-10-07",
+   "theta": 3.610873,
+   "theta_se": 0.169641
+  },
+  {
+   "model_id": "gemini-3-pro",
+   "release_date": "2025-11-18",
+   "theta": 3.711413,
+   "theta_se": 0.112257
+  },
+  {
+   "model_id": "gpt-5-2-pro",
+   "release_date": "2025-12-11",
+   "theta": 4.226024,
+   "theta_se": 0.160252
+  },
+  {
+   "model_id": "gpt-5-4-pro",
+   "release_date": "2026-03-05",
+   "theta": 4.532651,
+   "theta_se": 0.126694
+  },
+  {
+   "model_id": "gpt-5-5-pro",
+   "release_date": "2026-04-23",
+   "theta": 4.77914,
+   "theta_se": 0.145164
+  },
+  {
+   "model_id": "claude-fable-5",
+   "release_date": "2026-06-09",
+   "theta": 4.948191,
+   "theta_se": 0.159664
+  },
+  {
+   "model_id": "claude-opus-5",
+   "release_date": "2026-07-24",
+   "theta": 4.996041,
+   "theta_se": 0.158695
+  },
+  {
+   "model_id": "claude-fable-5-1",
+   "release_date": "2026-09-01",
+   "theta": 5.210885,
+   "theta_se": 0.17115
+  },
+  {
+   "model_id": "gpt-6-astra",
+   "release_date": "2026-09-03",
+   "theta": 5.520457,
+   "theta_se": 0.197567
+  },
+  {
+   "model_id": "claude-fable-5-2",
+   "release_date": "2026-11-09",
+   "theta": 5.914486,
+   "theta_se": 0.259809
+  }
+ ],
+ "forecast": {
+  "fit_start": "2023-01-01",
+  "n_frontier": 21,
+  "model": "linear",
+  "current_frontier_theta": 5.914486,
+  "slope_per_year": 1.671875,
+  "slope_per_year_p10_p50_p90": [
+   1.561494,
+   1.748675,
+   2.04619
+  ],
+  "horizons": [
+   {
+    "months": 6,
+    "date": "2027-05-16",
+    "trend_p10_p50_p90": [
+     6.204886,
+     6.514316,
+     6.888479
+    ],
+    "prediction_p10_p50_p90": [
+     5.993482,
+     6.570983,
+     7.050558
+    ]
+   },
+   {
+    "months": 12,
+    "date": "2027-11-16",
+    "trend_p10_p50_p90": [
+     6.990527,
+     7.401298,
+     7.917461
+    ],
+    "prediction_p10_p50_p90": [
+     6.769036,
+     7.45278,
+     8.04467
+    ]
+   },
+   {
+    "months": 18,
+    "date": "2028-05-16",
+    "trend_p10_p50_p90": [
+     7.776209,
+     8.271826,
+     8.938263
+    ],
+    "prediction_p10_p50_p90": [
+     7.665775,
+     8.320166,
+     8.996581
+    ]
+   },
+   {
+    "months": 24,
+    "date": "2028-11-16",
+    "trend_p10_p50_p90": [
+     8.569956,
+     9.151795,
+     9.971101
+    ],
+    "prediction_p10_p50_p90": [
+     8.387302,
+     9.205522,
+     10.009802
+    ]
+   }
+  ]
+ }
+}
