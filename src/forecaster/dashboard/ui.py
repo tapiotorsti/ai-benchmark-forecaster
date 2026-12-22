@@ -224,6 +224,14 @@ def vintage_backtest(token) -> dict | None:
 
 
 @st.cache_resource(show_spinner=False)
+def result_forecasts(token, run_id: str) -> dict | None:
+    """Testitulosten ennusteet (A40), jos ne on laskettu samasta IRT-ajosta kuin sivu."""
+    with _repo(token) as r:
+        row = r.get_latest_result_forecasts()
+    return row["result"] if row and row["irt_run_id"] == run_id else None
+
+
+@st.cache_resource(show_spinner=False)
 def forecast_history(token) -> list[dict]:
     with _repo(token) as r:
         return r.get_capability_forecast_history()

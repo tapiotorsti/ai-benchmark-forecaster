@@ -35,6 +35,7 @@ ALLOWED_FORECASTS = {
     "backtest_capability",
     "backtest_rolling",
     "backtest_vintage",
+    "result_forecasts",
 }
 
 

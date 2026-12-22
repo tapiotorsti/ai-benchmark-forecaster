@@ -5,6 +5,7 @@ import streamlit as st
 
 from forecaster.dashboard import charts, data, ui
 from forecaster.dashboard.ui import term, tr
+from forecaster.ledger import LEDGER_URL
 
 lang = ui.lang()
 st.title(tr("Mallit", "Models"))
@@ -147,6 +148,8 @@ detail = data.model_detail(
     ui.observations(token, exclude_outliers=False),
     ui.outliers(token),
 )
+results = ui.result_forecasts(token, run_id)
+detail = data.with_result_bands(detail, results, mid)
 if row["uncertain"]:
     n_obs = int(detail["y_obs"].is_not_null().sum())
     st.warning(
@@ -191,9 +194,38 @@ st.caption(
         "The prediction is also shown for benchmarks on which the model has not been tested.",
     )
 )
+if results and detail["p10"].is_not_null().any():
+    v = results["validation"]
+    share = f"{100 * v['coverage']:.0f}"
+    lo, hi = (f"{100 * x:.0f}" for x in v["coverage_ci_two_way"])
+    st.caption(
+        tr(
+            "Pystyviiva on 80 %:n ennusteväli testille, josta mallilla ei vielä ole tulosta. "
+            f"Vanhoilla datapaketeilla tehdyssä kokeessa välille osui {share} % myöhemmin "
+            f"ilmestyneistä tuloksista ({v['n']} tulosta, {v['n_models']} mallia; "
+            f"luvun 90 %:n epävarmuusväli {lo}–{hi} %). Luku ei kerro "
+            "testeistä, joita ei koskaan ajeta. Ennusteet kirjataan "
+            f"[julkiseen ennustekirjaan]({LEDGER_URL}).",
+            "A vertical line is the 80% forecast interval for a test on which the model has no "
+            f"result yet. In a trial on old data packages, the interval contained {share}% of the "
+            f"results that appeared later ({v['n']} results, {v['n_models']} models; "
+            f"90% uncertainty interval {lo}–{hi}%). The figure "
+            "says nothing about tests that are never run. The forecasts are recorded in the "
+            f"[public forecast ledger]({LEDGER_URL}).",
+        )
+    )
+elif results:
+    st.caption(
+        tr(
+            "Ennusteväli lasketaan vain malleille, jotka on julkaistu enintään 12 kk sitten ja "
+            f"joiden SE on enintään {max_se:g}, ja vain testeille, joista tulos puuttuu.",
+            "A forecast interval is computed only for models released in the past 12 months with "
+            f"an SE of at most {max_se:g}, and only for tests without a result.",
+        )
+    )
 with st.expander(tr("Taulukko", "Table")):
     ui.table(
-        detail.select("name", "domain", "y_obs", "y_pred", "residual", "is_outlier"),
+        detail.select("name", "domain", "y_obs", "y_pred", "p10", "p90", "residual", "is_outlier"),
         ["name", "y_obs", "y_pred"],
         "model_detail",
         alt=tr(
@@ -205,6 +237,8 @@ with st.expander(tr("Taulukko", "Table")):
             "domain": tr("Osa-alue", "Domain"),
             "y_obs": st.column_config.NumberColumn(tr("Havaittu", "Observed"), format="%.2f"),
             "y_pred": st.column_config.NumberColumn(tr("Ennuste", "Predicted"), format="%.2f"),
+            "p10": st.column_config.NumberColumn("P10", format="%.2f"),
+            "p90": st.column_config.NumberColumn("P90", format="%.2f"),
             "residual": st.column_config.NumberColumn(
                 tr("Jäännös", "Residual"), format="%+.2f", help=term("residual")
             ),

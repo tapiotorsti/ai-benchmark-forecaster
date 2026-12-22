@@ -4,7 +4,8 @@ Jokainen kantaan tallennettu kyvykkyysennuste kirjoitetaan omaksi JSON-tiedostok
 `forecast-ledger` (työkansio data/forecast_ledger). Haaraa ei koskaan pusketa --force-valinnalla
 eikä vanhoja tiedostoja muuteta, joten ulkopuolinen voi tarkistaa, mitä ennustettiin ja milloin.
 
-- Kirjaan menee vain kyvykkyysennuste. Kustannusennusteet nojaavat hintalähteisiin, joita ei saa
+- Kirjaan menevät kyvykkyysennuste (forecasts/) ja puuttuvien testitulosten ennusteet
+  (results/, A40). Kustannusennusteet nojaavat hintalähteisiin, joita ei saa
   julkaista, joten kentät poimitaan sallittujen luettelosta (FORECAST_FIELDS).
 - Tunnisteessa on luontiaika: uusinta-ajo samalla IRT-ajolla ja päivällä korvaa kannan rivin
   (run_forecasts), mutta kirjaan jäävät molemmat, koska `forecast` ja `update` kirjaavat
@@ -34,6 +35,7 @@ BRANCH = "forecast-ledger"
 LEDGER_URL = f"https://github.com/tapiotorsti/ai-benchmark-forecaster/tree/{BRANCH}"
 FORMAT_VERSION = 1
 GIT_TIMEOUT_S = 180
+FOLDERS = ("forecasts", "results")
 RETROACTIVE_AFTER = timedelta(days=1)
 INDEX_FIELDS = ["file", "as_of", "created_at_utc", "recorded_at_utc", "retroactive",
                 "method_version", "sha256"]  # fmt: skip
@@ -45,16 +47,24 @@ FORECAST_FIELDS = ["fit_start", "n_frontier", "model", "current_frontier_theta",
 
 README = """# Forecast ledger
 
-Append-only record of the overall capability forecasts made by
+Append-only record of the overall capability forecasts and test-result forecasts made by
 [AI Benchmark Aggregator & Forecaster](https://github.com/tapiotorsti/ai-benchmark-forecaster)
-([dashboard](https://ai-capability-forecast.streamlit.app/)). Every overall
-capability forecast that the project's `forecast` and `update` commands save is added here, whether
-or not it later turns out to be right.
+([dashboard](https://ai-capability-forecast.streamlit.app/)). Every such
+forecast that the project's `forecast`, `forecast-results` and `update` commands save is added
+here, whether or not it later turns out to be right.
 
 - `forecasts/*.json`: one file per forecast. `prediction_p10_p50_p90` is the interval for a single
   new frontier model, `trend_p10_p50_p90` the interval for the trend line. `monthly` gives the
   same by month (not stored before 2026-11-19).
-- `index.csv`: one row per forecast with the SHA-256 of the file.
+- `results/*.json`: one file per run of the test-result forecasts (from 2026-12-22). For models in
+  the IRT fit that were released in the past 12 months and have a θ standard error of at most 1,
+  `forecasts` gives `[P10, P50, P90]` for the tests on which Epoch AI's data package of `data_date`
+  had no result for the model yet (`data_date` is missing from the first file, where it was
+  2026-12-22). Scores are on a 0-1 scale (share of the test's maximum), and the target coverage of
+  the interval is 80%. A forecast is resolved by the first result that appears in the data package;
+  tests that are never run stay unresolved. `validation` is the result on earlier data packages.
+  These forecasts have their own method version (`R1b`).
+- `index.csv`: one row per file with its SHA-256.
 - θ is a relative capability scale: GPT-4 (June 2023) = 0, GPT-5 = 3.5. `frontier` lists the
   record-setting models and their θ as estimated when the forecast was made. Their release dates are
   those in the project's database when the forecast was recorded.
@@ -73,13 +83,14 @@ or not it later turns out to be right.
   own database, and this ledger does not prove that they were made in advance. The ledger was
   started on 2026-12-22, so this applies to the forecasts made before that day.
 - Rerunning a forecast on the same day with the same model fit replaces the earlier one in the
-  project's database. Versions replaced before the ledger was started are therefore missing. If
-  recording fails, a version can also be missing later.
+  project's database, and only the latest test-result forecasts are kept there. Versions replaced
+  before the ledger was started are therefore missing. If recording fails, a version can also be
+  missing later.
 - Cost forecasts are not included, because they use price sources that may not be republished.
 
 ## Checking a file
 
-`sha256sum forecasts/<file>` must match the row in `index.csv`.
+`sha256sum <file>` (`<file>` as in `index.csv`) must match the row in `index.csv`.
 
 ## Source
 
@@ -138,8 +149,27 @@ def forecast_entry(row: dict, run_info: dict | None, thetas: dict[str, tuple]) -
     return f"forecasts/{created:%Y%m%dT%H%M%SZ}_{suffix}.json", _clean(entry)
 
 
+def result_entry(row: dict) -> tuple[str, dict]:
+    """(tiedostonimi, sisältö) puuttuvien testitulosten ennusteille (A40)."""
+    result, created = row["result"], _utc(row["created_at"])
+    entry = {
+        "ledger_format": FORMAT_VERSION,
+        "forecast_id": row["run_id"],
+        "as_of": result["as_of"],
+        "created_at_utc": _iso(created),
+        "method_version": result["method_version"],
+        "irt_run": {"run_id": row["irt_run_id"]},
+        **{
+            k: result[k]
+            for k in ("data_date", "n_forecasts", "n_calibration", "validation", "forecasts")
+            if k in result
+        },
+    }
+    return f"results/{created:%Y%m%dT%H%M%SZ}.json", _clean(entry)
+
+
 def collect_entries(repo: Repository) -> dict[str, dict]:
-    """Kaikki kannan kyvykkyysennusteet: tiedostonimi → sisältö."""
+    """Kaikki kannan julkaistavat ennusteet: tiedostonimi → sisältö."""
     out: dict[str, dict] = {}
     cache: dict[str, tuple] = {}
     for row in repo.get_capability_forecast_history():
@@ -149,6 +179,9 @@ def collect_entries(repo: Repository) -> dict[str, dict]:
             cache[run] = (repo.get_run_info(run),
                           {m: (d, t, s) for m, d, t, s in scores.iter_rows()})  # fmt: skip
         name, entry = forecast_entry(row, *cache[run])
+        out[name] = entry
+    if results := repo.get_latest_result_forecasts():
+        name, entry = result_entry(results)
         out[name] = entry
     return out
 
@@ -172,7 +205,7 @@ def verify(folder: Path) -> int:
             raise LedgerError(f"Ennustekirjasta puuttuu tiedosto {r['file']}")
         if hashlib.sha256(path.read_bytes()).hexdigest() != r["sha256"]:
             raise LedgerError(f"Ennustekirjan tiedostoa on muutettu: {r['file']}")
-    extra = {f"forecasts/{p.name}" for p in (folder / "forecasts").glob("*")} - set(names)
+    extra = {f"{d}/{p.name}" for d in FOLDERS for p in (folder / d).glob("*")} - set(names)
     if extra:
         raise LedgerError(f"Ennustekirjassa on indeksoimattomia tiedostoja: {sorted(extra)}")
     return len(rows)
@@ -185,14 +218,16 @@ def append_entries(folder: Path, entries: dict[str, dict], now: datetime) -> lis
     new = sorted(set(entries) - known)
     if not new:
         return []
-    (folder / "forecasts").mkdir(parents=True, exist_ok=True)
     buf = io.StringIO()
     writer = csv.DictWriter(buf, INDEX_FIELDS, lineterminator="\n")
     if not known:
         writer.writeheader()
     for name in new:
         e = entries[name]
-        text = json.dumps(e, ensure_ascii=False, indent=1, allow_nan=False) + "\n"
+        # Testitulosennusteita on tuhansia, joten ne kirjoitetaan tiiviisti
+        layout = {"separators": (",", ":")} if name.startswith("results/") else {"indent": 1}
+        text = json.dumps(e, ensure_ascii=False, allow_nan=False, **layout) + "\n"
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
         data = text.encode("utf-8")
         (folder / name).write_bytes(data)
         created = datetime.strptime(e["created_at_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
@@ -225,7 +260,7 @@ def _git(cwd: Path, *args: str, check: bool = True) -> str:
 
 def _check_append_only(folder: Path, base: str) -> None:
     """Julkaistuun versioon (base) nähden saa vain lisätä ennusteita ja indeksirivejä."""
-    changed = _git(folder, "diff", "--name-status", "--no-renames", base, "HEAD", "--", "forecasts")
+    changed = _git(folder, "diff", "--name-status", "--no-renames", base, "HEAD", "--", *FOLDERS)
     bad = [ln for ln in changed.splitlines() if not ln.startswith("A")]
     if bad:
         raise LedgerError(f"Julkaistuja ennusteita on muutettu tai poistettu: {bad[:5]}")

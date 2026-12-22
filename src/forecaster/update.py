@@ -100,6 +100,7 @@ def run_update(
     vintage: Callable[[Paths, date], str] | None = None,
     ledger: Callable[[Paths], str] | None = None,
     gate: Callable[[Paths], list[Finding]] | None = None,
+    results: Callable[[Paths, date], str] | None = None,
 ) -> UpdateResult:
     """publish: julkisen datan julkaisu viimeisenä vaiheena (esim. publish_public). Ajetaan vain,
     jos kriittisiä virheitä ei ollut, jottei puutteellista dataa julkaista. Epäonnistuminen on
@@ -112,6 +113,9 @@ def run_update(
     ledger: ennustekirja (update_forecast_ledger). Ajetaan, kun ennustevaihe onnistui, myös
     muun kriittisen virheen jälkeen: kirjaan kuuluvat kaikki tallennetut ennusteet.
     Epäonnistuminen on varoitus, ja puuttuvat ennusteet lisätään seuraavassa ajossa.
+
+    results: ennusteet puuttuville testituloksille (run_result_forecasts, A40) backtestin
+    jälkeen, koska se lataa tarvittavat tilannekuvat. Epäonnistuminen on varoitus.
 
     gate: laatuportti (release_gate.run_gate) viimeisenä ennen julkaisua. Estävä löydös on
     kriittinen virhe, joten julkaisu ohitetaan; muut löydökset ovat varoituksia. Myös portin
@@ -234,13 +238,23 @@ def run_update(
             c = fr.capability
             return f"rintama {c['slope_per_year']:.2f} θ/v"
 
+        def record(name: str) -> None:
+            if ledger is not None and not step(name, lambda: ledger(paths)):
+                alert("warning", "ledger_failed", f"Ennustekirjaa ei päivitetty: {last_msg()}")
+
         if not step("ennusteet", forecast):
             alert("critical", "forecast_failed", last_msg())
         else:
-            if ledger is not None and not step("ennustekirja", lambda: ledger(paths)):
-                alert("warning", "ledger_failed", f"Ennustekirjaa ei päivitetty: {last_msg()}")
+            # Heti, jotta ennuste ei katoa, jos ajo katkeaa pitkissä vaiheissa
+            record("ennustekirja")
             if vintage is not None and not step("backtest", lambda: vintage(paths, today)):
                 alert("warning", "vintage_failed", f"Ajankohtaan sidottu backtest: {last_msg()}")
+            if results is not None and not step(
+                "testitulosennusteet", lambda: results(paths, today)
+            ):
+                alert("warning", "results_failed", f"Testitulosten ennusteet: {last_msg()}")
+            elif results is not None:
+                record("ennustekirja:testitulokset")
 
     # 5. Laatuportti (vain, jos on uusi ajo ja ennuste; muuten julkaisu on jo estetty)
     if gate is not None and _status(res.alerts) != "failed":
@@ -284,6 +298,14 @@ def run_vintage_backtest(paths: Paths, today: date) -> str:
     if not a:
         return "ei toteumia"
     return f"{a['n_origins']} lähtöpäivää, välin sisällä {a['mean_origin_share']:.2f}"
+
+
+def run_result_forecasts(paths: Paths, today: date) -> str:
+    """Ennusteet puuttuville testituloksille kantaan. Raportti päivitetään vain käsin."""
+    from forecaster.models.result_forecast import run_and_save
+
+    r = run_and_save(paths, today, wait_seconds=120.0)
+    return f"{r['n_forecasts']} ennustetta, välin osuvuus {r['validation']['coverage']:.2f}"
 
 
 def update_forecast_ledger(paths: Paths) -> str:

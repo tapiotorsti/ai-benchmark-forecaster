@@ -165,6 +165,21 @@ def test_vintage_runs_after_forecasts_and_failure_is_a_warning(project):
     assert [a.code for a in res.alerts] == ["vintage_failed"]
 
 
+def test_ledger_runs_before_and_after_results_and_failure_is_a_warning(project):
+    order = []
+    res = _run(project, [fake_source("src_a")], domains=False,
+               vintage=lambda p, d: order.append("v") or "x",
+               results=lambda p, d: order.append("r") or "x",
+               ledger=lambda p: order.append("l") or "x")  # fmt: skip
+    assert res.status == "ok" and order == ["l", "v", "r", "l"]
+
+    def broken(p, d):
+        raise ValueError("liian vähän")
+
+    res = _run(project, [fake_source("src_a")], domains=False, results=broken)
+    assert [a.code for a in res.alerts] == ["results_failed"]
+
+
 def test_ledger_runs_after_forecasts_and_failure_is_a_warning(project):
     """Ennustekirja ennusteiden jälkeen, myös muun lähteen kriittisen virheen jälkeen."""
     calls = []

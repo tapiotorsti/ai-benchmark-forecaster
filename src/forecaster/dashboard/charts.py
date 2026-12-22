@@ -208,6 +208,30 @@ def model_detail(detail: pl.DataFrame, title: str, lang: str = "fi") -> go.Figur
             + " %{y:.2f}<extra></extra>",
         )
     )
+    if "p10" in detail.columns:
+        band = detail.filter(pl.col("p10").is_not_null() & pl.col("y_obs").is_null())
+        if band.height:
+            fig.add_trace(
+                go.Scatter(
+                    x=band["name"],
+                    y=band["y_pred"],
+                    mode="markers",
+                    name=tr(lang, "80 %:n ennusteväli", "80% forecast interval"),
+                    marker=dict(size=1, color=BLUE),
+                    error_y=dict(
+                        type="data",
+                        symmetric=False,
+                        array=(band["p90"] - band["y_pred"]).clip(0),
+                        arrayminus=(band["y_pred"] - band["p10"]).clip(0),
+                        color=BLUE,
+                        thickness=1.5,
+                        width=0,
+                    ),
+                    customdata=band.select("p10", "p90").to_numpy(),
+                    hovertemplate="%{x}<br>P10–P90 %{customdata[0]:.2f}–%{customdata[1]:.2f}"
+                    "<extra></extra>",
+                )
+            )
     seen = detail.filter(pl.col("y_obs").is_not_null())
     for flag, name, color in (
         (False, tr(lang, "Havaittu", "Observed"), ORANGE),

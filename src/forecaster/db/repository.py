@@ -57,7 +57,8 @@ PUBLIC_EXPORT_TABLES: dict[str, str | None] = {
     "benchmark_irt_params": None,
     # vain kyvykkyysennusteet: ei kustannusennusteita eikä niiden backtestejä
     "forecast_runs": "split_part(run_id, ':', 2) IN "
-    "('capability', 'prospective', 'backtest_capability', 'backtest_rolling', 'backtest_vintage')",
+    "('capability', 'prospective', 'backtest_capability', 'backtest_rolling', 'backtest_vintage', "
+    "'result_forecasts')",
     "theta_covariance": None,
     "benchmark_irt_covariance": None,
 }
@@ -74,6 +75,8 @@ PUBLIC_EXPORT_EXCLUDED = {
 PUBLIC_FORBIDDEN_TEXT = ("llm_prices", "openrouter", "blended_cost")
 # forecast_runs.kind ajankohtaan sidotulle backtestille (A35; run_id-pääte on sama)
 VINTAGE_KIND = "backtest_vintage"
+# Ennusteet puuttuville testituloksille (A40), erillään kyvykkyys- ja kustannusennusteista
+RESULTS_KIND = "result_forecasts"
 
 
 class SchemaVersionError(RuntimeError):
@@ -757,6 +760,10 @@ class Repository:
                 "n_observations", "converged", "params_json"]  # fmt: skip
         return dict(zip(cols, row, strict=True))
 
+    def get_model_origins(self) -> pl.DataFrame:
+        """Kaikki mallit: model_id, provider, release_date."""
+        return self._pl("SELECT model_id, provider, release_date FROM models ORDER BY model_id")
+
     def get_models_overview(self, run_id: str, domain: str = "overall") -> pl.DataFrame:
         """Mallit ajossa: nimi, tarjoaja, julkaisu, θ, SE, havaintojen määrä."""
         return self._pl(
@@ -940,11 +947,11 @@ class Repository:
 
     def get_latest_forecasts(self) -> dict[str, dict]:
         """Uusimman ennusteajon tulokset: run_id-pääte (capability, cost:<taso>, …) → dict.
-        Ajankohtaan sidottu backtest on erillinen ajo (get_latest_vintage_backtest)."""
+        Ajankohtaan sidottu backtest ja testitulosten ennusteet ovat erillisiä ajoja."""
         row = self._one(
-            "SELECT split_part(run_id, ':', 1) FROM forecast_runs WHERE kind <> ? "
+            "SELECT split_part(run_id, ':', 1) FROM forecast_runs WHERE kind NOT IN (?, ?) "
             "ORDER BY created_at DESC, run_id DESC LIMIT 1",
-            [VINTAGE_KIND],
+            [VINTAGE_KIND, RESULTS_KIND],
         )
         if row is None:
             return {}
@@ -960,6 +967,27 @@ class Repository:
         self._run("DELETE FROM forecast_runs WHERE kind = ?", [VINTAGE_KIND])
         self.save_forecast(run_id, irt_run_id, VINTAGE_KIND, params, result)
         return run_id
+
+    def save_result_forecasts(self, irt_run_id: str, result: dict) -> str:
+        """Ennusteet puuttuville testituloksille (A40). Vain uusin säilytetään; aiemmat ovat
+        ennustekirjassa."""
+        run_id = f"res_{datetime.now():%Y%m%dT%H%M%S}:{RESULTS_KIND}"
+        self._run("DELETE FROM forecast_runs WHERE kind = ?", [RESULTS_KIND])
+        params = {"method_version": result["method_version"]}
+        self.save_forecast(run_id, irt_run_id, RESULTS_KIND, params, result)
+        return run_id
+
+    def get_latest_result_forecasts(self) -> dict | None:
+        """Uusimmat testitulosten ennusteet: run_id, irt_run_id, created_at, result."""
+        row = self._one(
+            "SELECT run_id, irt_run_id, created_at, result_json FROM forecast_runs "
+            "WHERE kind = ? ORDER BY created_at DESC LIMIT 1",
+            [RESULTS_KIND],
+        )
+        if row is None:
+            return None
+        return {"run_id": row[0], "irt_run_id": row[1], "created_at": row[2],
+                "result": json.loads(row[3])}  # fmt: skip
 
     def get_latest_vintage_backtest(self) -> dict | None:
         """Uusin ajankohtaan sidottu backtest: created_at, irt_run_id, params, result."""

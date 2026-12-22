@@ -333,6 +333,17 @@ def model_detail(
     )
 
 
+def with_result_bands(detail: pl.DataFrame, forecasts: dict | None, model_id: str) -> pl.DataFrame:
+    """Lisää sarakkeet p10 ja p90 testeille, joista mallilla ei ole tulosta (A40), muuten null."""
+    bands = (forecasts or {}).get("forecasts", {}).get(model_id, {})
+    df = pl.DataFrame(
+        [(b, x[0], x[2]) for b, x in bands.items()],
+        schema={"benchmark_id": pl.String, "p10": pl.Float64, "p90": pl.Float64},
+        orient="row",
+    )
+    return detail.join(df, on="benchmark_id", how="left", maintain_order="left")
+
+
 def with_saturation(params: pl.DataFrame, theta_max: float) -> pl.DataFrame:
     """Saturaatioaste = σ(a(θ_max − b)): parhaan mallin odotettu osuus arvausrajan yläpuolisesta
     vaihteluvälistä. 1 = testi ei enää erottele kärkimalleja."""

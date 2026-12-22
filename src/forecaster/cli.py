@@ -539,12 +539,14 @@ def update(
     ] = False,
     no_vintage: Annotated[
         bool,
-        typer.Option("--no-vintage", help="Ohita ajankohtaan sidottu backtest (vain kantaan)"),
+        typer.Option(
+            "--no-vintage", help="Ohita ajankohtaan sidottu backtest ja testitulosennusteet"
+        ),
     ] = False,
     root: RootOption = None,
 ) -> None:
     """Koko päivitys: haku → tuonti → IRT (overall + osa-alueet) → ennusteet → ajankohtaan
-    sidottu backtest → laatuportti → julkaisu (valinnainen).
+    sidottu backtest → testitulosennusteet → laatuportti → julkaisu (valinnainen).
 
     Tarkoitettu ajastettavaksi (scripts/schedule_update.ps1). Loki: data/logs/.
     Paluukoodi 1, jos jokin kriittinen vaihe epäonnistui.
@@ -554,6 +556,7 @@ def update(
     from forecaster.update import (
         publish_public,
         record_forecasts,
+        run_result_forecasts,
         run_update,
         run_vintage_backtest,
         update_forecast_ledger,
@@ -569,6 +572,7 @@ def update(
             vintage=None if no_vintage else run_vintage_backtest,
             ledger=update_forecast_ledger if publish else record_forecasts,
             gate=run_gate if publish else None,
+            results=None if no_vintage else run_result_forecasts,
         )
     color = {"ok": "green", "warning": "yellow"}.get(res.status, "red")
     typer.secho(res.summary(), fg=color)
@@ -596,6 +600,37 @@ def ledger(
         typer.secho(str(e), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from e
     typer.echo(f"Ennustekirja: {msg}" + ("" if push else " – ei puskettu (--push)"))
+
+
+@app.command("forecast-results")
+def forecast_results(
+    report: Annotated[
+        bool, typer.Option("--report", help="Kirjoita docs/validointi_testitulokset.md")
+    ] = False,
+    root: RootOption = None,
+) -> None:
+    """Ennusta testitulokset, joita malleilla ei vielä ole, ja validoi välit (A40, noin 5 min).
+
+    Käyttää jo ladattuja tilannekuvia. Tallentaa ennusteet kantaan ja kirjaa ne ennustekirjaan.
+    """
+    from datetime import date
+
+    from forecaster.models.result_forecast import run_and_save
+    from forecaster.update import record_forecasts
+
+    paths = get_paths(root)
+    try:
+        r = run_and_save(paths, date.today(), report=report)
+    except ValueError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+    v = r["validation"]
+    typer.echo(f"{r['n_forecasts']} ennustetta. Validointi: {v['n']} tulosta, välin osuvuus "
+               f"{v['coverage']:.2f} (tavoite 0.80), RMSE {v['rmse']['p50']:.3f}")  # fmt: skip
+    try:
+        typer.echo(f"Ennustekirja: {record_forecasts(paths)}")
+    except RuntimeError as exc:
+        typer.secho(f"Ennustekirjaa ei päivitetty: {exc}", fg=typer.colors.YELLOW, err=True)
 
 
 @app.command("check-release")

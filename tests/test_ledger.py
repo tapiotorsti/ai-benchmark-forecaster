@@ -60,6 +60,21 @@ def test_append_never_rewrites_existing(tmp_path):
     assert verify(tmp_path) == 2
 
 
+def test_result_forecasts_are_recorded_and_protected(tmp_path):
+    row = {"run_id": "res_1:result_forecasts", "irt_run_id": "irt_1", "created_at": CREATED,
+           "result": {"as_of": "2026-01-05", "method_version": "R1b", "n_forecasts": 1,
+                      "n_calibration": 60, "validation": {"coverage": 0.8}, "secret": 1,
+                      "forecasts": {"m1": {"t": [0.1, 0.2, 0.3]}}}}  # fmt: skip
+    name, e = ledger.result_entry(row)
+    assert name.startswith("results/") and "secret" not in e
+    append_entries(tmp_path, {name: e} | _entries(_row()), NOW)
+    assert verify(tmp_path) == 2
+    assert {r["method_version"] for r in read_index(tmp_path)} == {"1", "R1b"}
+    (tmp_path / "results" / "x.json").write_text("{}")
+    with pytest.raises(LedgerError, match="indeksoimattomia"):
+        verify(tmp_path)
+
+
 def test_retroactive_flag(tmp_path):
     past = _row(day=6, as_of="2025-06-01")  # laskettu menneelle päivälle
     append_entries(tmp_path, _entries(_row(), past), NOW + timedelta(hours=26))

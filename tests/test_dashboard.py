@@ -708,3 +708,26 @@ def test_simulator_refit_under_30s(app_env):
     assert not at.exception, at.exception
     assert elapsed < 30.0
     assert any(m.label == "Rintaman kulmakerroin" for m in at.metric)
+
+
+def test_models_page_shows_result_forecast_interval(project, tmp_path, monkeypatch):
+    """A40: ennusteväli ja kokeen osuvuus näkyvät mallille, jolla on testitulosennusteita."""
+    from streamlit.testing.v1 import AppTest
+
+    root = tmp_path / "proj"
+    shutil.copytree(project["root"], root)
+    with Repository.connect(root / "data" / "benchmark.duckdb") as r:
+        mid = r.get_models_overview(project["run_id"])["model_id"][0]
+        bids = r.get_benchmark_params(project["run_id"])["benchmark_id"].to_list()
+        r.save_result_forecasts(project["run_id"], {
+            "method_version": "R1b", "validation": {"n": 397, "n_models": 102, "coverage": 0.79,
+                                                     "coverage_ci_two_way": [0.71, 0.86]},
+            "forecasts": {mid: {b: [0.0, 0.5, 1.0] for b in bids}},
+        })  # fmt: skip
+        assert r.get_latest_forecasts() == {}  # ei sekoitu kyvykkyysennusteisiin
+        r._run("DELETE FROM evaluations WHERE model_id = ? AND benchmark_id = ?", [mid, bids[0]])
+    monkeypatch.setenv("FORECASTER_ROOT", str(root))
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "models.py"), default_timeout=120)
+    at.run()
+    assert not at.exception, at.exception
+    assert any("79 %" in c.value and "71–86 %" in c.value for c in at.caption)
