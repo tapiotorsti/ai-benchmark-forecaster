@@ -1,4 +1,4 @@
-"""K7: automaattinen päivitys `forecaster update` = haku → ingest → IRT → ennusteet → tarkistukset.
+"""K7: automaattinen päivitys `forecaster update` = haku → ingest → IRT → ennusteet → laatuportti.
 
 Ajetaan omalla koneella ajastettuna (scripts/schedule_update.ps1), ei GitHub Actionsissa:
 tietokanta ja dashboard ovat paikallisia, eikä llm-prices-dataa (ei lisenssiä) saa tallentaa
@@ -29,6 +29,7 @@ from forecaster.config import Paths, load_anchors, load_benchmarks, load_forecas
 from forecaster.db.repository import Repository
 from forecaster.ingest import epoch_ai, llm_prices, openrouter, vendor_prices
 from forecaster.ingest.base import IngestReport
+from forecaster.release_gate import Finding
 
 Level = Literal["critical", "warning", "info"]
 STALE_AFTER_DAYS = 10  # viikoittainen ajo + kolmen päivän pelivara
@@ -98,6 +99,7 @@ def run_update(
     publish: Callable[[Paths], str] | None = None,
     vintage: Callable[[Paths, date], str] | None = None,
     ledger: Callable[[Paths], str] | None = None,
+    gate: Callable[[Paths], list[Finding]] | None = None,
 ) -> UpdateResult:
     """publish: julkisen datan julkaisu viimeisenä vaiheena (esim. publish_public). Ajetaan vain,
     jos kriittisiä virheitä ei ollut, jottei puutteellista dataa julkaista. Epäonnistuminen on
@@ -109,7 +111,11 @@ def run_update(
 
     ledger: ennustekirja (update_forecast_ledger). Ajetaan, kun ennustevaihe onnistui, myös
     muun kriittisen virheen jälkeen: kirjaan kuuluvat kaikki tallennetut ennusteet.
-    Epäonnistuminen on varoitus, ja puuttuvat ennusteet lisätään seuraavassa ajossa."""
+    Epäonnistuminen on varoitus, ja puuttuvat ennusteet lisätään seuraavassa ajossa.
+
+    gate: laatuportti (release_gate.run_gate) viimeisenä ennen julkaisua. Estävä löydös on
+    kriittinen virhe, joten julkaisu ohitetaan; muut löydökset ovat varoituksia. Myös portin
+    oma virhe estää julkaisun."""
     from forecaster.models.forecast_run import run_forecasts
     from forecaster.models.forecast_run import write_report as write_forecast_report
     from forecaster.models.irt_engine import IRTConfig
@@ -236,7 +242,20 @@ def run_update(
             if vintage is not None and not step("backtest", lambda: vintage(paths, today)):
                 alert("warning", "vintage_failed", f"Ajankohtaan sidottu backtest: {last_msg()}")
 
-    # 5. Julkaisu (kanta ei auki: vienti lukee sen omalla yhteydellään)
+    # 5. Laatuportti (vain, jos on uusi ajo ja ennuste; muuten julkaisu on jo estetty)
+    if gate is not None and _status(res.alerts) != "failed":
+
+        def check() -> str:
+            found = gate(paths)
+            for f in found:
+                alert("critical" if f.level == "block" else "warning", f.code, f.message)
+            n_block = sum(f.level == "block" for f in found)
+            return f"{n_block} estävää, {len(found) - n_block} varoitusta"
+
+        if not step("laatuportti", check):
+            alert("critical", "gate_failed", f"Laatuportti ei toiminut: {last_msg()}")
+
+    # 6. Julkaisu (kanta ei auki: vienti lukee sen omalla yhteydellään)
     if publish is not None:
         if _status(res.alerts) == "failed":
             msg = "Julkista dataa ei päivitetty, koska päivityksessä oli kriittinen virhe."

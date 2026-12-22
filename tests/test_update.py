@@ -19,6 +19,7 @@ from forecaster.config import get_paths
 from forecaster.db.repository import Repository
 from forecaster.ingest.base import run_ingest
 from forecaster.models.synthetic import SyntheticSpec, generate
+from forecaster.release_gate import Finding
 from forecaster.update import Alert, Source, UpdateResult, health_alerts, run_update
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -180,6 +181,25 @@ def test_ledger_runs_after_forecasts_and_failure_is_a_warning(project):
                publish=lambda p: published.append(p) or "x")  # fmt: skip
     assert res.status == "warning" and published == [project]
     assert [a.code for a in res.alerts] == ["ledger_failed"]
+
+
+def test_gate_blocks_or_warns_before_publish(project):
+    """Laatuportti ennen julkaisua: esto ja portin oma virhe estävät, varoitus ei."""
+
+    def crash(p):
+        raise RuntimeError("portti rikki")
+
+    published = []
+    for gate, status, code in (
+        (lambda p: [Finding("block", "gate_x", "rikki")], "failed", "gate_x"),
+        (crash, "failed", "gate_failed"),
+        (lambda p: [Finding("warn", "gate_y", "muuttui")], "warning", "gate_y"),
+    ):
+        published.clear()
+        res = _run(project, [fake_source("src_a")], domains=False, gate=gate,
+                   publish=lambda p: published.append(p) or "x")  # fmt: skip
+        assert res.status == status and code in [a.code for a in res.alerts]
+        assert bool(published) is (status == "warning")
 
 
 def test_publish_skipped_after_critical_failure(project):

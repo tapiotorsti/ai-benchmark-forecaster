@@ -544,12 +544,13 @@ def update(
     root: RootOption = None,
 ) -> None:
     """Koko päivitys: haku → tuonti → IRT (overall + osa-alueet) → ennusteet → ajankohtaan
-    sidottu backtest → julkaisu (valinnainen).
+    sidottu backtest → laatuportti → julkaisu (valinnainen).
 
     Tarkoitettu ajastettavaksi (scripts/schedule_update.ps1). Loki: data/logs/.
     Paluukoodi 1, jos jokin kriittinen vaihe epäonnistui.
     """
     from forecaster.power import keep_awake
+    from forecaster.release_gate import run_gate
     from forecaster.update import (
         publish_public,
         record_forecasts,
@@ -567,6 +568,7 @@ def update(
             publish=publish_public if publish else None,
             vintage=None if no_vintage else run_vintage_backtest,
             ledger=update_forecast_ledger if publish else record_forecasts,
+            gate=run_gate if publish else None,
         )
     color = {"ok": "green", "warning": "yellow"}.get(res.status, "red")
     typer.secho(res.summary(), fg=color)
@@ -594,6 +596,25 @@ def ledger(
         typer.secho(str(e), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from e
     typer.echo(f"Ennustekirja: {msg}" + ("" if push else " – ei puskettu (--push)"))
+
+
+@app.command("check-release")
+def check_release(root: RootOption = None) -> None:
+    """Laatuportti: vertaa kantaa viimeksi julkaistuun (haara public-data).
+
+    Paluukoodi 3, jos julkaisu estyy muutoksen takia, jonka voi hyväksyä tarkistuksen jälkeen, ja 1,
+    jos tila on rikki. update --publish ja publish_public.py ajavat tämän itse.
+    """
+    from forecaster.release_gate import exit_code, run_gate
+
+    found = run_gate(get_paths(root))
+    for f in found:
+        blocked = f.level == "block"
+        typer.secho(f"[{'ESTÄÄ' if blocked else 'varoitus'}] {f.code}: {f.message}",
+                    fg=typer.colors.RED if blocked else typer.colors.YELLOW)  # fmt: skip
+    if code := exit_code(found):
+        raise typer.Exit(code=code)
+    typer.echo("Laatuportti: julkaisua ei estetä.")
 
 
 @app.command("export-public")
