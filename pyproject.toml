@@ -42,7 +42,8 @@ packages = ["src/forecaster"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Testit löytävät paketin myös ilman toimivaa editable-asennusta (ks. scripts/fix_editable_pth.py)
-pythonpath = ["src"]
+# "." = tests.*-tuonnit toimivat myös komennolla `pytest` (CI), ei vain `python -m pytest`
+pythonpath = ["src", "."]
 addopts = "-ra -m 'not slow'"
 markers = ["slow: hitaat Monte Carlo -validoinnit (aja: pytest -m slow)"]
 
