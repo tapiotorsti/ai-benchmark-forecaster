@@ -176,3 +176,12 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "deepseek-v4p1-flash (alkuperäinen versio), Standard; alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash-1214
+    input: 0.15
+    output: 0.60
+    valid_from: 2026-12-22
+    host: Fireworks AI
+    source: https://fireworks.ai/pricing
+    status: verified
+    checked: 2026-12-22
+    note: "DeepSeek V4.1 Flash 1214, Standard (ei Flex-, Spot- eikä Priority-tasoa); alkupäivä = havaintopäivä"

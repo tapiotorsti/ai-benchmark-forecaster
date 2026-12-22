@@ -38,6 +38,11 @@ gap_checks:
     checked: 2026-12-22
     source: https://openrouter.ai/thinkingmachines/inkling-2-mini/providers
     note: "Useita kirjattuja isäntiä halvempia tarjoajia"
+  - model_id: deepseek-v4-1-flash-1214
+    max_ratio: 3
+    checked: 2026-12-22
+    source: https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214/providers
+    note: "Useita kirjattuja isäntiä halvempia tarjoajia"
 mismatch_checks:
   - model_id: mistral-large
     valid_from: 2024-02-26
