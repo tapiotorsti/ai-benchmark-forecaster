@@ -33,6 +33,11 @@ gap_checks:
     checked: 2026-12-18
     source: https://openrouter.ai/qwen/qwen4-35b-a3b/providers
     note: "Useita valmistajan ja DeepInfran hintaa halvempia tarjoajia"
+  - model_id: inkling-2-mini
+    max_ratio: 4
+    checked: 2026-12-22
+    source: https://openrouter.ai/thinkingmachines/inkling-2-mini/providers
+    note: "Useita kirjattuja isäntiä halvempia tarjoajia"
 mismatch_checks:
   - model_id: mistral-large
     valid_from: 2024-02-26
