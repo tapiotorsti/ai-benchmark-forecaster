@@ -1,13 +1,13 @@
-"""Sivu 1 (etusivu): vastaus ylimpänä (rintama nyt ja +12 kk), ennusteiden luotettavuus
-(jäädytetty menetelmä A34, toteumat A30, ajankohtaan sidottu backtest A35), nostot
-simulaattoriin ja mallivertailuun, sitten θ ajan funktiona, rintama ja ennustekaista."""
+"""Sivu 1 (etusivu): vastaus ja tunnusluvut, kuvaaja, sanallinen arvio ennusteesta, luotettavuus
+(backtest A35, toteumat A30, jäädytetty menetelmä A34), taulukot ja linkit muille sivuille.
+Yksityiskohdat ovat laajennettavissa osioissa, jotta etusivu pysyy lyhyenä."""
 
 from datetime import date
 
 import polars as pl
 import streamlit as st
 
-from forecaster.dashboard import charts, data, ui
+from forecaster.dashboard import assessment, charts, data, ui
 from forecaster.dashboard.ui import term, tr
 from forecaster.ledger import LEDGER_URL
 from forecaster.models.forecaster import METHOD_VERSION, add_months
@@ -71,27 +71,13 @@ if fc:
     grid.metric(
         f"+{h12['months']} {mo} (P50)",
         f"θ {p[1]:.2f}",
-        help=f"{term('p50_interval')} "
-        + tr("Tällä horisontilla", "At this horizon")
-        + f" P10–P90 {p[0]:.2f}–{p[2]:.2f}.",
+        help=term("p50_interval"),
     )
-    grid.metric(tr("Rintamapisteitä", "Frontier points"), fc["n_frontier"], help=term("n_frontier"))
-    sb = fc.get("selection_bias") or {}
-    if sb.get("status") == "ok":
-        b12 = sb["horizon_bias"].get(h12["months"])
-        st.caption(
-            tr(
-                f"Todellisen kyvykkyyden ennuste (+{h12['months']} kk, rintamavalinnan harha "
-                f"korjattu, A31): P50 θ {p[1] - b12:.2f} (harha {b12:+.2f} θ). Nykyrintaman "
-                f"huipun harha {sb['current_frontier_bias']:+.2f} θ.",
-                f"Forecast of true capability (+{h12['months']} mo, frontier selection bias "
-                f"corrected, A31): P50 θ {p[1] - b12:.2f} (bias {b12:+.2f} θ). Bias of the "
-                f"current frontier peak {sb['current_frontier_bias']:+.2f} θ.",
-            ),
-            help=term("selection_bias"),
-        )
-    if warning := data.ceiling_warning(it, lang):
-        st.warning(warning, icon=":material/warning:")
+    grid.metric(
+        f"+{h12['months']} {mo} (P10–P90)",
+        f"{p[0]:.2f}–{p[2]:.2f}",
+        help=term("p50_interval"),
+    )
 else:
     it = None
     st.info(
@@ -101,170 +87,11 @@ else:
         )
     )
 
-# --- Ennusteiden luotettavuus: jäädytetty menetelmä (A34), toteumat (A30), backtest (A35)
-st.subheader(
-    tr("Kuinka luotettavia ennusteet ovat?", "How reliable are the forecasts?"),
-    help=term("prospective"),
-)
-c_method, c_track, c_vintage = st.columns(3, border=True)
-with c_method:
-    st.markdown("**" + tr("Jäädytetty menetelmä", "Frozen method") + "**")
-    since = data.method_in_use_since(ui.forecast_history(token), METHOD_VERSION)
-    since_fi = f", ensimmäinen tallennettu ennuste {since}" if since else ""
-    since_en = f", first saved forecast on {since}" if since else ""
-    st.markdown(
-        tr(
-            f"Menetelmäversio {METHOD_VERSION}{since_fi}. Ennuste tallennetaan joka viikko "
-            "versionumeroineen, eikä sitä muuteta jälkikäteen. Menetelmää muutetaan vain uutena "
-            "versiona. Toteumat arvioidaan kuitenkin nykyisen IRT-ajon θ:lla, joka ei kuulu "
-            "menetelmäversioon ja tarkentuu datan karttuessa.",
-            f"Method version {METHOD_VERSION}{since_en}. A forecast is saved every week with "
-            "its version number and is not changed afterwards. The method is changed only as a "
-            "new version. Outcomes are, however, evaluated with the θ of the current IRT run, "
-            "which is not part of the method version and is refined as data accumulates.",
-        )
-    )
-
-with c_track:
-    st.markdown("**" + tr("Etukäteen tehdyt ennusteet", "Forecasts made in advance") + "**")
-    pc = ui.latest_forecasts(token).get("prospective") if domain == "overall" else None
-    if domain != "overall":
-        st.caption(
-            tr(
-                "Seuranta tehdään vain kokonaiskyvykkyyden ennusteelle.",
-                "Tracking is done only for the overall capability forecast.",
-            )
-        )
-    elif not pc or not pc.get("n_pairs"):
-        n = pc.get("n_forecasts", 0) if pc else 0
-        st.metric(tr("Tallennettuja viikkoennusteita", "Saved weekly forecasts"), n)
-        st.caption(
-            tr(
-                "Vertailu alkaa kertyä, kun niiden jälkeen julkaistaan uusia rintamamalleja "
-                "(seuranta alkoi 2026-11-19).",
-                "The comparison starts to accumulate when new frontier models are released "
-                "after them (tracking started on 2026-11-19).",
-            )
-        )
-    else:
-        g2 = st.container(horizontal=True)
-        g2.metric(
-            tr("Välin sisällä", "Inside the interval"),
-            f"{pc['point_balanced_share_inside_p10_p90']:.2f}",
-            help=tr(
-                "Osuus P10–P90-välille osuneista, pistekohtaisesti tasapainotettuna. "
-                f"Odotus ≈ 0.80. Kaikista vertailupareista: "
-                f"{pc['pooled_share_inside_p10_p90']:.2f}.",
-                "Share that fell inside the P10–P90 interval, balanced per point. "
-                f"Expected ≈ 0.80. Over all comparison pairs: "
-                f"{pc['pooled_share_inside_p10_p90']:.2f}.",
-            ),
-        )
-        g2.metric(
-            tr("Keskimääräinen virhe", "Mean error"),
-            f"{pc['mean_error_shift_adjusted']:+.2f} θ",
-            help=tr(
-                "Toteuma − P50, θ-asteikon siirtymällä korjattuna. Positiivinen = kehitys oli "
-                f"ennustettua nopeampaa. Korjaamaton: {pc['mean_error']:+.2f} θ.",
-                "Outcome − P50, adjusted for shifts of the θ scale. Positive = progress was "
-                f"faster than forecast. Unadjusted: {pc['mean_error']:+.2f} θ.",
-            ),
-        )
-        st.caption(
-            tr(
-                f"{pc['n_forecasts']} viikkoennustetta, {pc['n_unique_points']} toteutunutta "
-                "rintamamallia. Peräkkäiset ennusteet arvioivat samoja malleja, joten luvut "
-                "ovat pitkään hyvin epävarmoja.",
-                f"{pc['n_forecasts']} weekly forecasts, {pc['n_unique_points']} realised "
-                "frontier models. Consecutive forecasts are evaluated on the same models, so "
-                "the figures will remain very uncertain for a long time.",
-            )
-        )
-    if domain == "overall":
-        st.caption(
-            tr(
-                f"Tallennetut ennusteet kirjataan [julkiseen ennustekirjaan]({LEDGER_URL}), johon "
-                "vain lisätään. Ennen 2026-12-22 tehdyt on lisätty jälkikäteen, eikä kirja "
-                "todista, että ne tehtiin etukäteen.",
-                f"Saved forecasts are recorded in a [public forecast ledger]({LEDGER_URL}) that is "
-                "only added to. Those made before 2026-12-22 were added afterwards, and the "
-                "ledger does not prove that they were made in advance.",
-            )
-        )
-
-with c_vintage:
-    st.markdown("**" + tr("Backtest silloisella datalla", "Backtest with the data of the time")
-                + "**")  # fmt: skip
-    vb = ui.vintage_backtest(token) if domain == "overall" else None
-    va = (vb or {}).get("result", {}).get("vintage") or {}
-    if domain != "overall":
-        st.caption(
-            tr(
-                "Backtest on laskettu vain kokonaiskyvykkyyden ennusteelle.",
-                "The backtest covers only the overall capability forecast.",
-            )
-        )
-    elif not va:
-        st.caption(tr("Backtestiä ei ole vielä laskettu.", "The backtest has not been run yet."))
-    else:
-        cutoffs = [o["cutoff"] for o in vb["result"]["origins"] if o.get("status") == "ok"]
-        st.metric(
-            tr("Osui P10–P90-välille", "Fell inside P10–P90"),
-            f"{va['mean_origin_share']:.2f}",
-            help=term("vintage_backtest"),
-        )
-        st.caption(
-            tr(
-                f"{va['n_origins']} lähtöpäivää ({min(cutoffs)} – {max(cutoffs)}). Jokaiselle "
-                "sovitettiin IRT ja ennuste uudelleen vain niillä tuloksilla, jotka olivat silloin "
-                "Epochin datapaketissa (muut tiedot nykyisestä datasta), ja "
-                f"ennustetta verrattiin {vb['result']['holdout_months']} kk:n sisällä "
-                f"julkaistuihin rintamamalleihin. Odotus 0.80. Vertailupareja {va['n_points']}, "
-                f"mutta eri malleja vain {va['n_unique_models']}, joten ero odotukseen voi olla "
-                f"sattumaa. Laskettu {vb['created_at']:%Y-%m-%d}; päivittyy viikkoajossa.",
-                f"{va['n_origins']} origin dates ({min(cutoffs)} – {max(cutoffs)}). For each, the "
-                "IRT model and the forecast were refitted using only the results that were in "
-                "Epoch's data package at the time (other information from the current data), and "
-                "the forecast was compared with frontier models released within "
-                f"{vb['result']['holdout_months']} months. Expected 0.80. "
-                f"{va['n_points']} comparison pairs, but only {va['n_unique_models']} distinct "
-                "models, so the difference from the expectation may be chance. Computed "
-                f"{vb['created_at']:%Y-%m-%d}; refreshed by the weekly update.",
-            )
-        )
-
-# --- Nostot: mitä muuta sivustolla voi tehdä
-st.subheader(tr("Tutki itse", "Explore"))
-e_sim, e_cmp = st.columns(2, border=True)
-with e_sim:
-    st.markdown("**" + tr("Simulaattori", "Simulator") + "**")
-    st.markdown(
-        tr(
-            "Muuta benchmarkien painoja tai jätä riskialttiit testit pois ja sovita IRT "
-            "uudelleen. Näet, miten mallien kyvykkyys ja rintaman vauhti muuttuvat.",
-            "Change the benchmark weights or leave out risky benchmarks and refit the IRT "
-            "model. See how model capabilities and the pace of the frontier change.",
-        )
-    )
-    ui.page_link("simulator.py", tr("Avaa simulaattori", "Open the simulator"),
-                 icon=":material/tune:")  # fmt: skip
-with e_cmp:
-    st.markdown("**" + tr("Mallien vertailu", "Model comparison") + "**")
-    st.markdown(
-        tr(
-            "Onko kahden mallin ero todellinen vai mittausepävarmuutta? Mallit-sivu näyttää "
-            "tasoryhmät, sijoitusvälit ja kahden mallin vertailun.",
-            "Is the gap between two models real or measurement uncertainty? The Models page "
-            "shows tiers, rank intervals and a pairwise comparison.",
-        )
-    )
-    ui.page_link("models.py", tr("Vertaa malleja", "Compare models"),
-                 icon=":material/compare_arrows:")  # fmt: skip
-
 st.subheader(tr("Kyvykkyys ajan funktiona", "Capability over time"))
 first = scores["release_date"].min()
 last = band["date"].max() if band is not None and band.height else as_of
 default_start = max(first, add_months(ui.forecast_file().fit_start, -6))
+chart_slot = st.container()
 x_start, x_end = st.slider(
     tr("Aikaväli", "Time range"),
     min_value=first,
@@ -278,26 +105,44 @@ x_start, x_end = st.slider(
     ),
 )
 ceiling = it["ceiling"]["theta"] if it and it["ceiling"] else None
-ui.chart(
-    charts.overview(scores, band, as_of, x_start=x_start, x_end=x_end, ceiling=ceiling, lang=lang),
-    alt=tr(
-        "Mallien kyvykkyys julkaisupäivän mukaan, rintama, ennustekaista ja mitattavuusraja",
-        "Model capability by release date, frontier, forecast band and measurability limit",
-    ),
-)
-max_se = ui.forecast_file().max_theta_se
-st.caption(
-    tr(
-        "Siniset pisteet = Pareto-rintama (malli ylitti kaikki aiemmin julkaistut, A11), "
-        "virhepalkki ± SE. Tummempi kaista = trendin epävarmuus, vaaleampi pisteviivareunainen = "
-        "väli yksittäiselle tulevalle rintamamallille. Napauta pistettä nähdäksesi mallin. "
-        f"Ennusteesta on jätetty pois mallit, joiden θ-SE > {max_se} (A18).",
-        "Blue points = Pareto frontier (the model exceeded all previously released ones, A11), "
-        "error bar ± SE. Darker band = trend uncertainty, lighter band with dotted edges = "
-        "interval for a single future frontier model. Tap a point to see the model. "
-        f"Models with θ SE > {max_se} are left out of the forecast (A18).",
+with chart_slot:
+    ui.chart(
+        charts.overview(
+            scores, band, as_of, x_start=x_start, x_end=x_end, ceiling=ceiling, lang=lang
+        ),
+        alt=tr(
+            "Mallien kyvykkyys julkaisupäivän mukaan, rintama, ennustekaista ja mitattavuusraja",
+            "Model capability by release date, frontier, forecast band and measurability limit",
+        ),
     )
-)
+    max_se = ui.forecast_file().max_theta_se
+    st.caption(
+        tr(
+            "Siniset pisteet ovat rintama: malleja, jotka ylittivät kaikki aiemmin julkaistut. "
+            "Vaaleampi kaista on ennusteväli uudelle rintamamallille, tummempi trendin "
+            "epävarmuus.",
+            "Blue points are the frontier: models that exceeded all previously released ones. The "
+            "lighter band is the forecast interval for a new frontier model, the darker one the "
+            "uncertainty of the trend.",
+        ),
+        help=tr(
+            f"Virhepalkki on ± SE. Ennusteesta on jätetty pois mallit, joiden θ-SE > {max_se} "
+            "(A18). Napauta pistettä nähdäksesi mallin.",
+            f"The error bar is ± SE. Models with θ SE > {max_se} are left out of the forecast "
+            "(A18). Tap a point to see the model.",
+        ),
+    )
+
+# --- Sanallinen arvio ennusteesta (luvut samasta laskennasta)
+if fc:
+    st.subheader(tr("Miksi ennuste näyttää tältä?", "Why does the forecast look like this?"))
+    why, caveats = assessment.assessment(
+        fc, band, it, data.forecast_input(scores, ui.forecast_file(), as_of), as_of, domain, lang
+    )
+    c_why, c_cav = st.columns(2, border=True)
+    c_why.markdown("\n\n".join(why))
+    c_cav.markdown("\n\n".join(caveats))
+
 if it and it["references"]:
     with st.expander(
         tr(
@@ -343,6 +188,8 @@ if it and it["references"]:
             },
         )
         st.caption(term("reference_score"))
+        if warning := data.ceiling_warning(it, lang):
+            st.caption(warning)
 
 with st.expander(tr("Rintamamallit taulukkona", "Frontier models as a table")):
     ui.table(
@@ -360,5 +207,169 @@ with st.expander(tr("Rintamamallit taulukkona", "Frontier models as a table")):
             "theta_se": st.column_config.NumberColumn("SE", format="%.2f", help=term("theta_se")),
         },
     )
+
+# --- Ennusteiden luotettavuus: backtest (A35), toteumat (A30), jäädytetty menetelmä (A34)
+st.subheader(tr("Kuinka luotettavia ennusteet ovat?", "How reliable are the forecasts?"))
+if domain != "overall":
+    st.caption(
+        tr(
+            "Ennusteiden osuvuutta seurataan vain kokonaiskyvykkyydelle.",
+            "The accuracy of the forecasts is tracked only for overall capability.",
+        )
+    )
+else:
+    vb = ui.vintage_backtest(token)
+    va = (vb or {}).get("result", {}).get("vintage") or {}
+    pc = ui.latest_forecasts(token).get("prospective") or {}
+    since = data.method_in_use_since(ui.forecast_history(token), METHOD_VERSION)
+    c_vintage, c_track, c_method = st.columns(3, border=True)
+    with c_vintage:
+        st.markdown("**" + tr("Testi vanhalla datalla", "Test with old data") + "**")
+        if va:
+            st.metric(
+                tr("Osui P10–P90-välille", "Fell inside P10–P90"),
+                f"{va['mean_origin_share']:.2f}",
+                help=term("vintage_backtest"),
+            )
+            st.caption(
+                tr(
+                    f"Tavoite 0.80. Mukana vain {va['n_unique_models']} eri mallia, joten ero "
+                    "tavoitteeseen voi olla sattumaa.",
+                    f"Target 0.80. Only {va['n_unique_models']} distinct models, so the "
+                    "difference from the target may be chance.",
+                )
+            )
+        else:
+            st.caption(
+                tr("Backtestiä ei ole vielä laskettu.", "The backtest has not been run yet.")
+            )
+    with c_track:
+        st.markdown("**" + tr("Etukäteen tehdyt ennusteet", "Forecasts made in advance") + "**")
+        if not pc.get("n_pairs"):
+            st.metric(
+                tr("Tallennettuja viikkoennusteita", "Saved weekly forecasts"),
+                pc.get("n_forecasts", 0),
+                help=term("prospective"),
+            )
+            st.caption(
+                tr(
+                    "Vertailu alkaa kertyä, kun uusia rintamamalleja julkaistaan.",
+                    "The comparison starts to accumulate when new frontier models are released.",
+                )
+            )
+        else:
+            g2 = st.container(horizontal=True)
+            g2.metric(
+                tr("Välin sisällä", "Inside the interval"),
+                f"{pc['point_balanced_share_inside_p10_p90']:.2f}",
+                help=tr(
+                    "Osuus P10–P90-välille osuneista, pistekohtaisesti tasapainotettuna. "
+                    f"Odotus ≈ 0.80. Kaikista vertailupareista: "
+                    f"{pc['pooled_share_inside_p10_p90']:.2f}. ",
+                    "Share that fell inside the P10–P90 interval, balanced per point. "
+                    f"Expected ≈ 0.80. Over all comparison pairs: "
+                    f"{pc['pooled_share_inside_p10_p90']:.2f}. ",
+                )
+                + term("prospective"),
+            )
+            g2.metric(
+                tr("Keskimääräinen virhe", "Mean error"),
+                f"{pc['mean_error_shift_adjusted']:+.2f} θ",
+                help=tr(
+                    "Toteuma − P50, θ-asteikon siirtymällä korjattuna. Positiivinen = kehitys "
+                    f"oli ennustettua nopeampaa. Korjaamaton: {pc['mean_error']:+.2f} θ.",
+                    "Outcome − P50, adjusted for shifts of the θ scale. Positive = progress was "
+                    f"faster than forecast. Unadjusted: {pc['mean_error']:+.2f} θ.",
+                ),
+            )
+            st.caption(
+                tr(
+                    f"{pc['n_forecasts']} ennustetta, mutta vasta {pc['n_unique_points']} "
+                    "toteutunutta rintamamallia: hyvin epävarma.",
+                    f"{pc['n_forecasts']} forecasts, but only {pc['n_unique_points']} realised "
+                    "frontier models so far: very uncertain.",
+                )
+            )
+    with c_method:
+        st.markdown("**" + tr("Jäädytetty menetelmä", "Frozen method") + "**")
+        st.metric(tr("Menetelmäversio", "Method version"), METHOD_VERSION)
+        st.caption(
+            tr(
+                (f"Ensimmäinen ennuste tällä versiolla {since}. " if since else "")
+                + f"Ennusteet kirjataan [julkiseen ennustekirjaan]({LEDGER_URL}), eikä niitä "
+                "muuteta jälkikäteen.",
+                (f"First forecast with this version on {since}. " if since else "")
+                + f"Forecasts are recorded in a [public ledger]({LEDGER_URL}) and are not changed "
+                "afterwards.",
+            )
+        )
+    with st.expander(tr("Miten luotettavuutta mitataan", "How reliability is measured")):
+        if va:
+            cutoffs = [o["cutoff"] for o in vb["result"]["origins"] if o.get("status") == "ok"]
+            st.markdown(
+                tr(
+                    f"**Testi vanhalla datalla.** {va['n_origins']} lähtöpäivää "
+                    f"({min(cutoffs)} – {max(cutoffs)}). Jokaiselle sovitettiin IRT ja ennuste "
+                    "uudelleen vain niillä tuloksilla, jotka olivat silloin Epochin datapaketissa "
+                    "(muut tiedot nykyisestä datasta), ja ennustetta verrattiin "
+                    f"{vb['result']['holdout_months']} kk:n sisällä julkaistuihin "
+                    f"rintamamalleihin. Vertailupareja on {va['n_points']}. Laskettu "
+                    f"{vb['created_at']:%Y-%m-%d}; päivittyy viikkoajossa.",
+                    f"**Test with old data.** {va['n_origins']} origin dates "
+                    f"({min(cutoffs)} – {max(cutoffs)}). For each, the IRT model and the forecast "
+                    "were refitted using only the results that were in Epoch's data package at "
+                    "the time (other information from the current data), and the forecast was "
+                    "compared with frontier models released within "
+                    f"{vb['result']['holdout_months']} months. There are {va['n_points']} "
+                    f"comparison pairs. Computed {vb['created_at']:%Y-%m-%d}; refreshed by the "
+                    "weekly update.",
+                )
+            )
+        st.markdown(
+            tr(
+                "**Etukäteen tehdyt ennusteet.** Seuranta alkoi 2026-11-19. Peräkkäiset "
+                "ennusteet arvioivat samoja malleja, joten luvut ovat pitkään hyvin epävarmoja. "
+                "Ennen 2026-12-22 tehdyt ennusteet on lisätty ennustekirjaan jälkikäteen, eikä "
+                "kirja todista, että ne tehtiin etukäteen.",
+                "**Forecasts made in advance.** Tracking started on 2026-11-19. Consecutive "
+                "forecasts are evaluated on the same models, so the figures will remain very "
+                "uncertain for a long time. Forecasts made before 2026-12-22 were added to the "
+                "ledger afterwards, and the ledger does not prove that they were made in advance.",
+            )
+        )
+        st.markdown(
+            tr(
+                "**Jäädytetty menetelmä.** Ennuste tallennetaan joka viikko versionumeroineen, "
+                "ja menetelmää muutetaan vain uutena versiona. Toteumat arvioidaan kuitenkin "
+                "nykyisen IRT-ajon θ:lla, joka ei kuulu menetelmäversioon ja tarkentuu datan "
+                "karttuessa.",
+                "**Frozen method.** A forecast is saved every week with its version number, and "
+                "the method is changed only as a new version. Outcomes are, however, evaluated "
+                "with the θ of the current IRT run, which is not part of the method version and "
+                "is refined as data accumulates.",
+            )
+        )
+
+# --- Mitä muuta sivustolla voi tehdä
+st.subheader(tr("Tutki itse", "Explore"))
+e_cmp, e_sim = st.columns(2, border=True)
+with e_cmp:
+    st.markdown(
+        tr(
+            "Onko kahden mallin ero todellinen vai mittausepävarmuutta?",
+            "Is the gap between two models real or measurement uncertainty?",
+        )
+    )
+    ui.page_link("models.py", tr("Vertaa malleja", "Compare models"),
+                 icon=":material/compare_arrows:")  # fmt: skip
+with e_sim:
+    st.markdown(
+        tr(
+            "Miten tulos muuttuu, jos jätät osan testeistä pois tai painotat niitä toisin?",
+            "How does the result change if you leave out some benchmarks or reweight them?",
+        )
+    )
+    ui.page_link("simulator.py", tr("Avaa simulaattori", "Open the simulator"),
+                 icon=":material/tune:")  # fmt: skip
 
 ui.license_note()

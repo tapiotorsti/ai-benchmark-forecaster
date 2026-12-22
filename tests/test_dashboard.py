@@ -654,7 +654,9 @@ def test_overview_front_shows_answer_and_vintage_backtest(project, tmp_path, mon
     assert any(m.value.startswith("Korkein kyvykkyysarvio tähän mennessä on") for m in at.markdown)
     values = {m.label: m.value for m in at.metric}
     assert values["Osui P10–P90-välille"] == "0.84"
-    assert any("2026-01-01 – 2026-06-10" in c.value and "6" in c.value for c in at.caption)
+    assert any("2026-01-01 – 2026-06-10" in m.value for m in at.markdown)
+    assert any("Mukana vain 6 eri mallia" in c.value for c in at.caption)
+    assert "Miksi ennuste näyttää tältä?" in [s.value for s in at.subheader]
 
 
 def test_data_quality_page_with_pipeline_runs(project, tmp_path, monkeypatch):

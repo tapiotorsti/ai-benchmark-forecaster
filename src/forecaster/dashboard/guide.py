@@ -161,7 +161,11 @@ TERMS: dict[str, str] = {
 PAGE_GUIDES: dict[str, str] = {
     "overview": """
 - **Yläosa** kertoo rintaman nykytason ja 12 kuukauden ennusteen samasta laskennasta kuin
-  mittarit. Kortit sen alla kertovat, miten ennusteiden osuvuutta seurataan.
+  mittarit.
+- **"Miksi ennuste näyttää tältä?"** kokoaa ennusteen luvuista lyhyen arvion: vasemmalla se,
+  mistä taso ja väli tulevat, oikealla se, mitä ennusteessa ei ole mukana ja mikä on epävarmaa.
+  Teksti päivittyy datan mukana.
+- **"Kuinka luotettavia ennusteet ovat?"** kertoo, miten ennusteiden osuvuutta seurataan.
 - **Kuvaaja:** jokainen piste on malli julkaisupäivän ja kyvykkyyden θ mukaan. Siniset pisteet
   ovat rintama eli mallit, jotka ylittivät kaikki aiemmat; niissä virhepalkki on ± SE.
 - **Kaistat:** tummempi kaista on trendin epävarmuus, vaaleampi väli yksittäiselle tulevalle
@@ -176,7 +180,7 @@ PAGE_GUIDES: dict[str, str] = {
   heikosti, joten sinne ulottuvan ennusteen tarkistaminen nykyisillä testeillä on epävarmaa.
   Raja on sopimus ja riippuu usein yhdestä testistä.
 - **Mitä ei voi päätellä:**
-  - Rintamassa on vain muutamia kymmeniä pisteitä (määrä näkyy mittarissa), joten välit ovat
+  - Rintamassa on vain muutamia kymmeniä pisteitä (määrä näkyy arviossa), joten välit ovat
     leveitä. Kalibraatiota ei voi vielä todentaa: aiempien ennusteiden seuranta alkoi
     2026-11-19, ja ajankohtaan sidotussa backtestissä on vain kymmenkunta eri mallia, eikä
     se ole otoksen ulkopuolinen.
@@ -185,10 +189,9 @@ PAGE_GUIDES: dict[str, str] = {
     Ikkunat valittiin ennustevälin vuoksi, eikä kehitysvauhdin välin kattavuutta vauhdin
     muuttuessa ole mitattu.
   - Rintamaan päätyvät mallit, joiden mittausvirhe sattui olemaan positiivinen, joten ennuste
-    koskee havaittuja ennätyksiä. Mittareiden alla näkyy harhakorjattu arvio todellisesta
-    kyvykkyydestä (A31); kokonaisennusteessa (2026-11-23) se on 6–24 kk:n horisonteilla noin
-    0.15–0.25 θ havaittua matalampi. Korjaus on likimääräinen, eikä korjatun välin kattavuutta
-    ole mitattu.
+    koskee havaittuja ennätyksiä. Arviossa kerrotaan harhakorjattu todellinen kyvykkyys (A31), jos
+    harhan itseisarvo on vähintään 0.05 θ. Korjaus on likimääräinen, eikä korjatun välin
+    kattavuutta ole mitattu.
   - Osa-alueiden θ on laskettu kokonaisasteikon testiparametreilla.
 """,
     "models": """
@@ -449,7 +452,11 @@ TERMS_EN: dict[str, str] = {
 PAGE_GUIDES_EN: dict[str, str] = {
     "overview": """
 - **The top** states the current frontier and the 12-month forecast from the same computation
-  as the metrics. The cards below it show how the accuracy of the forecasts is tracked.
+  as the metrics.
+- **"Why does the forecast look like this?"** is a short assessment built from the forecast's own
+  figures: on the left, where the level and the interval come from; on the right, what is not
+  included and what is uncertain. The text is updated with the data.
+- **"How reliable are the forecasts?"** shows how the accuracy of the forecasts is tracked.
 - **Chart:** each point is a model by release date and capability θ. Blue points are the
   frontier, i.e. models that exceeded all earlier ones; their error bar is ± SE.
 - **Bands:** the darker band is the uncertainty of the trend, the lighter one the interval for a
@@ -465,7 +472,7 @@ PAGE_GUIDES_EN: dict[str, str] = {
   weakly, so checking a forecast that reaches there with current benchmarks is uncertain.
   The limit is a convention and often depends on a single benchmark.
 - **What cannot be concluded:**
-  - The frontier has only a few dozen points (the number is shown in the metric), so the
+  - The frontier has only a few dozen points (the number is shown in the assessment), so the
     intervals are wide. Calibration cannot be verified yet: tracking of earlier forecasts
     started on 2026-11-19, and the backtest with the data of the time has only about ten
     distinct models and is not out of sample.
@@ -473,11 +480,10 @@ PAGE_GUIDES_EN: dict[str, str] = {
     slightly too wide (coverage about 0.9 instead of the nominal 0.8). The width comes from the
     fit windows (A28). The windows were chosen for the sake of the forecast interval, and the
     coverage of the pace interval when the rate changes has not been measured.
-  - Models whose measurement error happened to be positive end up on the frontier, so the
-    forecast concerns observed records. Below the metrics a bias-corrected estimate of true
-    capability is shown (A31); in the overall forecast (2026-11-23) it is about 0.15–0.25 θ
-    lower than observed at the 6–24 month horizons. The correction is approximate, and the
-    coverage of the corrected interval has not been measured.
+  - Models whose measurement error happened to be positive end up on the frontier, so the forecast
+    concerns observed records. The assessment gives a bias-corrected estimate of true capability
+    (A31) if the absolute bias is at least 0.05 θ. The correction is approximate, and the coverage
+    of the corrected interval has not been measured.
   - Domain θ values are computed with the benchmark parameters of the overall scale.
 """,
     "models": """

@@ -146,14 +146,14 @@ def _join(items: list[str], word: str) -> str:
 
 def headline(fc: dict, leader: dict | None, it: dict | None, lang: str = "fi") -> str:
     """Etusivun vastaus yhdellä kappaleella: korkein θ-arvio nyt (ja sen lähellä olevat mallit),
-    +12 kk ennusteen mediaani ja väli, sekä mitä se tarkoittaa ensimmäisellä vertailutestillä,
-    joka ei ole kyllääntynyt eikä heikosti erotteleva (A37). Luvut samasta ennusteesta kuin
-    tunnuslukurivi. leader: frontier_leader()."""
+    +12 kk ennusteen mediaani (vauhti ja väli ovat mittareissa) ja mitä se tarkoittaa
+    ensimmäisellä vertailutestillä, joka ei ole kyllääntynyt eikä heikosti erotteleva (A37).
+    Luvut samasta ennusteesta kuin tunnuslukurivi. leader: frontier_leader()."""
     en = lang == "en"
     h = next((h for h in fc["horizons"] if h["months"] == 12), fc["horizons"][0])
     m = h["months"]
-    p10, p50, p90 = h["prediction_p10_p50_p90"]
-    cur, slope = fc["current_frontier_theta"], fc["slope_per_year"]
+    p50 = h["prediction_p10_p50_p90"][1]
+    cur = fc["current_frontier_theta"]
     ref = next(
         (r for r in (it or {}).get("references", []) if not r["saturated"] and not r["weak"]),
         None,
@@ -173,8 +173,8 @@ def headline(fc: dict, leader: dict | None, it: dict | None, lang: str = "fi") -
                 "error of it, so their order is uncertain."
             )
         text += (
-            f" At the current pace of about {slope:.1f} θ per year, the forecast median for "
-            f"the frontier in {m} months is **θ {p50:.2f}** (P10–P90 {p10:.2f}–{p90:.2f})."
+            f" The midpoint of the forecast for a new record-setting model {m} months from now "
+            f"is **θ {p50:.2f}**."
         )
         if ref_h:
             best = (
@@ -195,8 +195,7 @@ def headline(fc: dict, leader: dict | None, it: dict | None, lang: str = "fi") -
             "sisällä, joten järjestys on epävarma."
         )
     text += (
-        f" Nykyvauhdilla, noin {slope:.1f} θ vuodessa, rintaman ennusteen mediaani {m} "
-        f"kuukauden päähän on **θ {p50:.2f}** (P10–P90 {p10:.2f}–{p90:.2f})."
+        f" Ennusteen keskikohta uudelle ennätysmallille {m} kuukauden päästä on **θ {p50:.2f}**."
     )
     if ref_h:
         best = (
