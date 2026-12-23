@@ -105,35 +105,127 @@ x_start, x_end = st.slider(
     ),
 )
 ceiling = it["ceiling"]["theta"] if it and it["ceiling"] else None
+in_range = data.chart_models(scores, x_start, x_end)
+forecast_rows = data.chart_forecast(band, x_start, x_end) if band is not None else None
+file_base = f"ai-capability-{domain}-{as_of:%Y-%m-%d}"
 with chart_slot:
-    ui.chart(
-        charts.overview(
-            scores, band, as_of, x_start=x_start, x_end=x_end, ceiling=ceiling, lang=lang
-        ),
-        alt=tr(
-            "Mallien kyvykkyys julkaisupäivän mukaan, rintama, ennustekaista ja mitattavuusraja",
-            "Model capability by release date, frontier, forecast band and measurability limit",
-        ),
-    )
-    max_se = ui.forecast_file().max_theta_se
-    st.caption(
-        tr(
-            "Siniset pisteet ovat rintama: malleja, jotka ylittivät kaikki aiemmin julkaistut. "
-            "Vaaleampi kaista on ennusteväli uudelle rintamamallille, tummempi trendin "
-            "epävarmuus.",
-            "Blue points are the frontier: models that exceeded all previously released ones. The "
-            "lighter band is the forecast interval for a new frontier model, the darker one the "
-            "uncertainty of the trend.",
-        ),
-        help=tr(
-            "Virhepalkki on ± ennusteen käyttämä SE; Mallit-sivulla on varovaisempi arvio. "
-            f"Ennusteesta on jätetty pois mallit, joiden θ-SE > {max_se} "
-            "(A18). Napauta pistettä nähdäksesi mallin.",
-            "The error bar is ± the SE used by the forecast; the Models page has a more cautious "
-            f"estimate. Models with θ SE > {max_se} are left out of the forecast "
-            "(A18). Tap a point to see the model.",
-        ),
-    )
+    views = {"chart": tr("Kaavio", "Chart"), "table": tr("Taulukko", "Table")}
+    with st.container(horizontal=True, vertical_alignment="center"):
+        view = st.segmented_control(
+            tr("Näkymä", "View"),
+            list(views),
+            format_func=views.get,
+            key="overview_view",
+            default="chart",
+            required=True,
+            label_visibility="collapsed",
+        )
+        ui.csv_button(
+            in_range,
+            tr("Lataa mallit (CSV)", "Download models (CSV)"),
+            f"{file_base}-models.csv",
+            "dl_models",
+        )
+        if forecast_rows is not None and forecast_rows.height:
+            ui.csv_button(
+                forecast_rows,
+                tr("Lataa ennuste (CSV)", "Download forecast (CSV)"),
+                f"{file_base}-forecast.csv",
+                "dl_forecast",
+            )
+max_se = ui.forecast_file().max_theta_se
+if view == "chart":
+    with chart_slot:
+        ui.chart(
+            charts.overview(
+                scores, band, as_of, x_start=x_start, x_end=x_end, ceiling=ceiling, lang=lang
+            ),
+            alt=tr(
+                "Mallien kyvykkyys julkaisupäivän mukaan, rintama, ennustekaista ja "
+                "mitattavuusraja",
+                "Model capability by release date, frontier, forecast band and measurability limit",
+            ),
+            image_name=f"{file_base}-chart",
+        )
+        st.caption(
+            tr(
+                "Siniset pisteet ovat rintama: malleja, jotka ylittivät kaikki aiemmin julkaistut. "
+                "Vaaleampi kaista on ennusteväli uudelle rintamamallille, tummempi trendin "
+                "epävarmuus.",
+                "Blue points are the frontier: models that exceeded all previously released ones. "
+                "The lighter band is the forecast interval for a new frontier model, the darker "
+                "one the uncertainty of the trend.",
+            ),
+            help=tr(
+                "Virhepalkki on ± ennusteen käyttämä SE; Mallit-sivulla on varovaisempi arvio. "
+                f"Ennusteesta on jätetty pois mallit, joiden θ-SE > {max_se} "
+                "(A18). Napauta pistettä nähdäksesi mallin.",
+                "The error bar is ± the SE used by the forecast; the Models page has a more "
+                f"cautious estimate. Models with θ SE > {max_se} are left out of the forecast "
+                "(A18). Tap a point to see the model.",
+            ),
+        )
+else:
+    with chart_slot:
+        ui.table(
+            in_range.drop("model_id"),
+            ["display_name", "release_date", "theta", "is_frontier"],
+            "overview_models",
+            alt=tr("Kaavion mallit taulukkona", "The chart's models as a table"),
+            height=420,
+            column_config={
+                "display_name": tr("Malli", "Model"),
+                "provider": tr("Tarjoaja", "Provider"),
+                "release_date": st.column_config.DateColumn(
+                    tr("Julkaistu", "Released"), format="YYYY-MM-DD"
+                ),
+                "theta": st.column_config.NumberColumn("θ", format="%.2f", help=term("theta")),
+                "theta_se": st.column_config.NumberColumn(
+                    "SE", format="%.2f", help=term("theta_se")
+                ),
+                "is_frontier": st.column_config.CheckboxColumn(
+                    tr("Rintama", "Frontier"), help=term("frontier")
+                ),
+            },
+        )
+        st.caption(
+            tr(
+                f"Ennusteesta on jätetty pois mallit, joiden SE > {max_se:g} (A18).",
+                f"Models with SE > {max_se:g} are left out of the forecast (A18).",
+            )
+        )
+        if forecast_rows is not None and forecast_rows.height:
+            st.markdown("**" + tr("Trendi ja ennusteväli", "Trend and prediction interval") + "**")
+            theta_col = {
+                "trend_p50": tr("Trendi (P50)", "Trend (P50)"),
+                "trend_p10": tr("Trendin väli P10", "Trend interval P10"),
+                "trend_p90": tr("Trendin väli P90", "Trend interval P90"),
+                "pred_p10": tr("Ennusteväli P10", "Prediction interval P10"),
+                "pred_p90": tr("Ennusteväli P90", "Prediction interval P90"),
+            }
+            ui.table(
+                forecast_rows.sort("date", descending=True),
+                ["date", "trend_p50", "pred_p10", "pred_p90"],
+                "overview_forecast",
+                alt=tr("Kaavion trendi ja ennusteväli", "The chart's trend and forecast interval"),
+                height=320,
+                column_config={
+                    "date": st.column_config.DateColumn(tr("Kuukausi", "Month"), format="YYYY-MM"),
+                    **{
+                        c: st.column_config.NumberColumn(label, format="%.2f")
+                        for c, label in theta_col.items()
+                    },
+                },
+            )
+            st.caption(
+                tr(
+                    "Menneiden kuukausien arvot ovat nykyisen sovituksen välejä, eivät silloin "
+                    "tehtyjä ennusteita. Trendin P50 ei ole sama luku kuin mittarin ennusteen P50.",
+                    "Values for past months are intervals of the current fit, not forecasts made "
+                    "at the time. The trend P50 is not the same figure as the forecast P50 in the "
+                    "metric.",
+                )
+            )
 
 # --- Sanallinen arvio ennusteesta (luvut samasta laskennasta)
 if fc:

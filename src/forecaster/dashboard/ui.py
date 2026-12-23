@@ -391,11 +391,29 @@ def status_banner() -> None:
         show[a.level](a.message)
 
 
-def chart(fig, alt: str) -> None:
-    """Kuvaaja koko leveydelle ilman zoomia/työkalupalkkia (kosketusnäytöt)."""
-    from forecaster.dashboard.charts import PLOTLY_CONFIG
+def chart(fig, alt: str, image_name: str | None = None) -> None:
+    """Kuvaaja koko leveydelle ilman zoomia/työkalupalkkia (kosketusnäytöt). image_name:
+    kuvan tallennuspainike ja tiedoston nimi."""
+    from forecaster.dashboard.charts import PLOTLY_CONFIG, image_config
 
-    st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG, alt=alt)
+    config = image_config(image_name) if image_name else PLOTLY_CONFIG
+    st.plotly_chart(fig, width="stretch", config=config, alt=alt)
+
+
+def csv_button(df: pl.DataFrame, label: str, file_name: str, key: str) -> None:
+    """Näkyvä CSV-lataus; sivua ei ajeta uudelleen. BOM, jotta Excel lukee merkit oikein.
+    Sarake source säilyttää lähteen, kun tiedosto irtoaa sivusta (CC BY 4.0)."""
+    from forecaster.dashboard.data import CSV_SOURCE
+
+    st.download_button(
+        label,
+        df.with_columns(source=pl.lit(CSV_SOURCE)).write_csv(include_bom=True, float_precision=4),
+        file_name=file_name,
+        mime="text/csv",
+        key=key,
+        icon=":material/download:",
+        on_click="ignore",
+    )
 
 
 def metrics_grid():

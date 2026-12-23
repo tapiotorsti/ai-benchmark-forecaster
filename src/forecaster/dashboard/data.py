@@ -68,6 +68,30 @@ def with_frontier(scores: pl.DataFrame) -> pl.DataFrame:
 # --- Yleiskuva ---------------------------------------------------------------------
 
 
+CSV_SOURCE = (
+    "Data: Epoch AI (https://epoch.ai/data), CC BY 4.0 "
+    "(https://creativecommons.org/licenses/by/4.0/), modified. "
+    "Theta and forecasts computed by https://ai-capability-forecast.streamlit.app"
+)
+
+
+def chart_models(scores: pl.DataFrame, start: date, end: date) -> pl.DataFrame:
+    """Kuvaajan pisteet taulukkona ja ladattavana: aikavälin mallit, uusin ensin."""
+    return (
+        scores.filter(pl.col("release_date").is_between(start, end))
+        .select("model_id", "display_name", "provider", "release_date", "theta", "theta_se",
+                "is_frontier")
+        .sort("release_date", "theta", descending=True)
+    )  # fmt: skip
+
+
+def chart_forecast(band: pl.DataFrame, start: date, end: date) -> pl.DataFrame:
+    """Kuvaajan kaistat kuukausittain valitulta aikaväliltä."""
+    return band.filter(pl.col("date").is_between(start, end)).select(
+        "date", "trend_p50", "trend_p10", "trend_p90", "pred_p10", "pred_p90"
+    )
+
+
 def interpretation(
     fc: dict, params: pl.DataFrame, ff: ForecastFile, domain: str = "overall"
 ) -> dict:

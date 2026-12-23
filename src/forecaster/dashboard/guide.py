@@ -179,6 +179,12 @@ PAGE_GUIDES: dict[str, str] = {
 - **"Kuinka luotettavia ennusteet ovat?"** kertoo, miten ennusteiden osuvuutta seurataan.
 - **Kuvaaja:** jokainen piste on malli julkaisupäivän ja kyvykkyyden θ mukaan. Siniset pisteet
   ovat rintama eli mallit, jotka ylittivät kaikki aiemmat; niissä virhepalkki on ± SE.
+- **Taulukko ja lataus:** kaavion yläpuolelta voi vaihtaa mallit, trendin ja ennustevälin
+  taulukoksi tai ladata ne CSV-tiedostoina (mitattavuusraja näkyy vain kaaviossa). Molemmat
+  noudattavat valittua aikaväliä. Kaavion kulman kamerapainike tallentaa kuvan. Jos jaat
+  tietoja eteenpäin, mainitse lähde ja muutokset: "Data: Epoch AI (https://epoch.ai/data),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), muokattu". θ-arvot ja ennusteet
+  ovat tämän projektin laskemia, eivät Epochin.
 - **Kaistat:** tummempi kaista on trendin epävarmuus, vaaleampi väli yksittäiselle tulevalle
   rintamamallille (P10–P90, nimellisesti 80 %). P50 on jakauman keskikohta, ei varma ennuste.
 - **Kehitysvauhti** on rintaman θ:n kasvu vuodessa. Ennuste olettaa, että vauhti jatkuu
@@ -524,6 +530,13 @@ PAGE_GUIDES_EN: dict[str, str] = {
 - **"How reliable are the forecasts?"** shows how the accuracy of the forecasts is tracked.
 - **Chart:** each point is a model by release date and capability θ. Blue points are the
   frontier, i.e. models that exceeded all earlier ones; their error bar is ± SE.
+- **Table and download:** above the chart you can switch the models, the trend and the
+  prediction interval to a table or download them as CSV files (the measurability limit is
+  shown only in the chart). Both follow the selected time range. The camera button in the
+  corner of the chart saves an image. If you share the data, credit the source and note the
+  changes: "Data: Epoch AI (https://epoch.ai/data),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified". The θ values and
+  forecasts are computed by this project, not by Epoch.
 - **Bands:** the darker band is the uncertainty of the trend, the lighter one the interval for a
   single future frontier model (P10–P90, nominally 80 %). P50 is the middle of the
   distribution, not a certain forecast.

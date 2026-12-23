@@ -651,6 +651,29 @@ def test_overview_shows_prospective_calibration(project, tmp_path, monkeypatch):
     assert values["Välin sisällä"] == "0.75" and values["Keskimääräinen virhe"] == "+0.10 θ"
 
 
+def test_overview_chart_as_table_and_csv(app_env):
+    """Kaavion tiedot taulukkona ja latauksina; molemmat noudattavat aikaväliä."""
+    import pandas as pd
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "overview.py"), default_timeout=120)
+    at.run()
+    assert not at.exception, at.exception
+    assert len(at.get("download_button")) == 2
+    n_before = len(at.dataframe)
+    at.segmented_control(key="overview_view").set_value("table").run()
+    assert not at.exception, at.exception
+    assert len(at.dataframe) == n_before + 2
+    models, band = at.dataframe[0].value, at.dataframe[1].value
+    assert {"display_name", "theta", "is_frontier"} <= set(models.columns) and len(band)
+    hi = at.slider(key="overview_range").value[1]
+    mid = pd.to_datetime(models["release_date"]).median().date()
+    at.slider(key="overview_range").set_value((mid, hi)).run()
+    narrow = at.dataframe[0].value
+    assert 0 < len(narrow) < len(models)
+    assert narrow["release_date"].astype(str).min() >= str(mid)
+
+
 def test_overview_front_shows_answer_and_vintage_backtest(project, tmp_path, monkeypatch):
     """Etusivu: vastaus ylimpänä ja tallennettu ajankohtaan sidottu backtest (A35) kortissa."""
     from streamlit.testing.v1 import AppTest

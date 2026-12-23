@@ -41,6 +41,17 @@ PLOTLY_CONFIG = {
 }
 
 
+def image_config(filename: str) -> dict:
+    """PLOTLY_CONFIG ja työkalupalkkiin pelkkä kuvan tallennus (aina näkyvissä)."""
+    return PLOTLY_CONFIG | {
+        "displayModeBar": True,
+        "displaylogo": False,
+        "modeBarButtons": [["toImage"]],
+        "toImageButtonOptions": {"format": "png", "filename": filename, "width": 1200,
+                                 "height": 640, "scale": 2},
+    }  # fmt: skip
+
+
 def _titled(title: str) -> dict:
     """Otsikko kuvaajan yläreunaan ja selite sen alle: oletuksena Plotlyn otsikko ja
     vaakaselite (y = 1.02) osuivat päällekkäin (2026-11-23)."""
@@ -178,7 +189,8 @@ def overview(
             band["pred_p10"],
             band["pred_p90"],
             BAND_PRED,
-            tr(lang, "Ennusteväli P10–P90", "Prediction interval P10–P90"),
+            # Selitteen viimeinen teksti katkesi tallennetussa kuvassa (eri fontti): tilaa perään
+            tr(lang, "Ennusteväli P10–P90", "Prediction interval P10–P90") + "\u2003\u2003",
             edge=BAND_PRED_EDGE,
         )
         _band(fig, x, band["trend_p10"], band["trend_p90"], BAND_TREND,
@@ -241,6 +253,12 @@ def overview(
         yaxis_title=tr(lang, "Kyvykkyys θ", "Capability θ"),
         height=520,
     )
+    # Lähde kulkee mukana tallennetussa kuvassa
+    fig.add_annotation(
+        text=tr(lang, "Data: Epoch AI, CC BY 4.0, muokattu", "Data: Epoch AI, CC BY 4.0, modified"),
+        xref="paper", yref="paper", x=1, y=0, xanchor="right", yanchor="bottom",
+        showarrow=False, font=dict(size=10, color=MUTED),
+    )  # fmt: skip
     if x_start is not None or x_end is not None:
         lo_d = x_start or scores["release_date"].min()
         hi_d = x_end or (band["date"].max() if band is not None and band.height else as_of)
