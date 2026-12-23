@@ -281,3 +281,21 @@ prices:
     status: verified
     checked: 2026-12-22
     note: "thinkingmachines/Inkling-2-Mini (Apache 2.0); sivulla ei alennusmerkintää; alkupäivä = havaintopäivä"
+  - model_id: muse-glimmer-1-5
+    input: 0.30
+    output: 1.20
+    valid_from: 2026-12-23
+    host: DeepInfra
+    source: https://deepinfra.com/meta-models/Muse-Glimmer-1.5-30B
+    status: verified
+    checked: 2026-12-23
+    note: "meta-models/Muse-Glimmer-1.5-30B '$0.30 in, $1.20 out / 1M tokens'; ei alennusmerkintää; alkupäivä = havaintopäivä"
+  - model_id: mimo-v2-6-pro
+    input: 0.43
+    output: 0.87
+    valid_from: 2026-12-23
+    host: DeepInfra
+    source: https://deepinfra.com/XiaomiMiMo/MiMo-V2.6-Pro
+    status: verified
+    checked: 2026-12-23
+    note: "XiaomiMiMo/MiMo-V2.6-Pro, listahinta; mallisivulla '10% off' (0.387/0.783) ilman päättymispäivää, joten vain huomautukseen kuten muilla DeepInfran alennuksilla; alkupäivä = havaintopäivä"

@@ -119,3 +119,9 @@ retirements:
     status: verified
     checked: 2026-12-10
     note: "gemini-2.0-flash-001"
+  - model_id: gemini-4-argon
+    retired: 2026-12-15
+    source: https://aistudio.google.com/docs/deprecations
+    status: verified
+    checked: 2026-12-23
+    note: "gemini-4-argon: kutsut ohjautuvat 2026-12-15 alkaen malliin gemini-4-carbon, eivätkä uudet projektit voi käyttää mallia"

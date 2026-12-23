@@ -199,6 +199,46 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "Standard, lyhyt konteksti (<= 272K); hinnastossa ei kampanjamainintaa 2026-12-18, vaikka GPT-6:n tiedote (2026-09-22) kutsuu GPT-5.6 Lunan hintaa 'promotional pricing'. Hinnanlasku tapahtui välillä 2026-07-12 – 2026-09-22, alkupäivä = havaintopäivä"
+  - model_id: gpt-6-3-astra
+    input: 8
+    output: 40
+    launch: true
+    source: https://openai.com/index/introducing-gpt-6-3-astra
+    status: verified
+    checked: 2026-12-23
+    note: "'prices per million tokens are unchanged from GPT-6.2 Astra ($8 for input ... and $40 for output)'; lyhyt konteksti (<= 272K), sama hinnastossa"
+  - model_id: gpt-5-5
+    input: 5
+    output: 30
+    valid_from: 2026-12-23
+    source: https://developers.openai.com/api/docs/pricing
+    status: verified
+    checked: 2026-12-23
+    note: "Hinnasto, Standard: gpt-5.5 '$5.00 | $30.00'; lyhyt konteksti (< 272K); alkupäivä = havaintopäivä"
+  - model_id: gpt-5-4
+    input: 2.5
+    output: 15
+    valid_from: 2026-12-23
+    source: https://developers.openai.com/api/docs/pricing
+    status: verified
+    checked: 2026-12-23
+    note: "Hinnasto, Standard: gpt-5.4 '$2.50 | $15.00'; lyhyt konteksti (< 272K); alkupäivä = havaintopäivä"
+  - model_id: gpt-5-4-pro
+    input: 30
+    output: 180
+    valid_from: 2026-12-23
+    source: https://developers.openai.com/api/docs/pricing
+    status: verified
+    checked: 2026-12-23
+    note: "Hinnasto, Standard: gpt-5.4-pro '$30.00 | $180.00'; lyhyt konteksti (< 272K); alkupäivä = havaintopäivä"
+  - model_id: gpt-5-2-pro
+    input: 21
+    output: 168
+    valid_from: 2026-12-23
+    source: https://developers.openai.com/api/docs/pricing
+    status: verified
+    checked: 2026-12-23
+    note: "Hinnasto, Standard: gpt-5.2-pro '$21.00 | $168.00'; alkupäivä = havaintopäivä"
 retirements:
   - model_id: gpt-4-mar-2023
     retired: 2026-03-26

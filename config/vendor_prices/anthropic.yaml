@@ -81,6 +81,30 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "Alaviite: 2/10 oli esittelyhinta 31.8.2026 asti ja 'is now the standard price'; suunniteltu nosto 3/15 1.9.2026 'will not occur', joten hinta on ollut 2/10 julkaisusta asti"
+  - model_id: claude-opus-5-6
+    input: 4
+    output: 20
+    launch: true
+    source: https://platform.claude.com/docs/en/about-claude/pricing
+    status: verified
+    checked: 2026-12-23
+    note: "Hinnasto: Claude Opus 5.6 '$4 / MTok' base input, '$20 / MTok' output, 1M konteksti samaan hintaan. Tiedote 2026-12-21: 'available at the same price' kuin Opus 5.5"
+  - model_id: claude-sonnet-5-6
+    input: 2
+    output: 10
+    launch: true
+    source: https://platform.claude.com/docs/en/about-claude/pricing
+    status: verified
+    checked: 2026-12-23
+    note: "Hinnasto: Claude Sonnet 5.6 '$2 / MTok' base input, '$10 / MTok' output, 1M konteksti samaan hintaan; julkaistu 2026-12-21, joten hinta on julkaisuhinta"
+  - model_id: claude-opus-4-8
+    input: 5
+    output: 25
+    valid_from: 2026-12-23
+    source: https://platform.claude.com/docs/en/about-claude/pricing
+    status: verified
+    checked: 2026-12-23
+    note: "Hinnasto: Claude Opus 4.8 '$5 / MTok' base input, '$25 / MTok' output; alkupäivä = havaintopäivä"
 retirements:
   - model_id: claude-3-haiku
     retired: 2026-04-20

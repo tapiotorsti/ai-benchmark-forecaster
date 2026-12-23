@@ -46,3 +46,11 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "muse-wonder-1.0 (Model API) $4.00 / $20.00 tallenteessa 2026-10-14 (julkaisu 2026-10-12) ja 2026-12-18. Luettu arkistosivun kuvakaappauksesta"
+  - model_id: muse-spark-1-1
+    input: 1.25
+    output: 4.25
+    valid_from: 2026-12-23
+    source: https://dev.meta.ai/docs/pricing
+    status: verified
+    checked: 2026-12-23
+    note: "muse-spark-1.1, Standard mode (per 1M tokens): Input $1.25, Output $4.25; alkupäivä = havaintopäivä"
