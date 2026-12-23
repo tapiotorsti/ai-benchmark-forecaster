@@ -42,9 +42,10 @@ class ParamCovariance:
 
 
 def cluster_covariance(
-    obs: pl.DataFrame, res: IRTResult, domains: dict[str, str]
+    obs: pl.DataFrame, res: IRTResult, domains: dict[str, str], *, power: float = 1.0
 ) -> ParamCovariance | None:
-    """obs: sovituksen havainnot. None, jos tapausta ei tueta: lineaarinen jälkiankkurointi
+    """obs: sovituksen havainnot. power: vipuarvokorjauksen (I − H_gg) eksponentti, 1 = CR3 ja
+    0.5 = CR2 (θ-SE:n validointi). None, jos tapausta ei tueta: lineaarinen jälkiankkurointi
     (muunnoksen epävarmuus puuttuisi), kiinteät osiot, liian suuri ongelma tai Hessian, joka ei ole
     positiividefiniitti (varoitus; vertailu ei saa estää θ:n tallennusta)."""
     cfg = res.config
@@ -82,7 +83,7 @@ def cluster_covariance(
         ev, q = torch.linalg.eigh(
             torch.eye(len(rows), dtype=torch.float64) - _sym(xg @ h_inv @ xg.T)
         )
-        s = xg.T @ (q @ ((q.T @ e[rows]) / ev.clamp(min=MIN_EIGENVALUE)))
+        s = xg.T @ (q @ ((q.T @ e[rows]) / ev.clamp(min=MIN_EIGENVALUE) ** power))
         meat += torch.outer(s, s)
     full = _sym(h_inv @ meat @ h_inv).numpy()
 
@@ -97,6 +98,22 @@ def cluster_covariance(
     da = torch.sigmoid(a_raw).numpy()  # d softplus(ã)/dã
     items = np.column_stack([full[kb, kb], full[ka, ka] * da**2, full[kb, ka] * da])
     return ParamCovariance(cov, items)
+
+
+def clustered_theta_se(hc3: np.ndarray, cov: ParamCovariance) -> np.ndarray:
+    """θ-keskivirhe, joka ottaa huomioon saman osa-alueen tulosten yhteisen poikkeaman
+    (menetelmäversion 2 ehdokas; hylättiin ennusteisiin 2026-12-23, ei käytössä tuotannossa).
+    Varovainen: simuloitu 80 %:n välin kattavuus 0.84–0.87, kun riippuvuus vastaa dataa.
+
+    hc3: sovituksen θ-SE (`IRTResult.theta_se`) samassa mallijärjestyksessä. Useamman osa-alueen
+    malleille CR3. Yhden osa-alueen malleille CR3:a ei voi laskea, joten HC3 kerrotaan muiden
+    mallien mediaanisuhteella CR3/HC3. Kiinteiden ankkurien SE on 0."""
+    cr3 = np.sqrt(np.diag(cov.theta))  # NaN = yhden osa-alueen malli
+    known = np.isfinite(cr3)
+    ok = known & (hc3 > 0)
+    if not ok.any():
+        raise ValueError("Yhdelläkään mallilla ei ole tuloksia kahdelta osa-alueelta")
+    return np.where(known, cr3, hc3 * float(np.median(cr3[ok] / hc3[ok])))
 
 
 def _sym(m: torch.Tensor) -> torch.Tensor:

@@ -18,7 +18,7 @@ from forecaster.models.comparison import (
     rank_intervals,
     tiers,
 )
-from forecaster.models.covariance import cluster_covariance
+from forecaster.models.covariance import ParamCovariance, cluster_covariance, clustered_theta_se
 from forecaster.models.irt_engine import IRTConfig, _Problem, fit_irt
 from forecaster.models.pipeline import run_fit
 from forecaster.models.synthetic import SyntheticSpec, generate
@@ -237,6 +237,36 @@ def test_singleton_clusters_reduce_to_hc3(fitted):
     single = cluster_covariance(d.obs, res, {b: b for b in res.benchmark_ids})
     np.testing.assert_allclose(np.sqrt(np.diag(single.theta)), res.theta_se, rtol=1e-6)
     assert not np.allclose(single.theta, cov.theta, rtol=0.01)
+
+
+def test_clustered_theta_se():
+    """Menetelmäversion 2 ehdokas: CR3, yhden osa-alueen mallilla HC3 × mediaanisuhde."""
+    cr3 = np.array([0.0, 0.2, 0.6, 0.6, np.nan])  # ensimmäinen on ankkuri
+    hc3 = np.array([0.0, 0.2, 0.2, 0.4, 0.5])
+    cov = ParamCovariance(np.diag(cr3**2), np.zeros((0, 3)))
+    np.testing.assert_allclose(clustered_theta_se(hc3, cov), [0.0, 0.2, 0.6, 0.6, 0.75])
+    none = ParamCovariance(np.diag([0.0, np.nan]), np.zeros((0, 3)))
+    with pytest.raises(ValueError, match="kahdelta osa-alueelta"):
+        clustered_theta_se(np.array([0.0, 0.3]), none)
+
+
+def test_covariance_power(fitted):
+    """Yhden havainnon ryppäillä jäännös jaetaan luvulla (1 − h)^power (suljettu muoto)."""
+    d, res, _, _ = fitted
+    prob = _Problem(d.obs, res.config.anchors, res.config)
+    a = torch.tensor(res.a)
+    p = torch.cat([torch.tensor(res.theta)[prob.free_idx], torch.tensor(res.b), a.expm1().log()])
+    h_inv = torch.linalg.inv(torch.autograd.functional.hessian(prob.loss, p))
+    mu = prob.mean(p)
+    w = torch.sqrt(prob.w / (mu * (1 - mu)))
+    x = torch.autograd.functional.jacobian(prob.mean, p) * w[:, None]
+    lev = (x @ h_inv * x).sum(1).clamp(max=0.99)
+    own = {b: b for b in res.benchmark_ids}
+    for power in (0.5, 1.0):
+        s = (x @ h_inv) * ((prob.y - mu) * w / (1 - lev) ** power)[:, None]
+        want = (s**2).sum(0)[: prob.nf].numpy()
+        got = np.diag(cluster_covariance(d.obs, res, own, power=power).theta)
+        np.testing.assert_allclose(got[prob.free_idx.numpy()], want, rtol=1e-6)
 
 
 @pytest.mark.slow
