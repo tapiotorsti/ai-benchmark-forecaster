@@ -354,12 +354,24 @@ class VendorMismatchCheck(_Strict):
     note: str = Field(min_length=1)
 
 
+class VendorHostCheck(_Strict):
+    """Avoin malli, jolle on vain valmistajan hinta: tarkistettu, ettei kirjattavilla
+    isännillä ole hintaa mallille (`checked`). Mallia käsitellään avoimena, joten muiden
+    lähteiden halvempi hinta menee oman edelle. Varoitus open_without_host vaikenee, kunnes
+    kuittaus on yli STALE_DAYS päivää vanha."""
+
+    model_id: str = Field(min_length=1)
+    checked: date
+    note: str = Field(min_length=1)
+
+
 class VendorPricesFile(_Strict):
     provider: str = Field(min_length=1)
     prices: list[VendorPrice] = Field(default_factory=list)
     retirements: list[VendorRetirement] = Field(default_factory=list)
     gap_checks: list[VendorGapCheck] = Field(default_factory=list)
     mismatch_checks: list[VendorMismatchCheck] = Field(default_factory=list)
+    host_checks: list[VendorHostCheck] = Field(default_factory=list)
 
 
 def load_vendor_prices(paths: Paths | None = None) -> list[VendorPricesFile]:

@@ -497,17 +497,20 @@ with st.expander(tr("Mitkä palveluntarjoajat ovat mukana?", "Which providers ar
             """
 - **Suljetut mallit** (esim. Claude, GPT, Gemini): valmistajan oman rajapinnan listahinta.
 - **Avoimet mallit** (esim. DeepSeek, Kimi, GLM): halvin hinta, jonka olemme kirjanneet
-  valmistajalta, DeepInfralta, Together AI:lta tai Fireworks AI:lta. Kaikkien hintaa ei ole
-  kirjattu jokaiselle mallille.
-- **Eivät mukana:** pilvipalvelut (Amazon Bedrock, Google Vertex AI, Microsoft Azure),
-  välittäjät kuten OpenRouter ja oma palvelin. Jos ostat niiltä, syötä oma hintasi.
+  valmistajalta, DeepInfralta, Together AI:lta, Fireworks AI:lta tai Alibaba Cloudilta.
+  Kaikkien hintaa ei ole kirjattu jokaiselle mallille.
+- **Eivät mukana:** muiden valmistajien mallien hinnat Amazon Bedrockissa, Google Vertex AI:ssa ja
+  Microsoft Azuressa, välittäjät kuten OpenRouter ja oma palvelin. Jos ostat niiltä, syötä oma
+  hintasi.
 """,
             """
 - **Closed models** (e.g. Claude, GPT, Gemini): the list price of the maker's own API.
 - **Open models** (e.g. DeepSeek, Kimi, GLM): the lowest price we have recorded from the maker,
-  DeepInfra, Together AI or Fireworks AI. Not every provider's price is recorded for every model.
-- **Not included:** cloud platforms (Amazon Bedrock, Google Vertex AI, Microsoft Azure),
-  resellers such as OpenRouter, and your own server. If you buy from them, enter your own price.
+  DeepInfra, Together AI, Fireworks AI or Alibaba Cloud. Not every provider's price is recorded
+  for every model.
+- **Not included:** prices of other makers' models on Amazon Bedrock, Google Vertex AI and Microsoft
+  Azure, resellers such as OpenRouter, and your own server. If you buy from them, enter your own
+  price.
 """,
         )
     )
@@ -543,6 +546,7 @@ with st.expander(tr("Mitä tämä ei kerro", "What this does not tell you")):
 - **Pitkät kehotteet:** osa valmistajista veloittaa pitkistä kehotteista enemmän. Laskelma käyttää
   lyhyiden kehotteiden hintaa.
 - **Hinnat:** listahintoja ilman välimuisti-, erä- tai sopimusalennuksia ja ilman arvonlisäveroa.
+  Jos hinta vaihtelee kellonajan mukaan (esim. DeepSeek), käytämme kalliimman ajan hintaa.
   Kaikilla malleilla ei ole hintaa kannassamme.
 """,
             """
@@ -554,8 +558,9 @@ with st.expander(tr("Mitä tämä ei kerro", "What this does not tell you")):
 - **Other properties:** speed, context length, privacy and hosting location are missing.
 - **Long prompts:** some makers charge more for long prompts. The calculation uses the price for
   short prompts.
-- **Prices:** list prices without caching, batch or contract discounts, and without VAT. Not
-  every model has a price in our collection.
+- **Prices:** list prices without caching, batch or contract discounts, and without VAT.
+  Where the price depends on the time of day (e.g. DeepSeek), we use the peak price. Not every
+  model has a price in our collection.
 """,
         )
     )

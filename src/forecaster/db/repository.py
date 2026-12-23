@@ -21,8 +21,9 @@ from forecaster.config import BenchmarkConfig
 from forecaster.db.models import AliasRow, EvaluationRow, ModelRow, PriceRow
 
 SCHEMA_VERSION = 5
-# Oman hintakannan lähteet: suljetut mallit ('vendor', ohittaa muut) ja avoimet mallit, joilla
-# on nimettyjä isäntiä ('vendor_open', halvempi omasta ja muista; ks. get_price_at_dates).
+# Oman hintakannan lähteet: suljetut mallit ('vendor', ohittaa muut) ja avoimet mallit
+# (isäntärivi tai host_checks-kuittaus; 'vendor_open', halvempi omasta ja muista; ks.
+# get_price_at_dates).
 OWN_PRICE_SOURCES = ("vendor", "vendor_open")
 # Versiot, joista päivitys onnistuu ajamalla schema.sql uudelleen (vain uusia tauluja,
 # kaikki IF NOT EXISTS). 1 → 2: ingest_unknown_names. 2 → 3: pipeline_runs.
@@ -621,8 +622,9 @@ class Repository:
         - 'vendor' (suljetut mallit) ohittaa muut lähteet mallin ensimmäisestä omasta
           valid_from-päivästä alkaen; sitä vanhemmat kuukaudet tulevat muista lähteistä (pelkkä
           nykyhinta ei pyyhi historiaa);
-        - 'vendor_open' (avoimet mallit, joilla on nimettyjä isäntiä) ei ohita muita: kunakin
-          päivänä halvempi sen voimassa olevasta hinnasta ja muiden lähteiden voimassa olevasta
+        - 'vendor_open' (avoimet mallit: isäntärivi tai host_checks-kuittaus) ei ohita muita:
+          kunakin päivänä halvempi sen voimassa olevasta hinnasta ja muiden lähteiden voimassa
+          olevasta
           hinnasta, joten rajattu isäntäjoukko voi vain laskea sarjaa tai täyttää kuukaudet,
           joilta muilla lähteillä ei ole hintaa. 'openrouter_backfill' (myöhemmin havaittu
           nykyhinta siirrettynä julkaisupäivään) ei kilpaile päivätyn oman hinnan kanssa,

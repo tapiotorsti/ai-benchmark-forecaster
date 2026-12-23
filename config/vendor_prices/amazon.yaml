@@ -1,0 +1,17 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+provider: Amazon
+prices:
+  - model_id: amazon-ergo
+    input: 1
+    output: 3
+    valid_from: 2026-12-23
+    source: https://aws.amazon.com/products/ergo/pricing/
+    status: verified
+    checked: 2026-12-23
+    note: "Amazon Ergo (avoimet painot), Bedrock, Standard, Global Cross-region Inference: input $1.00, output $3.00; US cross-region 1.10/3.30; alkupäivä = havaintopäivä"
+host_checks:
+  - model_id: amazon-ergo
+    checked: 2026-12-23
+    note: "Ei hintaa DeepInfran, Together AI:n, Fireworks AI:n eikä Alibaba Cloudin hinnastossa"

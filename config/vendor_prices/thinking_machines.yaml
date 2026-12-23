@@ -12,4 +12,5 @@ prices:
     checked: 2026-12-18
     note: "Tinker Serving (Beta), thinkingmachines/Inkling-2-Mini; alkupäivä = havaintopäivä"
 # Inkling-Small on avoimen painon malli (Epochin metatiedot), joten sille kirjataan hinta vasta,
-# kun myös isäntähinta (DeepInfra, Together, Fireworks) löytyy; Tinker Serving 0.30/1.20 (2026-12-18).
+# kun isäntähinta (DeepInfra, Together AI, Fireworks AI, Alibaba Cloud) löytyy tai on kuitattu, ettei
+# sitä ole (host_checks); Tinker Serving 0.30/1.20 (2026-12-18).

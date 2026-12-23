@@ -1,0 +1,107 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+# Isäntä: Alibaba Cloud Model Studio, alue International (Singapore). Vakiotaso = peak-hinta kuten
+# DeepSeekin omassa hinnastossa. deepseek-v4-pro (2.40/4.80) jätetty pois: vanha malli,
+# jolle ei ole muita rivejä omassa hintakannassa. Alibaban omat Qwen-mallit ovat tiedostossa alibaba_zai.yaml.
+provider: Alibaba Cloud (avoimet mallit)
+prices:
+  - model_id: kimi-k2-7-code
+    input: 0.95
+    output: 4
+    valid_from: 2026-12-23
+    host: Alibaba Cloud
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-23
+    note: "International (Singapore): kimi-k2.7-code '$0.95 | $4'; alkupäivä = havaintopäivä"
+  - model_id: kimi-k3
+    input: 3
+    output: 15
+    valid_from: 2026-12-23
+    host: Alibaba Cloud
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-23
+    note: "International (Singapore): kimi-k3 '$3 | $15'; alkupäivä = havaintopäivä"
+  - model_id: kimi-k3-1-pro
+    input: 2
+    output: 10
+    valid_from: 2026-12-23
+    host: Alibaba Cloud
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-23
+    note: "International (Singapore): kimi-k3.1-pro '$2', '$10'; alkupäivä = havaintopäivä"
+  - model_id: glm-5-1
+    input: 1.40
+    output: 4.40
+    valid_from: 2026-12-23
+    host: Alibaba Cloud
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-23
+    note: "International (Singapore): glm-5.1 '$1.400 | $4.400', syöte enintään 200K; alkupäivä = havaintopäivä"
+  - model_id: glm-5-2
+    input: 1.40
+    output: 4.40
+    valid_from: 2026-12-23
+    host: Alibaba Cloud
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-23
+    note: "International (Singapore): glm-5.2 '$1.400 | $4.400'; alkupäivä = havaintopäivä"
+  - model_id: glm-5-3
+    input: 1.40
+    output: 4.40
+    valid_from: 2026-12-23
+    host: Alibaba Cloud
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-23
+    note: "International (Singapore): glm-5.3 '$1.400 | $4.400'; alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-pro-0813
+    input: 1.32
+    output: 3.96
+    valid_from: 2026-12-23
+    host: Alibaba Cloud
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-23
+    note: "International (Singapore): deepseek-v4-pro-0813, peak; off-peak 0.66/1.98; alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-flash-0731
+    input: 0.44
+    output: 1.32
+    valid_from: 2026-12-23
+    host: Alibaba Cloud
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-23
+    note: "International (Singapore): deepseek-v4-flash-0731, peak; off-peak 0.22/0.66; alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash
+    input: 0.30
+    output: 1.20
+    valid_from: 2026-12-23
+    host: Alibaba Cloud
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-23
+    note: "International (Singapore): deepseek-v4.1-flash, peak; off-peak 0.15/0.60; alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash-1017
+    input: 0.30
+    output: 1.20
+    valid_from: 2026-12-23
+    host: Alibaba Cloud
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-23
+    note: "International (Singapore): deepseek-v4.1-flash-1017, peak; off-peak 0.15/0.60; alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash-1214
+    input: 0.30
+    output: 1.20
+    valid_from: 2026-12-23
+    host: Alibaba Cloud
+    source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    status: verified
+    checked: 2026-12-23
+    note: "International (Singapore): deepseek-v4.1-flash-1214, peak; off-peak 0.15/0.60; alkupäivä = havaintopäivä"

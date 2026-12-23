@@ -363,6 +363,38 @@ def test_open_price_gap_and_open_weights_note(env, tmp_path):  # noqa: F811
     assert has_gap(date(2026, 7, 2))
 
 
+def test_host_check_allows_maker_price_for_open_model(env, tmp_path):  # noqa: F811
+    """Kuittaus (host_checks): avoin malli pelkällä valmistajan hinnalla. Lähde on vendor_open
+    (halvempi muu hinta menee edelle, testataan erikseen); varoitus palaa, kun kuittaus vanhenee."""
+    paths, repo = env
+    run_epoch(env)
+    repo._run("UPDATE models SET is_open_weights = (model_id = 'model-a')")
+    src = tmp_path / "hc"
+    src.mkdir()
+    prices = (
+        "provider: Maker\nprices:\n"
+        "  - {model_id: model-a, input: 1, output: 1, valid_from: 2026-06-01,"
+        " source: 'https://example.com/a', status: verified, checked: 2026-06-01}\n"
+    )
+    check = "host_checks:\n  - {model_id: model-a, checked: 2026-06-01, note: ei isäntiä}\n"
+
+    def sources() -> list[str]:
+        vendor_prices.ingest(repo, paths)
+        return [s for (s,) in repo._run("SELECT source_name FROM model_prices")]
+
+    def warns(today: date) -> bool:
+        alerts = vendor_prices.maintenance_alerts(repo, paths, today)
+        return any(c == "open_without_host" for _, c, _ in alerts)
+
+    (src / "a.yaml").write_text(prices, encoding="utf-8")
+    _install(paths, src)
+    assert sources() == ["vendor"] and warns(date(2026, 6, 2))
+    (src / "a.yaml").write_text(prices + check, encoding="utf-8")
+    _install(paths, src)
+    assert sources() == ["vendor_open"] and not warns(date(2026, 6, 2))
+    assert warns(date(2026, 9, 15))  # yli STALE_DAYS
+
+
 def test_mismatch_checks_silence_reviewed_mismatch(env, tmp_path):  # noqa: F811
     """Kuitattu poikkeama (mismatch_checks) vaikenee; suunnan kääntyminen tai vanhentunut
     kuittaus tuo sen takaisin."""
