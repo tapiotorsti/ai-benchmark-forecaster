@@ -17,6 +17,28 @@ import numpy as np
 from scipy.special import ndtr
 
 
+def cautious_theta_se(
+    model_ids: list[str], hc3: np.ndarray, cov: tuple[list[str], np.ndarray] | None
+) -> np.ndarray | None:
+    """Varovainen θ-keskivirhe näytettäväksi (ei käytössä ennusteissa, ks. menetelmäversio 2).
+
+    Ottaa huomioon, että mallin tulokset saman osa-alueen testeillä poikkeavat yhdessä.
+    hc3: ajon `theta_se` järjestyksessä model_ids. cov: tallennettu CR3-kovarianssi
+    (`Repository.get_theta_covariance`), NaN yhden osa-alueen malleilla. Niille CR3:a ei voi
+    laskea, joten HC3 kerrotaan muiden mallien mediaanisuhteella CR3/HC3. None, jos
+    kovarianssi puuttuu tai ei vastaa ajoa. Simuloitu 80 %:n välin kattavuus on 0.84–0.87, kun
+    riippuvuus vastaa dataa, HC3:n 0.74–0.75 (scripts/validate_theta_se.py)."""
+    if cov is None or set(cov[0]) != set(model_ids):
+        return None
+    var = dict(zip(cov[0], np.diag(cov[1]), strict=True))
+    cr3 = np.sqrt([var[m] for m in model_ids])
+    known = np.isfinite(cr3)
+    ok = known & (hc3 > 0)
+    if not ok.any():
+        return None
+    return np.where(known, cr3, hc3 * float(np.median(cr3[ok] / hc3[ok])))
+
+
 def difference_se(cov: np.ndarray) -> np.ndarray:
     """Parittaisten erotusten keskivirheet (N × N)."""
     v = np.diag(cov)

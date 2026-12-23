@@ -12,7 +12,7 @@ import numpy as np
 import polars as pl
 
 from forecaster.config import ForecastFile
-from forecaster.models.comparison import Comparison, compare_models
+from forecaster.models.comparison import Comparison, cautious_theta_se, compare_models
 from forecaster.models.forecaster import (
     ForecastConfig,
     add_months,
@@ -388,6 +388,18 @@ def comparison(
     cmp = compare_models(ids, th, c, ff.comparison_level, ff.max_theta_se, ff.seed)
     fixed = frozenset(m for m, v in zip(ids, var, strict=True) if v == 0)
     return ComparisonView(cmp, int((~finite).sum()), int(finite.sum()) - len(cmp.model_ids), fixed)
+
+
+def with_cautious_se(
+    models: pl.DataFrame, cov: tuple[list[str], np.ndarray] | None, converged: bool | None
+) -> tuple[pl.DataFrame, bool]:
+    """Sarake shown_se = varovainen keskivirhe. Jos sitä ei voi laskea, ennusteen käyttämä
+    theta_se ja False. theta_se säilyy, koska se ratkaisee, onko malli ennusteessa (A18)."""
+    hc3 = models["theta_se"].cast(pl.Float64).fill_null(np.nan).to_numpy()
+    se = cautious_theta_se(models["model_id"].to_list(), hc3, cov) if converged else None
+    if se is None:
+        return models.with_columns(shown_se=pl.col("theta_se")), False
+    return models.with_columns(shown_se=pl.Series(se).fill_nan(None)), True
 
 
 def with_comparison(

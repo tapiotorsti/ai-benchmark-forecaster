@@ -409,6 +409,9 @@ def test_models_page_shows_tiers_and_excluded_counts(project, tmp_path, monkeypa
     monkeypatch.setenv("FORECASTER_ROOT", str(root))
     at = _models_page()
     df = at.dataframe[0].value
+    # Taulukossa on varovainen SE: CR3 = 0.2, yhdellä mallilla 2, ja ennusteen SE eri
+    se = df["shown_se"].round(6)
+    assert (se == 0.2).sum() >= len(ids) - 3 and (se == 2.0).sum() == 1 and se.notna().all()
     n = len(ids) - 3
     assert df["tier"].notna().sum() == df["rank"].notna().sum() == n
     text = " ".join(c.value for c in at.caption)
@@ -451,7 +454,12 @@ def test_models_page_without_comparison(project, tmp_path, monkeypatch, case):
     r.close()
     monkeypatch.setenv("FORECASTER_ROOT", str(root))
     at = _models_page()
-    assert at.dataframe[0].value["tier"].isna().all()
+    df = at.dataframe[0].value
+    assert df["tier"].isna().all()
+    with Repository.connect(root / "data" / "benchmark.duckdb", read_only=True) as r:
+        want = r.get_models_overview(project["run_id"])["theta_se"].to_list()
+    assert df["shown_se"].tolist() == pytest.approx(want)  # ilman kovarianssia ennusteen SE
+    assert not any("SE on varovainen" in c.value for c in at.caption)
     assert any("Ryhmiä ja sijavälejä ei näytetä" in c.value for c in at.caption)
     assert not any(s.value == "Kahden mallin ero" for s in at.subheader)
 

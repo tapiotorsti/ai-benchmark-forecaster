@@ -12,13 +12,14 @@ from forecaster.config import ForecastFile, load_forecast
 from forecaster.db.repository import Repository
 from forecaster.models import covariance
 from forecaster.models.comparison import (
+    cautious_theta_se,
     compare_models,
     difference_se,
     pairwise_prob,
     rank_intervals,
     tiers,
 )
-from forecaster.models.covariance import ParamCovariance, cluster_covariance, clustered_theta_se
+from forecaster.models.covariance import cluster_covariance
 from forecaster.models.irt_engine import IRTConfig, _Problem, fit_irt
 from forecaster.models.pipeline import run_fit
 from forecaster.models.synthetic import SyntheticSpec, generate
@@ -239,15 +240,17 @@ def test_singleton_clusters_reduce_to_hc3(fitted):
     assert not np.allclose(single.theta, cov.theta, rtol=0.01)
 
 
-def test_clustered_theta_se():
-    """Menetelmäversion 2 ehdokas: CR3, yhden osa-alueen mallilla HC3 × mediaanisuhde."""
-    cr3 = np.array([0.0, 0.2, 0.6, 0.6, np.nan])  # ensimmäinen on ankkuri
+def test_cautious_theta_se():
+    """CR3 tunnisteen mukaan kohdistettuna; yhden osa-alueen mallilla HC3 × mediaanisuhde."""
+    ids = ["anchor", "a", "b", "c", "single"]
     hc3 = np.array([0.0, 0.2, 0.2, 0.4, 0.5])
-    cov = ParamCovariance(np.diag(cr3**2), np.zeros((0, 3)))
-    np.testing.assert_allclose(clustered_theta_se(hc3, cov), [0.0, 0.2, 0.6, 0.6, 0.75])
-    none = ParamCovariance(np.diag([0.0, np.nan]), np.zeros((0, 3)))
-    with pytest.raises(ValueError, match="kahdelta osa-alueelta"):
-        clustered_theta_se(np.array([0.0, 0.3]), none)
+    cr3 = np.array([0.0, 0.2, 0.6, 0.6, np.nan])
+    cov = (ids[::-1], np.diag(cr3[::-1] ** 2))  # eri järjestys kuin ajossa
+    np.testing.assert_allclose(cautious_theta_se(ids, hc3, cov), [0.0, 0.2, 0.6, 0.6, 0.75])
+    assert cautious_theta_se(ids, hc3, None) is None
+    assert cautious_theta_se(ids[:4], hc3[:4], cov) is None  # toisen ajon kovarianssi
+    only = (["anchor", "single"], np.diag([0.0, np.nan]))
+    assert cautious_theta_se(["anchor", "single"], hc3[[0, 4]], only) is None
 
 
 def test_covariance_power(fitted):

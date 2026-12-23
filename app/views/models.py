@@ -14,9 +14,8 @@ token = ui.require_db()
 run_id = ui.overall_run(token)
 max_se = ui.forecast_file().max_theta_se
 # 2.4: heikosti määrätyt mallit merkitään (sensurointi ei auttaisi: SE johtuu vähistä tuloksista)
-models = ui.models(token, run_id, "overall").with_columns(
-    uncertain=pl.col("theta_se").fill_null(0.0) > max_se
-)
+models, cautious = ui.models_with_cautious_se(token, run_id)
+models = models.with_columns(uncertain=pl.col("theta_se").fill_null(0.0) > max_se)
 cmp = ui.comparison(token, run_id)
 models = data.with_comparison(
     models, cmp, ui.observations(token, exclude_outliers=True), ui.benchmark_params(token, run_id)
@@ -38,7 +37,7 @@ ui.table(
         "provider",
         "release_date",
         "theta",
-        "theta_se",
+        "shown_se",
         "tier",
         "rank",
         "uncertain",
@@ -46,7 +45,7 @@ ui.table(
         "n_domains",
         "is_open_weights",
     ),
-    ["display_name", "theta", "theta_se", "tier", "rank"],
+    ["display_name", "theta", "shown_se", "tier", "rank"],
     "models",
     alt=tr("Mallien kyvykkyys ja keskivirhe", "Model capability and standard error"),
     height=360,
@@ -58,8 +57,11 @@ ui.table(
         "theta": st.column_config.NumberColumn(
             "θ", format="%.2f", help=term("theta"), width="small"
         ),
-        "theta_se": st.column_config.NumberColumn(
-            "SE", format="%.2f", help=term("theta_se"), width="small"
+        "shown_se": st.column_config.NumberColumn(
+            "SE",
+            format="%.2f",
+            help=term("cautious_se" if cautious else "theta_se"),
+            width="small",
         ),
         "tier": st.column_config.NumberColumn(tr("Ryhmä", "Tier"), help=term("tier")),
         "rank": st.column_config.TextColumn(
@@ -79,11 +81,20 @@ n_unc = int(models["uncertain"].sum())
 st.caption(
     tr(
         f"{shown.height} / {models.height} mallia, järjestetty θ:n mukaan. "
-        f"Epävarmoja (SE > {max_se:g}): {n_unc}.",
+        f"Pois ennusteista jätettyjä (ennusteen oma SE > {max_se:g}): {n_unc}.",
         f"{shown.height} / {models.height} models, sorted by θ. "
-        f"Uncertain (SE > {max_se:g}): {n_unc}.",
+        f"Left out of the forecasts (the forecast's own SE > {max_se:g}): {n_unc}.",
     )
 )
+if cautious:
+    st.caption(
+        tr(
+            "SE on varovainen arvio: siinä on mukana saman osa-alueen testien yhteinen poikkeama. "
+            "Ennuste käyttää toista, yleensä pienempää keskivirhettä.",
+            "SE is a cautious estimate: it includes the deviation shared by tests in the same "
+            "domain. The forecast uses a different, usually smaller standard error.",
+        )
+    )
 if cmp is None:
     st.caption(
         tr(
@@ -154,17 +165,18 @@ if row["uncertain"]:
     n_obs = int(detail["y_obs"].is_not_null().sum())
     st.warning(
         tr(
-            f"θ on heikosti määrätty (SE {row['theta_se']:.2f} > {max_se:g}). Mallilla on "
-            f"{n_obs} tulosta, joten θ:n arvoa ja järjestystä muihin malleihin ei kannata "
-            "tulkita tarkasti. Malli on jätetty pois ennusteista (A18).",
-            f"θ is poorly determined (SE {row['theta_se']:.2f} > {max_se:g}). The model has "
-            f"{n_obs} results, so its θ and its order relative to other models should not be "
-            "read precisely. The model is left out of the forecasts (A18).",
+            f"θ on heikosti määrätty (ennusteen oma SE {row['theta_se']:.2f} > {max_se:g}). "
+            f"Mallilla on {n_obs} tulosta, joten θ:n arvoa ja järjestystä muihin malleihin "
+            "ei kannata tulkita tarkasti. Malli on jätetty pois ennusteista (A18).",
+            f"θ is poorly determined (the forecast's own SE {row['theta_se']:.2f} > "
+            f"{max_se:g}). The model has {n_obs} results, so its θ and its order "
+            "relative to other models should not be read precisely. "
+            "The model is left out of the forecasts (A18).",
         ),
         title=tr("Epävarma kyvykkyys", "Uncertain capability"),
     )
 grid = ui.metrics_grid()
-se_text = f"SE {row['theta_se']:.2f}. " if row["theta_se"] else ""
+se_text = f"SE {row['shown_se']:.2f}. " if row["shown_se"] else ""
 grid.metric("θ", f"{row['theta']:.2f}", help=se_text + term("theta"))
 grid.metric(
     tr("Havaittuja benchmarkeja", "Observed benchmarks"), int(detail["y_obs"].is_not_null().sum())
@@ -218,9 +230,10 @@ elif results:
     st.caption(
         tr(
             "Ennusteväli lasketaan vain malleille, jotka on julkaistu enintään 12 kk sitten ja "
-            f"joiden SE on enintään {max_se:g}, ja vain testeille, joista tulos puuttuu.",
-            "A forecast interval is computed only for models released in the past 12 months with "
-            f"an SE of at most {max_se:g}, and only for tests without a result.",
+            f"joiden ennusteessa käytettävä SE on enintään {max_se:g}, ja vain "
+            "testeille, joista tulos puuttuu.",
+            "A forecast interval is computed only for models released in the past 12 months whose "
+            f"SE in the forecast is at most {max_se:g}, and only for tests without a result.",
         )
     )
 with st.expander(tr("Taulukko", "Table")):

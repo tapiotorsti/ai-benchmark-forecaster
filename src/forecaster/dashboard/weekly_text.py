@@ -233,6 +233,14 @@ def note(r: dict, lang: str) -> str:
         f"{HORIZON_MONTHS} months, not a certain prediction. A new model is one that "
         "entered the calculation this week; it may have been released earlier.",
     )
+    if r.get("cautious_se"):
+        text += tr(
+            lang,
+            " Keskivirhe on varovainen arvio; ennuste käyttää toista, yleensä pienempää "
+            "keskivirhettä, ja sijoitukseen otetaan mallit, joilla se on riittävän pieni.",
+            " The standard error is a cautious estimate; the forecast uses a different, usually "
+            "smaller one, and models are ranked if that one is small enough.",
+        )
     if len(set(r["method_versions"])) > 1:
         text += tr(
             lang,

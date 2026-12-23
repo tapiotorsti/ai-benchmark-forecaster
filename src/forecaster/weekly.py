@@ -14,6 +14,7 @@ import polars as pl
 
 from forecaster.config import Paths, load_epoch_benchmarks, load_forecast
 from forecaster.db.repository import Repository
+from forecaster.models.comparison import cautious_theta_se
 from forecaster.models.forecast_run import forecast_config
 from forecaster.models.forecaster import (
     METHOD_VERSION,
@@ -128,7 +129,17 @@ def new_results(paths: Paths, repo: Repository, day0: date, day1: date) -> dict 
 
 def _score(model_id: str, scores: pl.DataFrame) -> dict | None:
     row = scores.filter(pl.col("model_id") == model_id)
-    return {"theta": row["theta"][0], "se": row["theta_se"][0]} if row.height else None
+    return {"theta": row["theta"][0], "se": row["shown_se"][0]} if row.height else None
+
+
+def _with_shown_se(repo: Repository, run_id: str, scores: pl.DataFrame) -> tuple:
+    """(scores + shown_se, onko se varovainen arvio). Kovarianssi on vain uusimmalla ajolla, joten
+    vanhemmasta ajosta kootussa katsauksessa näytetään ennusteen keskivirhe."""
+    hc3 = scores["theta_se"].to_numpy()
+    info = repo.get_run_info(run_id)
+    cov = repo.get_theta_covariance(run_id) if info and info["converged"] else None
+    se = cautious_theta_se(scores["model_id"].to_list(), hc3, cov)
+    return scores.with_columns(shown_se=pl.Series(hc3 if se is None else se)), se is not None
 
 
 def _leader(result: dict, scores: pl.DataFrame) -> dict:
@@ -145,11 +156,12 @@ def build_review(
     r0, r1 = first["result"], last["result"]
     day0, day1 = _day(r0["as_of"]), _day(r1["as_of"])
 
-    def scores(row: dict, day: date) -> pl.DataFrame:
-        s = repo.get_capability_with_dates(row["irt_run_id"])
-        return s.filter(pl.col("release_date") <= day)
+    def scores(row: dict, day: date) -> tuple[pl.DataFrame, bool]:
+        run_id = row["irt_run_id"]
+        s, is_cautious = _with_shown_se(repo, run_id, repo.get_capability_with_dates(run_id))
+        return s.filter(pl.col("release_date") <= day), is_cautious
 
-    all0, all1 = scores(first, day0), scores(last, day1)
+    (all0, _), (all1, cautious) = scores(first, day0), scores(last, day1)
     s0, s1 = (s.filter(pl.col("theta_se") <= ff.max_theta_se) for s in (all0, all1))
     known = set(all0["model_id"])
     results = new_results(paths, repo, day0, day1)
@@ -194,6 +206,7 @@ def build_review(
         # Viikkojen ennusteiden versiot ja versio, jolla muutos laskettiin
         "method_versions": [r0["method_version"], r1["method_version"], METHOD_VERSION],
         "irt_runs": [first["irt_run_id"], last["irt_run_id"]],
+        "cautious_se": cautious,  # puuttuu ennen 2026-12-23 koodatuista katsauksista
         "n_models": [all0.height, all1.height],
         "leader_before": _leader(r0, all0) | {"name": name(r0["frontier_models"][-1])},
         "leader_after": _leader(r1, all1) | {"name": name(r1["frontier_models"][-1])},
@@ -204,7 +217,7 @@ def build_review(
             {"model_id": m, "name": name(m), "provider": names.get(m, ("", ""))[1],
              "release_date": d, "theta": t, "se": se, "rank": rank.get(m),
              "record": m in r1["frontier_models"]}
-            for m, d, t, se in added.select("model_id", "release_date", "theta", "theta_se")
+            for m, d, t, se in added.select("model_id", "release_date", "theta", "shown_se")
             .iter_rows()
         ],
         "results": None if results is None else {k: v for k, v in results.items()
@@ -213,7 +226,7 @@ def build_review(
             {"model_id": m, "name": name(m), "before": a, "after": b, "se": se,
              "n_new_results": counts.get(m, 0)}
             for m, a, b, se in moves.head(MAX_MOVERS)
-            .select("model_id", "theta", "theta_new", "theta_se_new").iter_rows()
+            .select("model_id", "theta", "theta_new", "shown_se_new").iter_rows()
         ],
         "n_moves": moves.height,
         "record_forecasts": [

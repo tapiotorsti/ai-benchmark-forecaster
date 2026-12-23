@@ -55,17 +55,19 @@ def frontier_misses(rows: pl.DataFrame, se: dict[str, float], lang: str) -> list
         if s is not None and r["outside"] <= s:
             text += tr(
                 lang,
-                f" Ohitus on enintään mallin oman arvion keskivirheen ({s:.2f}) kokoinen, "
-                "joten mittausvirhe voi riittää selitykseksi.",
+                f" Ohitus on enintään mallin oman arvion keskivirheen ({s:.2f}, ennusteen "
+                "käyttämä) kokoinen, joten mittausvirhe voi riittää selitykseksi.",
                 f" The miss is no larger than the standard error of the model's own estimate "
-                f"({s:.2f}), so measurement error may be enough to explain it.",
+                f"({s:.2f}, as used by the forecast), so measurement error may be "
+                "enough to explain it.",
             )
         elif s is not None:
             text += tr(
                 lang,
-                f" Ohitus on suurempi kuin mallin oman arvion keskivirhe ({s:.2f}).",
+                f" Ohitus on suurempi kuin mallin oman arvion keskivirhe ({s:.2f}, "
+                "ennusteen käyttämä).",
                 f" The miss is larger than the standard error of the model's own estimate "
-                f"({s:.2f}).",
+                f"({s:.2f}, as used by the forecast).",
             )
         out.append(text)
     return out

@@ -94,6 +94,8 @@ def test_texts_follow_the_numbers():
     assert "1 test-result forecast was resolved, and 1 hit" in body["Resolved forecasts"][0]
     assert "jälkikäteen" not in wt.note(r, "fi") and "vaihtui" not in wt.note(r, "fi")
     assert "vaihtui" in wt.note(review(method_versions=["1", "2", "2"]), "fi")
+    assert "varovainen" not in wt.note(r, "fi")  # vanha katsaus ilman kenttää
+    assert "varovainen arvio" in wt.note(review(cautious_se=True), "fi")
     assert "jälkikäteen" in wt.note(review(retrospective=True), "fi")
     # Pieni muutos kerrotaan ennallaan pysyneenä, eikä sitä eritellä
     same = review(forecast=r["forecast"] | {"p50_after": 7.65}, leader_after=r["leader_before"])
@@ -109,9 +111,17 @@ def test_texts_follow_the_numbers():
 class FakeRepo:
     def __init__(self, scores: dict, results: dict | None):
         self.scores, self.results = scores, results
+        self.converged = True
+        self.cov: dict = {}  # run_id → (model_ids, kovarianssi)
 
     def get_capability_with_dates(self, run_id):
         return self.scores[run_id]
+
+    def get_theta_covariance(self, run_id):
+        return self.cov.get(run_id)
+
+    def get_run_info(self, run_id):
+        return {"converged": self.converged}
 
     def get_latest_result_forecasts(self):
         return self.results
@@ -148,14 +158,25 @@ def test_review_counts_only_own_method_and_fresh_results(monkeypatch):
     scores = {"a": pl.concat([old, unsure]), "b": pl.concat([old, sure, new])}
     hit = {"resolved": "2026-02-08", "p10": 0.1, "y": 0.2, "p90": 0.3}
 
-    def build(created, resolved):
+    def build(created, resolved, cov=None, converged=True):
         res = {"created_at": datetime.fromisoformat(created), "result": {"resolved": resolved}}
-        return weekly.build_review(FakeRepo(scores, res), get_paths(None), history, history[1],
+        repo = FakeRepo(scores, res)
+        repo.cov, repo.converged = cov or {}, converged
+        return weekly.build_review(repo, get_paths(None), history, history[1],
                                    history[2], date(2026, 2, 9))  # fmt: skip
 
     r = build("2026-02-09", [hit, hit | {"resolved": "2026-02-01"}])
     assert r["record_forecasts"] == [{"model_id": "x", "name": "Malli X", "hits": 1, "n": 1}]
     assert r["resolved_tests"] == {"n": 1, "hits": 1} and not r["retrospective"]
+    assert not r["cautious_se"] and r["leader_after"]["se"] == pytest.approx(0.1)
+    # Varovainen SE vaihtaa vain näytettävän luvun: suodatus ja ennuste ennallaan
+    ids = scores["b"]["model_id"].to_list()
+    c = build("2026-02-09", [], {"b": (ids, np.eye(len(ids)) * 4.0)})
+    assert c["cautious_se"] and c["leader_after"]["se"] == pytest.approx(2.0)
+    assert c["new_models"][0]["se"] == pytest.approx(2.0) and c["new_models"][0]["rank"] == 1
+    assert c["forecast"] == r["forecast"]
+    failed = build("2026-02-09", [], {"b": (ids, np.eye(len(ids)))}, converged=False)
+    assert not failed["cautious_se"]
     # SE-rajan alittanut vanha malli ei ole uusi
     assert [m["model_id"] for m in r["new_models"]] == ["x"] and r["leader_was_known"] is False
     # Vanha ajo tai puuttuva ennustekirja: ei tarkistettu (eikä nolla)

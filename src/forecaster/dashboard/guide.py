@@ -18,13 +18,23 @@ TERMS: dict[str, str] = {
     "theta_se": (
         "θ:n keskivirhe. Suuri SE tarkoittaa epävarmaa θ:aa, yleensä koska mallilla on vähän "
         "tuloksia tai ne ovat heikosti erottelevista testeistä. Ennusteista jätetään pois "
-        "mallit, joiden SE ylittää asetuksen max_theta_se (oletuksena 1)."
+        "mallit, joiden SE ylittää asetuksen max_theta_se (oletuksena 1). Tämä on ennusteen "
+        "käyttämä keskivirhe, ja se on simulaation mukaan yleensä liian pieni, koska siinä "
+        "tulokset oletetaan toisistaan riippumattomiksi. Mallit-sivulla on varovaisempi arvio."
+    ),
+    "cautious_se": (
+        "θ:n keskivirhe, jossa on mukana se, että mallin tulokset saman osa-alueen testeillä "
+        "poikkeavat yhdessä. Simulaatiossa, jossa riippuvuus vastasi dataa, θ ± 1.28 × SE sisälsi "
+        "oikean arvon 84–87 %:ssa tapauksista (tavoite 80 %), joten arvio on keskimäärin hieman "
+        "varovainen. Yksittäisellä mallilla se voi olla myös liian pieni. Jos tulokset ovat "
+        "yhdeltä osa-alueelta, arvio perustuu muiden mallien tyypilliseen korjaukseen (mediaani). "
+        "Ennuste käyttää toista, yleensä pienempää keskivirhettä."
     ),
     "uncertain": (
-        "θ on heikosti määrätty (SE suurempi kuin asetus max_theta_se, oletuksena 1). "
-        "Tyypillisesti tuloksia on vähän (useimmiten 3–5) ja ne ovat heikosti erottelevista "
-        "testeistä. Osalla tuloksia on myös arvausrajalla, ja suurin SE on tällainen "
-        "tapaus. Mallit jätetään pois ennusteista."
+        "θ on heikosti määrätty (ennusteen oma SE suurempi kuin asetus max_theta_se, "
+        "oletuksena 1). Tyypillisesti tuloksia on vähän (useimmiten 3–5) ja ne ovat "
+        "heikosti erottelevista testeistä. Osalla tuloksia on myös arvausrajalla, ja suurin "
+        "SE on tällainen tapaus. Mallit jätetään pois ennusteista."
     ),
     "tier": (
         "Ryhmä alkaa sen parhaasta mallista ja jatkuu ensimmäiseen siitä erottuvaan malliin "
@@ -33,7 +43,8 @@ TERMS: dict[str, str] = {
         "erottamattomia, ja saman ryhmän kaksi muuta mallia voivat "
         "erottua toisistaan. Tyhjä: malli ei ole vertailussa, koska sen tulokset ovat yhdeltä "
         "osa-alueelta tai sen CR3-keskivirhe on liian suuri (A38). Raja voi ylittyä myös mallilla, "
-        "jota ei ole merkitty epävarmaksi, koska se merkintä perustuu SE-sarakkeeseen."
+        "jota ei ole merkitty epävarmaksi, koska se merkintä perustuu ennusteen käyttämään "
+        "keskivirheeseen (HC3), ei taulukon SE-sarakkeeseen."
     ),
     "pairwise": (
         "P(θ_i > θ_j) klusterirobustista kovarianssista (A38): saman mallin tulokset samalla "
@@ -234,15 +245,17 @@ PAGE_GUIDES: dict[str, str] = {
   - Vanhan datan testissä menetelmän asetukset valittiin osin saman jakson perusteella.
 """,
     "models": """
-- **Taulukko:** mallien kyvykkyys θ ja sen keskivirhe SE. Älä päättele
-  kahden mallin järjestystä SE:istä, sillä mallien virheet korreloivat ja
-  taulukon SE (HC3) ei ole sama kuin vertailun keskivirhe (CR3).
+- **Taulukko:** mallien kyvykkyys θ ja sen keskivirhe SE (varovainen arvio: CR3, yhden
+  osa-alueen malleilla korjattu HC3; jos sitä ei voi laskea, ennusteen SE). Älä päättele
+  kahden mallin järjestystä SE:istä, sillä mallien virheet korreloivat. Ennuste käyttää toista,
+  yleensä pienempää keskivirhettä (HC3).
 - **Ryhmä ja sijaväli** (A38): ryhmän mallit eivät erotu sen parhaasta mallista. Leveä sijaväli
   tarkoittaa epävarmaa järjestystä. Kärjen ulkopuolella sijavälit ovat simulaation mukaan liian
   kapeita. Tyhjä: malli ei ole vertailussa.
 - **Kahden mallin ero:** todennäköisyys, että toinen malli on kyvykkäämpi, kun mallien virheiden
   korrelaatio otetaan huomioon. Valittavana ovat vain vertailussa olevat mallit.
-- **Epävarma:** mallit, joiden SE ylittää asetuksen `max_theta_se` (oletuksena 1). Niiden θ on
+- **Epävarma:** mallit, joiden ennusteessa käytettävä SE ylittää asetuksen `max_theta_se`
+  (oletuksena 1). Niiden θ on
   heikosti määrätty. Tyypillisesti tuloksia on vain muutama ja ne ovat heikosti erottelevista
   testeistä. Ne jätetään pois ennusteista.
 - **Mallikohtainen näkymä:** havaittu tulos (piste) ja IRT-mallin ennuste (viiva) jokaisessa
@@ -338,10 +351,22 @@ TERMS_EN: dict[str, str] = {
     "theta_se": (
         "Standard error of θ. A large SE means an uncertain θ, usually because the model has few "
         "results or they come from weakly discriminating benchmarks. Models whose SE exceeds the "
-        "setting max_theta_se (1 by default) are left out of the forecasts."
+        "setting max_theta_se (1 by default) are left out of the forecasts. This is the standard "
+        "error the forecast uses, and according to simulation it is usually too small, because it "
+        "assumes the results are independent of each other. The Models page has a "
+        "more cautious estimate."
+    ),
+    "cautious_se": (
+        "Standard error of θ that allows for a model's results on tests in the same domain "
+        "deviating together. In a simulation where the dependence matched the data, θ ± 1.28 × SE "
+        "contained the true value in 84–87 % of cases (target 80 %), so the estimate is slightly "
+        "cautious on average. For an individual model it can also be too small. If the results "
+        "come from a single domain, the estimate relies on the typical (median) correction of the "
+        "other models. The forecast uses a different, usually smaller standard error."
     ),
     "uncertain": (
-        "θ is poorly determined (SE larger than the setting max_theta_se, 1 by default). "
+        "θ is poorly determined (the forecast's own SE is larger than the setting max_theta_se, "
+        "1 by default). "
         "Typically there are few results (most often 3–5) and they come from weakly "
         "discriminating benchmarks. Some also have results at the guessing floor, and the "
         "largest SE is such a case. These models are left out of the forecasts."
@@ -354,7 +379,8 @@ TERMS_EN: dict[str, str] = {
         "be distinguishable from each other. Empty: the model is not in the comparison because "
         "its results come from a single domain or its CR3 standard error is too large (A38). "
         "The limit can also be exceeded by a model that is not marked uncertain, because that "
-        "mark is based on the SE column."
+        "mark is based on the standard error the forecast uses (HC3), not on the SE column of the "
+        "table."
     ),
     "pairwise": (
         "P(θ_i > θ_j) from a cluster-robust covariance (A38): a model's results in the same "
@@ -568,16 +594,18 @@ PAGE_GUIDES_EN: dict[str, str] = {
   - In the test with old data, the method settings were chosen partly based on the same period.
 """,
     "models": """
-- **Table:** the models' capability θ and its standard error SE. Do not infer the order of
-  two models from their SEs, because the models' errors are correlated and the table's SE
-  (HC3) is not the same as the comparison's standard error (CR3).
+- **Table:** the models' capability θ and its standard error SE (a cautious estimate: CR3, or
+  a corrected HC3 for models with a single domain; if it cannot be computed, the forecast's
+  SE). Do not infer the order of two models from their SEs, because the models' errors are
+  correlated. The forecast uses a different, usually smaller standard error (HC3).
 - **Tier and rank interval** (A38): the models in a tier are not distinguishable from its best
   model. A wide rank interval means an uncertain order. Outside the top, the rank intervals are
   too narrow according to simulation. Empty: the model is not in the comparison.
 - **Difference between two models:** the probability that one model is more capable, taking
   the correlation of the models' errors into account. Only models in the comparison can be
   selected.
-- **Uncertain:** models whose SE exceeds the setting `max_theta_se` (1 by default). Their θ is
+- **Uncertain:** models whose SE in the forecast exceeds the setting `max_theta_se` (1 by
+  default). Their θ is
   poorly determined. Typically there are only a few results and they come from weakly
   discriminating benchmarks. They are left out of the forecasts.
 - **Per-model view:** observed score (point) and the IRT model's prediction (line) on each
@@ -867,6 +895,7 @@ models with a delay, so the very newest models are often missing.
 TERM_LABELS: dict[str, tuple[str, str]] = {
     "theta": ("Kyvykkyys θ", "Capability θ"),
     "theta_se": ("Keskivirhe (SE)", "Standard error (SE)"),
+    "cautious_se": ("Varovainen keskivirhe", "Cautious standard error"),
     "uncertain": ("Epävarma", "Uncertain"),
     "tier": ("Ryhmä", "Tier"),
     "pairwise": ("Kahden mallin ero", "Difference between two models"),

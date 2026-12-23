@@ -180,6 +180,14 @@ def _comparison_cached(token, run_id: str, level: float, max_se: float, seed: in
     return data.comparison(models(token, run_id, "overall"), cov, info and info["converged"], ff)
 
 
+@st.cache_resource(show_spinner=False)
+def models_with_cautious_se(token, run_id: str) -> tuple[pl.DataFrame, bool]:
+    with _repo(token) as r:
+        cov = r.get_theta_covariance(run_id)
+        info = r.get_run_info(run_id)
+    return data.with_cautious_se(models(token, run_id, "overall"), cov, info and info["converged"])
+
+
 def comparison(token, run_id: str) -> data.ComparisonView | None:
     ff = forecast_file()
     return _comparison_cached(token, run_id, ff.comparison_level, ff.max_theta_se, ff.seed)

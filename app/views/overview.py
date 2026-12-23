@@ -126,9 +126,11 @@ with chart_slot:
             "uncertainty of the trend.",
         ),
         help=tr(
-            f"Virhepalkki on ± SE. Ennusteesta on jätetty pois mallit, joiden θ-SE > {max_se} "
+            "Virhepalkki on ± ennusteen käyttämä SE; Mallit-sivulla on varovaisempi arvio. "
+            f"Ennusteesta on jätetty pois mallit, joiden θ-SE > {max_se} "
             "(A18). Napauta pistettä nähdäksesi mallin.",
-            f"The error bar is ± SE. Models with θ SE > {max_se} are left out of the forecast "
+            "The error bar is ± the SE used by the forecast; the Models page has a more cautious "
+            f"estimate. Models with θ SE > {max_se} are left out of the forecast "
             "(A18). Tap a point to see the model.",
         ),
     )
