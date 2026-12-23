@@ -71,6 +71,7 @@ PAGES = {
     "overview.py": ("Yleiskuva", "Overview", ":material/show_chart:"),
     "weekly.py": ("Viikkokatsaus", "Weekly review", ":material/newspaper:"),
     "models.py": ("Mallit", "Models", ":material/smart_toy:"),
+    "switch.py": ("Mallin vaihto", "Switch models", ":material/swap_horiz:"),
     "scorecard.py": ("Pistekirja", "Scorecard", ":material/scoreboard:"),
     "benchmarks.py": ("Benchmarkit", "Benchmarks", ":material/quiz:"),
     "costs.py": ("Kustannukset", "Costs", ":material/payments:"),
@@ -197,6 +198,28 @@ def comparison(token, run_id: str) -> data.ComparisonView | None:
 def observations(token, exclude_outliers: bool) -> pl.DataFrame:
     with _repo(token) as r:
         return r.get_observation_matrix("overall", exclude_outliers=exclude_outliers)
+
+
+@st.cache_resource(show_spinner=False)
+def benchmark_domains(token) -> pl.DataFrame:
+    with _repo(token) as r:
+        return r.get_benchmark_domains()
+
+
+@st.cache_resource(show_spinner=False, max_entries=8)
+def _host_prices_cached(token, run_id: str, today: date, mtimes: tuple) -> dict:
+    from forecaster.config import load_vendor_prices
+    from forecaster.dashboard.switch import host_prices as compute
+
+    released = dict(models(token, run_id, "overall").select("model_id", "release_date").iter_rows())
+    return compute(load_vendor_prices(paths()), released, today)
+
+
+def host_prices(token, run_id: str, today: date) -> dict[str, dict[str, tuple[float, float]]]:
+    """Voimassa olevat hinnat palveluntarjoajittain omasta hintakannasta (YAML, sillä kannassa
+    ei ole isäntää). Välimuisti mitätöityy, kun tiedostot muuttuvat."""
+    files = sorted((paths().config_dir / "vendor_prices").glob("*.yaml"))
+    return _host_prices_cached(token, run_id, today, tuple(f.stat().st_mtime for f in files))
 
 
 @st.cache_resource(show_spinner=False)

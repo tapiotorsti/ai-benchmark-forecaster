@@ -93,6 +93,14 @@ Jokainen tulos skaalataan välille [0, 1] ja leikataan välille [0.001, 0.999]. 
 - **Uudet tulokset** lasketaan vertaamalla Epoch AI:n datapaketteja: malliversion ja testin pari, jota aiemmassa paketissa ei ollut.
 - **Syyt:** katsaus kertoo, mikä luvuissa muuttui, ei sitä, miksi mallit kehittyivät.
 
+### Mallin vaihto (A43)
+
+- **Todennäköisyys:** P(uusi malli on nykyistä kyvykkäämpi) on sama parittainen todennäköisyys kuin mallien vertailussa (A38, luku 2). Se koskee yleistä kyvykkyyttä, ja sen rajoitukset ovat samat.
+- **Kustannus:** tokenimäärä × listahinta. Lasku muutetaan tokeneiksi nykyisen mallin hinnalla ja vastaustokenien osuudella (oletus 25 %, sama 3:1-suhde kuin yhdistetyssä hinnassa). Laskelma olettaa, että uusi malli käyttää yhtä monta tokenia. Oletusta ei ole tarkistettu, ja paljon päättelevillä malleilla se voi olla selvästi väärä.
+- **Käyttötarkoitus:** valitun osa-alueen testeistä lasketaan ne, joissa molemmilla malleilla on tulos. Mukana ovat myös tulokset, jotka on poistettu kyvykkyyden laskennasta poikkeamina. Alle prosenttiyksikön ero on tasapeli (puoli voittoa). Ehdotukseen vaaditaan vähintään puolet pisteistä, arvioon "vahvempi" vähintään kolme yhteistä testiä ja 2/3 pisteistä. Rajat ovat sopimuksia, eivät tilastollisia testejä.
+- **Miksi ei käyttökohtaista todennäköisyyttä:** mallilla on useimmilla osa-alueilla usein vain 1–3 tulosta (päättelyssä enemmän), ja silloin osa-alueen θ:n keskivirhe ei ole luotettava.
+- **Hinnat:** vain oma hintakanta. Suljetuilla malleilla valmistajan hinta, avoimilla halvin kirjatuista palveluntarjoajista. Osa valmistajista veloittaa pitkistä kehotteista enemmän, mutta laskelma käyttää lyhyiden kehotteiden hintaa. Eurosummat lasketaan EKP:n viitekurssilla, jonka päivä näkyy sivulla ja jota käyttäjä voi muuttaa.
+
 ## 4. Kustannusennuste
 
 Valitulle kyvykkyystasolle θ_target lasketaan joka kuukausi halvin malli, jonka θ ≥ θ_target ja jolla on voimassa oleva hinta.

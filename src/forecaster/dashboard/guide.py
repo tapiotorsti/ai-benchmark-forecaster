@@ -225,6 +225,25 @@ PAGE_GUIDES: dict[str, str] = {
 - **Lukuja ei muuteta** jälkikäteen, vaikka arviot muuttuisivat. Jälkikäteen kootut katsaukset
   on merkitty.
 """,
+    "switch": """
+- **Mitä sivu tekee:** se etsii nykyistä malliasi halvemmat mallit ja arvioi, ovatko ne vähintään
+  yhtä kyvykkäitä. Kustannus lasketaan samalla tokenimäärällä kuin nyt.
+- **Lasku vai tokenit:** lasku muutetaan tokeneiksi nykyisen mallin hinnalla. Se koskee
+  rajapinnan (API) käyttöä, ei kiinteitä tilauksia.
+- **Todennäköisyys** koskee yleistä kyvykkyyttä kaikissa testeissä (A38). Se kuvaa tulosten
+  rajallisuutta, ei sitä, sopiiko malli tehtävääsi. Luotettavuus on testattu
+  simulaatiolla vain 30 kärkimallilla.
+- **Käyttötarkoitus:** tulokset verrataan suoraan niissä valitun käytön testeissä, joissa
+  molemmilla malleilla on tulos. Ehdotetun mallin on pärjättävä vähintään puolessa niistä.
+  "Vahvempi" vaatii vähintään kolme yhteistä testiä ja kaksi kolmasosaa pisteistä (tasapeli on
+  puoli voittoa). Rajat ovat sopimuksia, eivät tilastollisia testejä.
+- **Suurin säästö** on halvin ehdot täyttävä malli. Uudella mallilla voi olla vasta vähän
+  tuloksia valitusta käytöstä, vaikka se olisi yleisesti vahva.
+- **Hinnat** ovat listahintoja omasta hintakannasta: suljetuilla malleilla valmistajan hinta,
+  avoimilla halvin kirjattu palveluntarjoaja. Kaikilla malleilla ei ole hintaa.
+- **Mitä ei voi päätellä:** uusi malli voi käyttää enemmän tokeneita samaan tehtävään, jolloin
+  säästö pienenee. Kokeile mallia omilla tehtävilläsi ennen vaihtoa.
+""",
     "scorecard": """
 - **Etukäteen tehdyt** ennusteet on tallennettu ennen kuin tulos oli Epoch AI:n datassa. Tulos on
   voinut olla julki muualla, mutta ennuste ei käyttänyt sitä. Ne ovat vahvin näyttö, mutta
@@ -579,6 +598,25 @@ PAGE_GUIDES_EN: dict[str, str] = {
 - **The figures are not changed** afterwards, even if the estimates are revised. Reviews compiled
   afterwards are marked.
 """,
+    "switch": """
+- **What the page does:** it finds models that are cheaper than your current one and estimates
+  whether they are at least as capable. The cost is computed for the same number of tokens as now.
+- **Bill or tokens:** the bill is converted to tokens at your current model's price. It applies to
+  use through the API, not to flat subscriptions.
+- **The probability** concerns general capability across all tests (A38). It reflects the limited
+  number of results, not whether the model suits your task. Its reliability has
+  been tested by simulation only for the top 30 models.
+- **Intended use:** scores are compared directly on the tests for the chosen use in which both
+  models have a result. A suggested model must hold its own in at least half of them. "Stronger"
+  requires at least three shared tests and two thirds of the points (a tie is half a win). The
+  limits are conventions, not statistical tests.
+- **Biggest saving** is the cheapest model that meets the conditions. A new model may have few
+  results for the chosen use so far even if it is strong in general.
+- **Prices** are list prices from our own price collection: the maker's price for closed models,
+  the cheapest recorded provider for open ones. Not every model has a price.
+- **What cannot be concluded:** a new model may use more tokens for the same task, which shrinks
+  the saving. Test the model on your own tasks before you switch.
+""",
     "scorecard": """
 - **Made in advance:** these forecasts were saved before the result was in Epoch AI's data. The
   result may have been public elsewhere, but the forecast did not use it. They are the strongest
@@ -781,6 +819,8 @@ Epoch testaa uudet mallit viiveellä, joten aivan uusimmat mallit puuttuvat usei
 - **Yleiskuva:** rintaman kehitys ja ennuste sekä se, miten aiemmat ennusteet ovat osuneet.
 - **Mallit:** mallien kyvykkyys ja sen epävarmuus, kahden mallin vertailu ja yksittäisen
   mallin tulokset testeittäin.
+- **Mallin vaihto:** halvemmat vaihtoehdot käyttämällesi mallille, säästö ja arvio siitä, ovatko
+  ne vähintään yhtä kyvykkäitä.
 - **Benchmarkit:** testit, niiden vaikeus ja erottelukyky sekä testit, joissa kärkimallit ovat
   jo lähellä kattoa.
 - **Kustannukset:** kuinka nopeasti tietyn tason kyvykkyys halpenee, sekä mallien nykyhinta
@@ -878,6 +918,8 @@ models with a delay, so the very newest models are often missing.
   turned out.
 - **Models:** each model's capability and its uncertainty, a comparison of two models, and a
   single model's results per benchmark.
+- **Switch models:** cheaper alternatives to the model you use, the saving, and an estimate of
+  whether they are at least as capable.
 - **Benchmarks:** the tests, how difficult and how discriminating they are, and which tests
   the top models are already close to maxing out.
 - **Costs:** how quickly a given level of capability gets cheaper, and models' current prices

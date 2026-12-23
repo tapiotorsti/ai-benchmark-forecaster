@@ -93,6 +93,14 @@ Each result is scaled to [0, 1] and clipped to [0.001, 0.999]. For model *i* and
 - **New results** are counted by comparing Epoch AI's data packages: a pair of a model version and a test that was not in the earlier package.
 - **Causes:** the review tells what changed in the numbers, not why the models improved.
 
+### Switching models (A43)
+
+- **Probability:** P(the new model is more capable than the current one) is the same pairwise probability as in the model comparison (A38, section 2). It concerns general capability and has the same limitations.
+- **Cost:** tokens × list price. A bill is converted to tokens using the current model's price and the share of output tokens (default 25 %, the same 3:1 ratio as in the blended price). The calculation assumes that the new model uses the same number of tokens. This assumption has not been checked, and it can be clearly wrong for models that reason a lot.
+- **Intended use:** of the tests in the chosen domain, those in which both models have a result are counted. Results removed from the capability estimate as outliers are included. A gap of less than one percentage point is a tie (half a win). A suggestion requires at least half of the points, and the verdict "stronger" at least three shared tests and 2/3 of the points. The limits are conventions, not statistical tests.
+- **Why no probability per use:** in most domains a model often has only 1–3 results (more in reasoning), and the standard error of the domain θ is then not reliable.
+- **Prices:** only our own price collection. The maker's price for closed models, the cheapest of the recorded providers for open ones. Some makers charge more for long prompts, but the calculation uses the price for short prompts. Euro amounts use the ECB reference rate, whose date is shown on the page and which the user can change.
+
 ## 4. Cost forecast
 
 For a chosen capability level θ_target, the cheapest model with θ ≥ θ_target and a valid price is found for each month.
