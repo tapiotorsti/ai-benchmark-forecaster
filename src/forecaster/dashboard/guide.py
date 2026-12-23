@@ -194,6 +194,20 @@ PAGE_GUIDES: dict[str, str] = {
     kattavuutta ole mitattu.
   - Osa-alueiden θ on laskettu kokonaisasteikon testiparametreilla.
 """,
+    "weekly": """
+- **Vertailu:** sivu vertaa viikon ensimmäisen ennustepäivän ajoa edellisen ennusteviikon
+  vastaavaan.
+  Muutokset sen jälkeen näkyvät vasta seuraavassa katsauksessa, joten Yleiskuva voi olla edellä.
+- **Teksti** kootaan automaattisesti lasketuista luvuista. Se kertoo, mikä luvuissa muuttui, ei
+  sitä, miksi mallit kehittyivät.
+- **Miksi ennuste muuttui:** ennuste lasketaan uudelleen vaihe vaiheelta. Ensin päivitetään
+  aiempien mallien arviot, sitten ennustepäivä ja lopuksi lisätään uudet mallit. Jako riippuu
+  järjestyksestä. Alle 0.1 θ:n muutosta ei eritellä.
+- **Arvio muuttui:** mallin θ voi muuttua, vaikka malli ei muutu. Uudet tulokset muuttavat
+  arviota, ja ne voivat siirtää myös testien vaikeusarvioita. Epävarmuus voi pienentyä tai kasvaa.
+- **Lukuja ei muuteta** jälkikäteen, vaikka arviot muuttuisivat. Jälkikäteen kootut katsaukset
+  on merkitty.
+""",
     "scorecard": """
 - **Etukäteen tehdyt** ennusteet on tallennettu ennen kuin tulos oli Epoch AI:n datassa. Tulos on
   voinut olla julki muualla, mutta ennuste ei käyttänyt sitä. Ne ovat vahvin näyttö, mutta
@@ -510,6 +524,21 @@ PAGE_GUIDES_EN: dict[str, str] = {
     (A31) if the absolute bias is at least 0.05 θ. The correction is approximate, and the coverage
     of the corrected interval has not been measured.
   - Domain θ values are computed with the benchmark parameters of the overall scale.
+""",
+    "weekly": """
+- **Comparison:** the page compares the run of the week's first forecast day with that of the
+  previous forecast week. Later changes appear only in the next review, so the Overview may be
+  ahead.
+- **The text** is put together automatically from computed numbers. It tells what changed in the
+  numbers, not why the models improved.
+- **Why the forecast changed:** the forecast is recomputed step by step. First the estimates of
+  earlier models are updated, then the forecast date, and finally the new models are added. The
+  split depends on the order. A change of less than 0.1 θ is not broken down.
+- **Estimate moved:** a model's θ can change although the model does not. New results change the
+  estimate, and they can also shift the estimated difficulty of the tests. The uncertainty can
+  shrink or grow.
+- **The figures are not changed** afterwards, even if the estimates are revised. Reviews compiled
+  afterwards are marked.
 """,
     "scorecard": """
 - **Made in advance:** these forecasts were saved before the result was in Epoch AI's data. The

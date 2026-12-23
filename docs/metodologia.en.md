@@ -83,6 +83,15 @@ Each result is scaled to [0, 1] and clipped to [0.001, 0.999]. For model *i* and
 - **Limitation of the baseline:** only new records count as outcomes for the frontier, so the assumption of a frontier that stands still loses over long horizons partly by construction.
 - **Explanations of misses** are built from the figures: whether the miss is no larger than the model's θ SE, or whether the other results of the model or the test were on average at least 5 percentage points in the same direction. The limits are presentation choices, not statistical tests, and the explanation does not tell the cause.
 
+### Weekly review (A42)
+
+- **Comparison:** the run of the first forecast day of each ISO week is compared with that of the previous forecast week. Forecasts made before method versioning are not compared, so the first comparison starts on 25 Nov 2026. The figures are saved once and are not changed, even if the estimates change later (a rerun on the same day replaces the review). The first four (30 Nov–21 Dec 2026) were compiled afterwards from saved runs.
+- **The change in the forecast** is the difference in the median for the same target date (12 months after the newer run). It is split into parts by computing the forecast step by step: new θ values of earlier models, the new forecast date, and the new models. The parts add up to the whole change, but the split depends on the order.
+- **Noise:** the simulation noise (standard deviation) of the median of a single run was about 0.01–0.02 θ in the data of four weeks, so each step is the mean over ten seeds. The figure can therefore differ slightly from the forecast on the Overview page. A change of less than 0.1 θ is reported as unchanged, and a part of less than 0.03 θ is not mentioned (presentation choices, not statistical tests).
+- **Hits:** only forecasts of the same method version are included. Successive forecasts for the same model are nearly identical, so they are not independent.
+- **New results** are counted by comparing Epoch AI's data packages: a pair of a model version and a test that was not in the earlier package.
+- **Causes:** the review tells what changed in the numbers, not why the models improved.
+
 ## 4. Cost forecast
 
 For a chosen capability level θ_target, the cheapest model with θ ≥ θ_target and a valid price is found for each month.

@@ -1,6 +1,6 @@
 """Streamlit-dashboard (K6). Käynnistys: `forecaster dashboard`.
 
-Sivut ovat kansiossa app/pages/. Laskenta ja kuvaajat ovat paketissa forecaster.dashboard.
+Sivut ovat kansiossa app/views/. Laskenta ja kuvaajat ovat paketissa forecaster.dashboard.
 """
 
 import os
@@ -34,7 +34,9 @@ from forecaster.dashboard import ui  # noqa: E402
 
 st.set_page_config(page_title="AI Capability Forecast", layout="wide")
 
-PAGES = Path(__file__).parent / "pages"
+# Kansion nimi ei saa olla "pages": Streamlit ohittaisi silloin st.navigationin, kun palvelimen
+# ensimmäinen lataus on suora linkki alasivulle (ei kielivalintaa, sivut tiedostonimillä).
+PAGES = Path(__file__).parent / "views"
 # Julkinen versio: hinnat vain omasta hintakannasta, ei ylläpitosivua, oletuskieli englanti
 public = ui.is_public()
 lang = ui.language_selector()

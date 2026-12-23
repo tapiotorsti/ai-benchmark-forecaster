@@ -546,7 +546,8 @@ def update(
     root: RootOption = None,
 ) -> None:
     """Koko päivitys: haku → tuonti → IRT (overall + osa-alueet) → ennusteet → ajankohtaan
-    sidottu backtest → testitulosennusteet → laatuportti → julkaisu (valinnainen).
+    sidottu backtest → testitulosennusteet → viikkokatsaus → laatuportti → julkaisu
+    (valinnainen).
 
     Tarkoitettu ajastettavaksi (scripts/schedule_update.ps1). Loki: data/logs/.
     Paluukoodi 1, jos jokin kriittinen vaihe epäonnistui.
@@ -555,10 +556,12 @@ def update(
     from forecaster.release_gate import run_gate
     from forecaster.update import (
         publish_public,
+        publish_weekly_site,
         record_forecasts,
         run_result_forecasts,
         run_update,
         run_vintage_backtest,
+        run_weekly_review,
         update_forecast_ledger,
     )
 
@@ -573,6 +576,8 @@ def update(
             ledger=update_forecast_ledger if publish else record_forecasts,
             gate=run_gate if publish else None,
             results=None if no_vintage else run_result_forecasts,
+            weekly=run_weekly_review,
+            site=publish_weekly_site if publish else None,
         )
     color = {"ok": "green", "warning": "yellow"}.get(res.status, "red")
     typer.secho(res.summary(), fg=color)
@@ -631,6 +636,28 @@ def forecast_results(
         typer.echo(f"Ennustekirja: {record_forecasts(paths)}")
     except RuntimeError as exc:
         typer.secho(f"Ennustekirjaa ei päivitetty: {exc}", fg=typer.colors.YELLOW, err=True)
+
+
+@app.command()
+def weekly(
+    push: Annotated[
+        bool, typer.Option("--push", help="Julkaise sivut ja RSS haaraan gh-pages")
+    ] = False,
+    root: RootOption = None,
+) -> None:
+    """Tallenna puuttuvat viikkokatsaukset (A42, noin minuutti per viikko)."""
+    from datetime import date
+
+    from forecaster.update import publish_weekly_site, run_weekly_review
+
+    paths = get_paths(root)
+    typer.echo(f"Viikkokatsaukset: {run_weekly_review(paths, date.today())}")
+    if push:
+        try:
+            typer.echo(f"Sivut: {publish_weekly_site(paths)}")
+        except RuntimeError as exc:
+            typer.secho(f"Sivuja ei julkaistu: {exc}", fg=typer.colors.RED, err=True)
+            raise typer.Exit(code=1) from exc
 
 
 @app.command("check-release")

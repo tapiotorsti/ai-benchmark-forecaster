@@ -36,6 +36,7 @@ ALLOWED_FORECASTS = {
     "backtest_rolling",
     "backtest_vintage",
     "result_forecasts",
+    "weekly_review",
 }
 
 
@@ -196,8 +197,8 @@ def test_dashboard_public_mode(source, public, tmp_path, monkeypatch):
     shutil.copy(public["path"], root / "public" / "benchmark.duckdb")
     monkeypatch.setenv("FORECASTER_ROOT", str(root))
     # simulaattori: lähdemaininta näkyy jo ennen uudelleensovitusta (sivu pysähtyy st.stop()iin)
-    pages = ("dashboard.py", "pages/models.py", "pages/benchmarks.py", "pages/simulator.py",
-             "pages/costs.py")  # fmt: skip
+    pages = ("dashboard.py", "views/models.py", "views/benchmarks.py", "views/simulator.py",
+             "views/costs.py")  # fmt: skip
     for page in pages:
         at = AppTest.from_file(str(PROJECT_ROOT / "app" / page), default_timeout=120)
         at.run()
@@ -208,7 +209,7 @@ def test_dashboard_public_mode(source, public, tmp_path, monkeypatch):
         if page == "dashboard.py":
             # oletuskieli julkisessa versiossa: englanti
             assert "Public version" in captions and "IRT fit 20" in captions
-        if page == "pages/costs.py":
+        if page == "views/costs.py":
             assert any("own price collection" in i.value for i in at.info)
 
 

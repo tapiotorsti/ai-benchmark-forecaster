@@ -101,6 +101,8 @@ def run_update(
     ledger: Callable[[Paths], str] | None = None,
     gate: Callable[[Paths], list[Finding]] | None = None,
     results: Callable[[Paths, date], str] | None = None,
+    weekly: Callable[[Paths, date], str] | None = None,
+    site: Callable[[Paths], str] | None = None,
 ) -> UpdateResult:
     """publish: julkisen datan julkaisu viimeisenä vaiheena (esim. publish_public). Ajetaan vain,
     jos kriittisiä virheitä ei ollut, jottei puutteellista dataa julkaista. Epäonnistuminen on
@@ -109,6 +111,10 @@ def run_update(
     vintage: ajankohtaan sidottu backtest (esim. run_vintage_backtest) ennusteiden jälkeen, jotta
     Yleiskuvan backtest-kortti käyttää samaa IRT-ajoa kuin muu sivu. Epäonnistuminen on
     varoitus.
+
+    weekly: viikkokatsaus (run_weekly_review, A42) ennen laatuporttia, jotta se ehtii
+    julkiseen kantaan. site: katsausten sivut ja RSS (publish_weekly_site) vain onnistuneen
+    julkaisun jälkeen. Molempien epäonnistuminen on varoitus.
 
     ledger: ennustekirja (update_forecast_ledger). Ajetaan, kun ennustevaihe onnistui, myös
     muun kriittisen virheen jälkeen: kirjaan kuuluvat kaikki tallennetut ennusteet.
@@ -255,6 +261,8 @@ def run_update(
                 alert("warning", "results_failed", f"Testitulosten ennusteet: {last_msg()}")
             elif results is not None:
                 record("ennustekirja:testitulokset")
+            if weekly is not None and not step("viikkokatsaus", lambda: weekly(paths, today)):
+                alert("warning", "weekly_failed", f"Viikkokatsaus: {last_msg()}")
 
     # 5. Laatuportti (vain, jos on uusi ajo ja ennuste; muuten julkaisu on jo estetty)
     if gate is not None and _status(res.alerts) != "failed":
@@ -276,6 +284,8 @@ def run_update(
             alert("warning", "publish_skipped", msg)
         elif not step("julkaisu", lambda: publish(paths)):
             alert("warning", "publish_failed", f"Julkista dataa ei päivitetty: {last_msg()}")
+        elif site is not None and not step("viikkokatsaus:sivut", lambda: site(paths)):
+            alert("warning", "site_failed", f"Viikkokatsauksen sivut ja RSS: {last_msg()}")
 
     res.status = _status(res.alerts)
     res.finished_at = datetime.now()
@@ -320,6 +330,20 @@ def record_forecasts(paths: Paths) -> str:
     from forecaster.ledger import update_ledger
 
     return update_ledger(paths, push=False)
+
+
+def run_weekly_review(paths: Paths, today: date) -> str:
+    """Viikkokatsaus (A42), jos viikon ensimmäinen ennuste on uusi. Vain kantaan."""
+    from forecaster.weekly import run_weekly
+
+    return ", ".join(run_weekly(paths, today, wait_seconds=120.0)) or "ei uutta viikkoa"
+
+
+def publish_weekly_site(paths: Paths) -> str:
+    """Viikkokatsausten sivut ja RSS haaraan gh-pages (GitHub Pages)."""
+    from forecaster.weekly_site import update_site
+
+    return update_site(paths, push=True)
 
 
 def publish_public(paths: Paths) -> str:

@@ -58,7 +58,7 @@ PUBLIC_EXPORT_TABLES: dict[str, str | None] = {
     # vain kyvykkyysennusteet: ei kustannusennusteita eikä niiden backtestejä
     "forecast_runs": "split_part(run_id, ':', 2) IN "
     "('capability', 'prospective', 'backtest_capability', 'backtest_rolling', 'backtest_vintage', "
-    "'result_forecasts')",
+    "'result_forecasts', 'weekly_review')",
     "theta_covariance": None,
     "benchmark_irt_covariance": None,
 }
@@ -77,6 +77,8 @@ PUBLIC_FORBIDDEN_TEXT = ("llm_prices", "openrouter", "blended_cost")
 VINTAGE_KIND = "backtest_vintage"
 # Ennusteet puuttuville testituloksille (A40), erillään kyvykkyys- ja kustannusennusteista
 RESULTS_KIND = "result_forecasts"
+# Viikkokatsaukset (A42): kaikki säilytetään, jotta pysyvät linkit toimivat
+WEEKLY_KIND = "weekly_review"
 
 
 class SchemaVersionError(RuntimeError):
@@ -947,11 +949,12 @@ class Repository:
 
     def get_latest_forecasts(self) -> dict[str, dict]:
         """Uusimman ennusteajon tulokset: run_id-pääte (capability, cost:<taso>, …) → dict.
-        Ajankohtaan sidottu backtest ja testitulosten ennusteet ovat erillisiä ajoja."""
+        Ajankohtaan sidottu backtest, testitulosten ennusteet ja viikkokatsaukset ovat erillisiä
+        ajoja."""
         row = self._one(
-            "SELECT split_part(run_id, ':', 1) FROM forecast_runs WHERE kind NOT IN (?, ?) "
+            "SELECT split_part(run_id, ':', 1) FROM forecast_runs WHERE kind NOT IN (?, ?, ?) "
             "ORDER BY created_at DESC, run_id DESC LIMIT 1",
-            [VINTAGE_KIND, RESULTS_KIND],
+            [VINTAGE_KIND, RESULTS_KIND, WEEKLY_KIND],
         )
         if row is None:
             return {}
@@ -976,6 +979,29 @@ class Repository:
         params = {"method_version": result["method_version"]}
         self.save_forecast(run_id, irt_run_id, RESULTS_KIND, params, result)
         return run_id
+
+    def save_weekly_review(self, irt_run_id: str, review: dict) -> str:
+        """Viikkokatsaus (A42). Saman päättymispäivän katsaus korvataan, muut säilyvät."""
+        run_id = f"week_{review['end']}:{WEEKLY_KIND}"
+        self._run("DELETE FROM forecast_runs WHERE run_id = ?", [run_id])
+        self.save_forecast(run_id, irt_run_id, WEEKLY_KIND, {}, review)
+        return run_id
+
+    def get_weekly_reviews(self) -> list[dict]:
+        """Tallennetut viikkokatsaukset uusimmasta vanhimpaan."""
+        rows = self._run(
+            "SELECT result_json FROM forecast_runs WHERE kind = ? ORDER BY run_id DESC",
+            [WEEKLY_KIND],
+        )
+        return [json.loads(r[0]) for r in rows]
+
+    def get_model_labels(self) -> dict[str, tuple[str, str]]:
+        """model_id → (näyttönimi, tarjoaja)."""
+        rows = self._run("SELECT model_id, display_name, provider FROM models")
+        return {m: (n, p) for m, n, p in rows}
+
+    def get_benchmark_names(self) -> dict[str, str]:
+        return dict(self._run("SELECT benchmark_id, name FROM benchmarks"))
 
     def get_latest_result_forecasts(self) -> dict | None:
         """Uusimmat testitulosten ennusteet: run_id, irt_run_id, created_at, result."""

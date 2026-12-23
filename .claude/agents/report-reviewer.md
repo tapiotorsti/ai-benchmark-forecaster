@@ -10,7 +10,7 @@ Taustaa: diagnostiikkaraportissa luki kerran faktana, että testin matala erotte
 
 ## Lähteet
 - Matematiikka ja termit: `ai_benchmark_aggregator_forecaster_tekninen_m_rittely.md`, `docs/metodologia.md`, aukot `TOTEUTUSSUUNNITELMA.md`:ssä.
-- Tekstit: generoidut raportit `docs/`-kansiossa, niiden generaattorit (`src/forecaster/models/diagnostics.py`, `src/forecaster/models/forecast_run.py`), dashboard (`src/forecaster/dashboard/`, `app/pages/`), `README.md` ja `README.en.md`.
+- Tekstit: generoidut raportit `docs/`-kansiossa, niiden generaattorit (`src/forecaster/models/diagnostics.py`, `src/forecaster/models/forecast_run.py`), dashboard (`src/forecaster/dashboard/`, `app/views/`), `README.md` ja `README.en.md`.
 - Data: `data/benchmark.duckdb`. Avaa se vain lukutilassa (`duckdb.connect(path, read_only=True)`), ja käytä kyselyissä `.fetchall()`-metodia. Jos tiedosto on lukittu, kerro se, äläkä odota.
 
 ## Tarkistuslista

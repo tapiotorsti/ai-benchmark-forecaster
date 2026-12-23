@@ -253,7 +253,7 @@ def append_entries(folder: Path, entries: dict[str, dict], now: datetime) -> lis
     return new
 
 
-def _git(cwd: Path, *args: str, check: bool = True) -> str:
+def git(cwd: Path, *args: str, check: bool = True) -> str:
     # GIT_TERMINAL_PROMPT=0: ajastettu ajo ei saa jäädä odottamaan tunnuksia.
     env = os.environ | {"GIT_TERMINAL_PROMPT": "0"}
     try:
@@ -269,37 +269,37 @@ def _git(cwd: Path, *args: str, check: bool = True) -> str:
 
 def _check_append_only(folder: Path, base: str) -> None:
     """Julkaistuun versioon (base) nähden saa vain lisätä ennusteita ja indeksirivejä."""
-    changed = _git(folder, "diff", "--name-status", "--no-renames", base, "HEAD", "--", *FOLDERS)
+    changed = git(folder, "diff", "--name-status", "--no-renames", base, "HEAD", "--", *FOLDERS)
     bad = [ln for ln in changed.splitlines() if not ln.startswith("A")]
     if bad:
         raise LedgerError(f"Julkaistuja ennusteita on muutettu tai poistettu: {bad[:5]}")
-    removed = [ln for ln in _git(folder, "diff", "--no-color", base, "HEAD", "--", "index.csv")
+    removed = [ln for ln in git(folder, "diff", "--no-color", base, "HEAD", "--", "index.csv")
                .splitlines() if ln.startswith("-") and not ln.startswith("---")]  # fmt: skip
     if removed:
         raise LedgerError("Julkaistuja indeksirivejä on muutettu tai poistettu")
 
 
-def _open_worktree(root: Path, folder: Path, remote: bool) -> None:
+def open_worktree(root: Path, folder: Path, remote: bool, branch: str = BRANCH) -> None:
     """Avaa haaran työkansion, johon on haettu julkaistu tila. Pääkansioon ei kosketa."""
     if remote:
-        _git(
-            root, "fetch", "--quiet", "origin", f"+refs/heads/{BRANCH}:refs/remotes/origin/{BRANCH}"
+        git(
+            root, "fetch", "--quiet", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}"
         )
     if not folder.exists():
-        _git(root, "worktree", "prune")
-        if _git(root, "branch", "--list", BRANCH):
-            _git(root, "worktree", "add", str(folder), BRANCH)
+        git(root, "worktree", "prune")
+        if git(root, "branch", "--list", branch):
+            git(root, "worktree", "add", str(folder), branch)
         elif remote:
-            _git(root, "worktree", "add", "-b", BRANCH, str(folder), f"origin/{BRANCH}")
+            git(root, "worktree", "add", "-b", branch, str(folder), f"origin/{branch}")
         else:
-            _git(root, "worktree", "add", "--orphan", "-b", BRANCH, str(folder))
-    if _git(folder, "rev-parse", "--abbrev-ref", "HEAD", check=False) not in ("", "HEAD", BRANCH):
+            git(root, "worktree", "add", "--orphan", "-b", branch, str(folder))
+    if git(folder, "rev-parse", "--abbrev-ref", "HEAD", check=False) not in ("", "HEAD", branch):
         raise LedgerError(f"Työkansiossa {folder.name} on väärä haara")
-    if _git(folder, "rev-parse", "--verify", "--quiet", "HEAD", check=False):
-        _git(folder, "reset", "--quiet", "--hard")  # keskeytyneen ajon jäänteet
-    _git(folder, "clean", "-fdq")
+    if git(folder, "rev-parse", "--verify", "--quiet", "HEAD", check=False):
+        git(folder, "reset", "--quiet", "--hard")  # keskeytyneen ajon jäänteet
+    git(folder, "clean", "-fdq")
     if remote:
-        _git(folder, "merge", "--quiet", "--ff-only", f"origin/{BRANCH}")
+        git(folder, "merge", "--quiet", "--ff-only", f"origin/{branch}")
 
 
 def update_ledger(paths: Paths, *, push: bool = False, now: datetime | None = None) -> str:
@@ -313,21 +313,21 @@ def update_ledger(paths: Paths, *, push: bool = False, now: datetime | None = No
         entries = collect_entries(repo)
     # ls-remote erottaa puuttuvan haaran (tyhjä tulos) verkkovirheestä (poikkeus): muuten
     # verkkokatko aloittaisi uuden, tyhjän historian.
-    remote = bool(_git(root, "ls-remote", "--heads", "origin", f"refs/heads/{BRANCH}"))
-    _open_worktree(root, folder, remote)
+    remote = bool(git(root, "ls-remote", "--heads", "origin", f"refs/heads/{BRANCH}"))
+    open_worktree(root, folder, remote)
     verify(folder)
     new = append_entries(folder, entries, now)
     # -text: tiivisteet lasketaan tavuista, joten rivinvaihtoja ei saa muuntaa
     for name, text in ((".gitattributes", "* -text\n"), ("README.md", README)):
         (folder / name).write_bytes(text.encode("utf-8"))
     total = verify(folder)
-    _git(folder, "add", "-A")
-    if _git(folder, "status", "--porcelain"):
+    git(folder, "add", "-A")
+    if git(folder, "status", "--porcelain"):
         msg = f"Add {len(new)} forecast{'s' if len(new) != 1 else ''}" if new else "Update README"
-        _git(folder, "commit", "--quiet", "-m", f"{msg} ({now:%Y-%m-%d})")
+        git(folder, "commit", "--quiet", "-m", f"{msg} ({now:%Y-%m-%d})")
     if remote:
         _check_append_only(folder, f"origin/{BRANCH}")
     if push:
-        _git(folder, "push", "--quiet", "origin", f"{BRANCH}:{BRANCH}")
-    head = _git(folder, "rev-parse", "--short", "HEAD")
+        git(folder, "push", "--quiet", "origin", f"{BRANCH}:{BRANCH}")
+    head = git(folder, "rev-parse", "--short", "HEAD")
     return f"{len(new)} uutta, yhteensä {total} ennustetta ({head})"

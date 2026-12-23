@@ -83,6 +83,15 @@ Jokainen tulos skaalataan välille [0, 1] ja leikataan välille [0.001, 0.999]. 
 - **Vertailukohdan rajoitus:** kärjen toteumina ovat vain uudet ennätykset, joten oletus paikallaan pysyvästä kärjestä häviää pitkällä aikavälillä osin rakenteensa vuoksi.
 - **Hutien selitykset** kootaan luvuista: onko ohitus enintään mallin θ-SE:n kokoinen, tai olivatko mallin tai testin muut tulokset keskimäärin vähintään 5 prosenttiyksikköä samaan suuntaan. Rajat ovat esitystapoja, eivät tilastollisia testejä, eikä selitys kerro syytä.
 
+### Viikkokatsaus (A42)
+
+- **Vertailu:** kunkin ISO-viikon ensimmäisen ennustepäivän ajo verrataan edellisen ennusteviikon vastaavaan. Ennen menetelmäversiointia tehtyjä ennusteita ei verrata, joten ensimmäinen vertailu alkaa 25.11.2026. Luvut tallennetaan kerran, eikä niitä muuteta, vaikka arviot myöhemmin muuttuisivat (saman päivän uusinta-ajo korvaa katsauksen). Neljä ensimmäistä (30.11.–21.12.2026) on koottu jälkikäteen tallennetuista ajoista.
+- **Ennusteen muutos** on mediaanin ero samalle kohdepäivälle (12 kuukautta uudemmasta ajosta). Se jaetaan osiin laskemalla ennuste vaiheittain: aiempien mallien uudet θ:t, uusi ennustepäivä ja uudet mallit. Osien summa on koko muutos, mutta jako riippuu järjestyksestä.
+- **Kohina:** yhden ajon mediaanin simulointikohina (keskihajonta) oli neljän viikon aineistossa noin 0.01–0.02 θ, joten jokainen vaihe on kymmenen siemenen keskiarvo. Luku voi siksi poiketa hieman Yleiskuvan ennusteesta. Alle 0.1 θ:n muutos kerrotaan ennallaan pysyneenä, ja alle 0.03 θ:n osaa ei mainita (esitystapoja, eivät tilastollisia testejä).
+- **Osumat:** mukana ovat vain saman menetelmäversion ennusteet. Saman mallin peräkkäiset ennusteet ovat lähes samoja, joten ne eivät ole riippumattomia.
+- **Uudet tulokset** lasketaan vertaamalla Epoch AI:n datapaketteja: malliversion ja testin pari, jota aiemmassa paketissa ei ollut.
+- **Syyt:** katsaus kertoo, mikä luvuissa muuttui, ei sitä, miksi mallit kehittyivät.
+
 ## 4. Kustannusennuste
 
 Valitulle kyvykkyystasolle θ_target lasketaan joka kuukausi halvin malli, jonka θ ≥ θ_target ja jolla on voimassa oleva hinta.

@@ -180,6 +180,27 @@ def test_ledger_runs_before_and_after_results_and_failure_is_a_warning(project):
     assert [a.code for a in res.alerts] == ["results_failed"]
 
 
+def test_weekly_review_before_gate_and_site_only_after_publishing(project):
+    order = []
+
+    def broken(p):
+        raise RuntimeError("ei verkkoa")
+
+    def run(**kw):
+        order.clear()
+        steps = {"results": lambda p, d: order.append("r") or "x",
+                 "weekly": lambda p, d: order.append("w") or "x",
+                 "gate": lambda p: order.append("g") or [],
+                 "publish": lambda p: order.append("p") or "x",
+                 "site": lambda p: order.append("s") or "x"}  # fmt: skip
+        return _run(project, [fake_source("src_a")], domains=False, **(steps | kw))
+
+    assert run().status == "ok" and order == ["r", "w", "g", "p", "s"]
+    res = run(publish=broken)
+    assert order == ["r", "w", "g"] and [a.code for a in res.alerts] == ["publish_failed"]
+    assert [a.code for a in run(site=broken).alerts] == ["site_failed"]
+
+
 def test_ledger_runs_after_forecasts_and_failure_is_a_warning(project):
     """Ennustekirja ennusteiden jälkeen, myös muun lähteen kriittisen virheen jälkeen."""
     calls = []

@@ -390,7 +390,7 @@ def test_pair_text_of_two_anchors_is_a_convention():
 def _models_page():
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "models.py"), default_timeout=120)
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "models.py"), default_timeout=120)
     at.run()
     assert not at.exception, at.exception
     return at
@@ -458,7 +458,16 @@ def test_models_page_without_comparison(project, tmp_path, monkeypatch, case):
 
 # --- Hyväksymiskriteerit: sivut (Streamlit AppTest) ------------------------------------
 
-PAGES = ["overview", "models", "scorecard", "benchmarks", "costs", "simulator", "data_quality"]
+PAGES = [
+    "overview",
+    "weekly",
+    "models",
+    "scorecard",
+    "benchmarks",
+    "costs",
+    "simulator",
+    "data_quality",
+]
 
 
 @pytest.fixture
@@ -471,7 +480,7 @@ def app_env(project, monkeypatch):
 def test_page_loads_under_3s_from_cache(app_env, page):
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / f"{page}.py"), default_timeout=120)
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / f"{page}.py"), default_timeout=120)
     at.run()  # 1. ajo täyttää välimuistin
     assert not at.exception, at.exception
     t0 = time.perf_counter()
@@ -491,7 +500,7 @@ def test_every_page_has_reading_guide(app_env):
 
     assert set(PAGE_GUIDES) == set(PAGES)
     for page in PAGES:
-        at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / f"{page}.py"),
+        at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / f"{page}.py"),
                                default_timeout=120)  # fmt: skip
         at.run()
         assert not at.exception, (page, at.exception)
@@ -539,7 +548,7 @@ def test_costs_models_view(app_env, synth):
     """Mallit-näkymä: hajontakuva, valittujen mallien hintahistoria ja taulukko."""
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "costs.py"), default_timeout=120)
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "costs.py"), default_timeout=120)
     at.session_state["lang"] = "en"
     at.run()
     at.segmented_control(key="cost_view").set_value("Models").run()
@@ -562,7 +571,7 @@ def test_help_page(app_env):
     assert len(guide.HELP) == len(guide.HELP_EN)
     assert set(guide.TERM_LABELS) == set(guide.TERMS)
     for lng, title in (("fi", "Ohje"), ("en", "Guide")):
-        at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "help.py"), default_timeout=120)
+        at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "help.py"), default_timeout=120)
         at.session_state["lang"] = lng
         at.run()
         assert not at.exception, (lng, at.exception)
@@ -582,7 +591,7 @@ def test_page_in_english(app_env, page):
     suomenkielisiä perustekstejä."""
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / f"{page}.py"), default_timeout=120)
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / f"{page}.py"), default_timeout=120)
     at.session_state["lang"] = "en"
     at.run()
     assert not at.exception, (page, at.exception)
@@ -596,7 +605,7 @@ def test_page_in_english(app_env, page):
 def test_simulator_refit_in_english(app_env):
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "simulator.py"),
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "simulator.py"),
                            default_timeout=120)  # fmt: skip
     at.session_state["lang"] = "en"
     at.run()
@@ -627,7 +636,7 @@ def test_overview_shows_prospective_calibration(project, tmp_path, monkeypatch):
         r.init_db()
         r.save_forecast("fc_20261201_test:prospective", project["run_id"], "calibration", {}, pc)
     monkeypatch.setenv("FORECASTER_ROOT", str(root))
-    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "overview.py"), default_timeout=120)
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "overview.py"), default_timeout=120)
     at.run()
     assert not at.exception, at.exception
     values = {m.label: m.value for m in at.metric}
@@ -648,7 +657,7 @@ def test_overview_front_shows_answer_and_vintage_backtest(project, tmp_path, mon
     with Repository.connect(root / "data" / "benchmark.duckdb") as r:
         r.save_vintage_backtest(project["run_id"], {}, res)
     monkeypatch.setenv("FORECASTER_ROOT", str(root))
-    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "overview.py"), default_timeout=120)
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "overview.py"), default_timeout=120)
     at.run()
     assert not at.exception, at.exception
     assert any(m.value.startswith("Korkein kyvykkyysarvio tähän mennessä on") for m in at.markdown)
@@ -677,7 +686,7 @@ def test_data_quality_page_with_pipeline_runs(project, tmp_path, monkeypatch):
                             "warning", [{"step": "haku:openrouter", "status": "failed"}],
                             [alert])  # fmt: skip
     monkeypatch.setenv("FORECASTER_ROOT", str(root))
-    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "data_quality.py"),
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "data_quality.py"),
                            default_timeout=120)  # fmt: skip
     at.run()
     assert not at.exception, at.exception
@@ -700,7 +709,7 @@ def test_simulator_refit_under_30s(app_env):
     from streamlit.testing.v1 import AppTest
 
     at = AppTest.from_file(
-        str(PROJECT_ROOT / "app" / "pages" / "simulator.py"), default_timeout=120
+        str(PROJECT_ROOT / "app" / "views" / "simulator.py"), default_timeout=120
     )
     at.run()
     at.multiselect[0].select("high").run()
@@ -729,10 +738,31 @@ def test_models_page_shows_result_forecast_interval(project, tmp_path, monkeypat
         assert r.get_latest_forecasts() == {}  # ei sekoitu kyvykkyysennusteisiin
         r._run("DELETE FROM evaluations WHERE model_id = ? AND benchmark_id = ?", [mid, bids[0]])
     monkeypatch.setenv("FORECASTER_ROOT", str(root))
-    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "models.py"), default_timeout=120)
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "models.py"), default_timeout=120)
     at.run()
     assert not at.exception, at.exception
     assert any("79 %" in c.value and "71–86 %" in c.value for c in at.caption)
+
+
+def test_weekly_page_shows_selected_week(project, tmp_path, monkeypatch):
+    """A42: uusin viikko oletuksena, vanhan voi valita, ja mallin nimi ei muotoile tekstiä."""
+    from streamlit.testing.v1 import AppTest
+    from test_weekly import review
+
+    root = tmp_path / "proj"
+    shutil.copytree(project["root"], root)
+    with Repository.connect(root / "data" / "benchmark.duckdb") as r:
+        for end in ("2026-12-14", "2026-12-21"):
+            r.save_weekly_review(project["run_id"], review(end=end))
+    monkeypatch.setenv("FORECASTER_ROOT", str(root))
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "weekly.py"), default_timeout=120)
+    at.run()
+    assert not at.exception, at.exception
+    assert at.selectbox(key="week").value == "2026-12-21"
+    assert any(r"B \<1\> nousi kärkeen" in m.value for m in at.markdown)
+    at.selectbox(key="week").select("2026-12-14").run()
+    assert not at.exception, at.exception
+    assert any("14.12.2026" in c.value for c in at.caption)
 
 
 def test_scorecard_page_shows_outcomes(project, tmp_path, monkeypatch):
@@ -758,7 +788,7 @@ def test_scorecard_page_shows_outcomes(project, tmp_path, monkeypatch):
             "resolved": [pair("late", "t", 0.9)],
         })  # fmt: skip
     monkeypatch.setenv("FORECASTER_ROOT", str(root))
-    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "pages" / "scorecard.py"),
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "scorecard.py"),
                            default_timeout=120)  # fmt: skip
     at.run()
     assert not at.exception, at.exception

@@ -24,6 +24,8 @@ data/public_site/
 data/public_export.duckdb
 # Ennustekirjan työkansio (haara forecast-ledger, forecaster ledger)
 data/forecast_ledger/
+# Viikkokatsausten sivujen työkansio (haara gh-pages, forecaster weekly --push)
+data/weekly_site/
 # Päivitysajojen lokit (voivat sisältää paikallisia polkuja virheilmoituksissa)
 data/logs/
 *.parquet

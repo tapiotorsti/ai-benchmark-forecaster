@@ -64,11 +64,12 @@ def _public_info_cached(token) -> dict | None:
         return r.public_export_info()
 
 
-# Sivut: tiedosto (app/pages/) → (otsikko suomeksi, englanniksi, ikoni). Julkisesta versiosta
+# Sivut: tiedosto (app/views/) → (otsikko suomeksi, englanniksi, ikoni). Julkisesta versiosta
 # pois ylläpitosivu. Kustannukset-sivu on julkinen, koska julkisessa kannassa on vain oman
 # hintakannan (CC0) hinnat; sivu, joka tarvitsee muita hintalähteitä, kuuluu LOCAL_ONLY_PAGESiin.
 PAGES = {
     "overview.py": ("Yleiskuva", "Overview", ":material/show_chart:"),
+    "weekly.py": ("Viikkokatsaus", "Weekly review", ":material/newspaper:"),
     "models.py": ("Mallit", "Models", ":material/smart_toy:"),
     "scorecard.py": ("Pistekirja", "Scorecard", ":material/scoreboard:"),
     "benchmarks.py": ("Benchmarkit", "Benchmarks", ":material/quiz:"),
@@ -239,6 +240,13 @@ def latest_result_forecasts(token) -> dict | None:
     with _repo(token) as r:
         row = r.get_latest_result_forecasts()
     return row["result"] if row else None
+
+
+@st.cache_resource(show_spinner=False)
+def weekly_reviews(token) -> list[dict]:
+    """Viikkokatsaukset (A42) uusimmasta vanhimpaan."""
+    with _repo(token) as r:
+        return r.get_weekly_reviews()
 
 
 @st.cache_resource(show_spinner=False)
