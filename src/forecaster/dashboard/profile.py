@@ -11,7 +11,19 @@ import polars as pl
 
 from forecaster.config import VendorPrice, VendorPricesFile, VendorRetirement
 from forecaster.dashboard.data import predict_scores
+from forecaster.dashboard.i18n import tr
 from forecaster.dashboard.switch import current_offers
+
+
+def domain_names(lang: str) -> dict[str, str]:
+    """Osa-alueiden näyttönimet."""
+    return {
+        "coding": tr(lang, "Koodaus", "Coding"),
+        "agentic": tr(lang, "Itsenäiset tehtävät (agentit)", "Autonomous tasks (agents)"),
+        "math": tr(lang, "Matematiikka", "Maths"),
+        "reasoning": tr(lang, "Päättely ja ongelmanratkaisu", "Reasoning and problem solving"),
+        "general": tr(lang, "Yleistieto ja muut", "General knowledge and other"),
+    }
 
 
 def test_results(

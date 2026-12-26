@@ -641,7 +641,7 @@ def forecast_results(
 @app.command()
 def weekly(
     push: Annotated[
-        bool, typer.Option("--push", help="Julkaise sivut ja RSS haaraan gh-pages")
+        bool, typer.Option("--push", help="Julkaise staattiset sivut ja RSS (gh-pages)")
     ] = False,
     root: RootOption = None,
 ) -> None:
@@ -653,11 +653,34 @@ def weekly(
     paths = get_paths(root)
     typer.echo(f"Viikkokatsaukset: {run_weekly_review(paths, date.today())}")
     if push:
+        from forecaster.release_gate import exit_code, run_gate
+
+        if exit_code(run_gate(paths)):  # sivuilla on samat luvut kuin julkisessa kannassa
+            typer.secho("Sivuja ei julkaistu: laatuportti estää (ks. check-release).",
+                        fg=typer.colors.RED, err=True)  # fmt: skip
+            raise typer.Exit(code=1)
         try:
             typer.echo(f"Sivut: {publish_weekly_site(paths)}")
         except RuntimeError as exc:
             typer.secho(f"Sivuja ei julkaistu: {exc}", fg=typer.colors.RED, err=True)
             raise typer.Exit(code=1) from exc
+
+
+@app.command()
+def site(
+    out: Annotated[Path, typer.Option("--out", help="Kansio, johon sivut kirjoitetaan")],
+    root: RootOption = None,
+) -> None:
+    """Rakenna staattinen sivusto (etusivu, mallisivut, viikot) kansioon esikatselua varten.
+
+    Ei julkaise mitään: julkaisu on weekly --push tai update --publish.
+    """
+    from forecaster.front_site import render
+    from forecaster.weekly_site import write_site
+
+    files = render(get_paths(root))
+    write_site(out, files)
+    typer.echo(f"{len(files)} tiedostoa kansioon {out}")
 
 
 @app.command("check-release")

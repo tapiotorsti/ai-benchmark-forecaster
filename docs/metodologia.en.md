@@ -108,6 +108,7 @@ Each result is scaled to [0, 1] and clipped to [0.001, 0.999]. For model *i* and
 - **Versus expected:** the normalised score minus the prediction of the IRT formula at the model's general θ, averaged over the tests in the domain. It describes the domain relative to the model's own level, and no uncertainty has been computed for it. The result itself is part of the θ fit, so the gap is usually smaller than it would be on a new test.
 - **Outliers:** results removed from the capability estimate are marked in the test table and are included in the ranks on each test, but the model's own outliers are not counted in the domain averages.
 - **Prices:** only our own price collection, the same prices in force as on the Switch models page.
+- **Static site (A45):** the front page and the model pages are computed with the same functions and from the same public data as the app. The forecast and the prices are as of the day the site was built, in the app as of the day of viewing, so the figures can differ slightly.
 
 ## 4. Cost forecast
 

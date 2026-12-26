@@ -113,7 +113,7 @@ def run_update(
     varoitus.
 
     weekly: viikkokatsaus (run_weekly_review, A42) ennen laatuporttia, jotta se ehtii
-    julkiseen kantaan. site: katsausten sivut ja RSS (publish_weekly_site) vain onnistuneen
+    julkiseen kantaan. site: staattiset sivut ja RSS (publish_weekly_site) vain onnistuneen
     julkaisun jälkeen. Molempien epäonnistuminen on varoitus.
 
     ledger: ennustekirja (update_forecast_ledger). Ajetaan, kun ennustevaihe onnistui, myös
@@ -285,7 +285,7 @@ def run_update(
         elif not step("julkaisu", lambda: publish(paths)):
             alert("warning", "publish_failed", f"Julkista dataa ei päivitetty: {last_msg()}")
         elif site is not None and not step("viikkokatsaus:sivut", lambda: site(paths)):
-            alert("warning", "site_failed", f"Viikkokatsauksen sivut ja RSS: {last_msg()}")
+            alert("warning", "site_failed", f"Staattiset sivut ja RSS: {last_msg()}")
 
     res.status = _status(res.alerts)
     res.finished_at = datetime.now()
@@ -340,10 +340,11 @@ def run_weekly_review(paths: Paths, today: date) -> str:
 
 
 def publish_weekly_site(paths: Paths) -> str:
-    """Viikkokatsausten sivut ja RSS haaraan gh-pages (GitHub Pages)."""
+    """Etusivu, mallisivut, viikkokatsaukset ja RSS haaraan gh-pages (GitHub Pages)."""
+    from forecaster.front_site import render
     from forecaster.weekly_site import update_site
 
-    return update_site(paths, push=True)
+    return update_site(paths, push=True, render=render)
 
 
 def publish_public(paths: Paths) -> str:

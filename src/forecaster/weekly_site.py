@@ -8,6 +8,7 @@ committeja työkansiossa data/weekly_site; pääkansion työpuuhun ei kosketa.
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from datetime import UTC, date, datetime, time
 from email.utils import format_datetime
 from html import escape
@@ -118,15 +119,16 @@ def _feed(reviews: list[dict], lang: str) -> str:
     return '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(rss, encoding="unicode") + "\n"
 
 
-def site_files(reviews: list[dict]) -> dict[str, str]:
-    """Sivuston tiedostot: suhteellinen polku → sisältö. reviews: uusin ensin."""
+def site_files(reviews: list[dict], page=_page) -> dict[str, str]:
+    """Sivuston tiedostot: suhteellinen polku → sisältö. reviews: uusin ensin. page: sivun runko
+    (front_site käyttää omaansa)."""
     files = {".nojekyll": ""}
     for lang, folder in FOLDER.items():
         other = "fi" if lang == "en" else "en"
         for r in reviews:
             heading = wt.title(r, lang)
             body = f"<h1>{escape(heading)}</h1>\n{_content(r, lang)}"
-            files[f"{folder}{r['end']}.html"] = _page(
+            files[f"{folder}{r['end']}.html"] = page(
                 heading, body, lang, page_url(r["end"], other), wt.lead(r, lang)
             )
         rows = "".join(
@@ -140,34 +142,42 @@ def site_files(reviews: list[dict]) -> dict[str, str]:
                    "New AI models, the capability frontier and changes in the forecast, week by "
                    "week.")  # fmt: skip
         body = f"<h1>{heading}</h1>\n<p>{intro}</p>\n<ul>{rows}</ul>"
-        files[f"{folder}index.html"] = _page(
+        files[f"{folder}index.html"] = page(
             _name(lang), body, lang, f"{SITE_URL}/{FOLDER[other]}", intro
         )
         files[f"{folder}feed.xml"] = _feed(reviews, lang)
     return files
 
 
-def write_site(folder: Path, reviews: list[dict]) -> None:
-    for name, text in site_files(reviews).items():
+def write_site(folder: Path, files: dict[str, str]) -> None:
+    """Kirjoittaa tiedostot. Poistaa mallisivut, joiden mallia ei enää ole; muita tiedostoja ei
+    poisteta, joten viikkokatsausten osoitteet säilyvät."""
+    for old in folder.glob("**/models/*.html"):
+        if old.relative_to(folder).as_posix() not in files:
+            old.unlink()
+    for name, text in files.items():
         target = folder / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(text.encode("utf-8"))
 
 
-def update_site(paths: Paths, *, push: bool = False) -> str:
-    """Rakentaa sivut kannan katsauksista ja commitoi ne haaraan gh-pages. Pusku on
-    tavallinen (ei --force)."""
+def update_site(
+    paths: Paths, *, push: bool = False, render: Callable[[Paths], dict[str, str]] | None = None
+) -> str:
+    """Rakentaa sivut ja commitoi ne haaraan gh-pages. Pusku on tavallinen (ei --force).
+    render: koko sivuston tiedostot (front_site.render); oletuksena pelkät katsaukset."""
     root, folder = paths.root.resolve(), paths.data_dir.resolve() / "weekly_site"
     with Repository.connect(paths.db_path, read_only=True, wait_seconds=120.0) as repo:
         reviews = repo.get_weekly_reviews()
     if not reviews:
         return "ei katsauksia"
+    files = render(paths) if render else site_files(reviews)
     remote = bool(git(root, "ls-remote", "--heads", "origin", f"refs/heads/{BRANCH}"))
     open_worktree(root, folder, remote, BRANCH)
-    write_site(folder, reviews)
+    write_site(folder, files)
     git(folder, "add", "-A")
     if git(folder, "status", "--porcelain"):
-        git(folder, "commit", "--quiet", "-m", f"Publish weekly review {reviews[0]['end']}")
+        git(folder, "commit", "--quiet", "-m", f"Publish site ({date.today():%Y-%m-%d})")
     if push:
         git(folder, "push", "--quiet", "origin", f"{BRANCH}:{BRANCH}")
     return f"{len(reviews)} katsausta, uusin {reviews[0]['end']}"

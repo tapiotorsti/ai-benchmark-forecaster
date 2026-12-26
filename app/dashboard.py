@@ -50,6 +50,8 @@ nav = st.navigation(list(pages.values()))
 # DuckDB:n tiedostolukko on prosessien välillä poissulkeva: kun `forecaster update` kirjoittaa
 # (noin minuutin), kantaa ei voi lukea. Näytetään selkeä viesti kaatumisen sijaan.
 try:
+    if nav is not pages["model.py"]:
+        ui.header_search()
     ui.status_banner()
     nav.run()
 except duckdb.IOException:

@@ -76,13 +76,7 @@ results = profile.test_results(
     mid, row["theta"] if row else None, obs, tests, params, ui.outliers(token)
 )
 offers, retired = profile.prices(ui.vendor_files(), mid, info["release_date"], today)
-domains = {
-    "coding": tr("Koodaus", "Coding"),
-    "agentic": tr("Itsenäiset tehtävät (agentit)", "Autonomous tasks (agents)"),
-    "math": tr("Matematiikka", "Maths"),
-    "reasoning": tr("Päättely ja ongelmanratkaisu", "Reasoning and problem solving"),
-    "general": tr("Yleistieto ja muut", "General knowledge and other"),
-}
+domains = profile.domain_names(ui.lang())
 
 
 def named(df: pl.DataFrame) -> pl.DataFrame:
@@ -211,10 +205,12 @@ if results.height:
                 min_value=0, max_value=100, format="%.0f %%",
                 help=tr("Kuinka suurta osaa saman testin muista malleista tämä malli on parempi, "
                         "keskiarvo testeistä. Tasatulos lasketaan puolikkaana. Mukana ovat myös "
-                        "vanhat mallit. Poikkeamiksi merkityt tulokset eivät ole mukana.",
+                        "vanhat mallit. Mallin omia poikkeamiksi merkittyjä tuloksia ei "
+                        "lasketa mukaan.",
                         "The share of the other models on the same test that this model beats, "
                         "averaged over tests. A tie counts as half. Old models are included. "
-                        "Results marked as outliers are left out."),
+                        "The model's own results marked "
+                        "as outliers are left out."),
             ),
             "diff": st.column_config.NumberColumn(
                 tr("Ero odotettuun", "Versus expected"), format="%+.2f",

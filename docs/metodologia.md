@@ -108,6 +108,7 @@ Jokainen tulos skaalataan välille [0, 1] ja leikataan välille [0.001, 0.999]. 
 - **Ero odotettuun:** normalisoitu tulos miinus IRT-kaavan ennuste mallin yleisellä θ:lla, keskiarvona osa-alueen testeistä. Luku kuvaa osa-aluetta suhteessa mallin omaan tasoon, eikä sille ole laskettu epävarmuutta. Tulos on itse mukana θ:n sovituksessa, joten ero on yleensä pienempi kuin uudella testillä.
 - **Poikkeamat:** kyvykkyyden laskennasta poistetut tulokset näkyvät testitaulukossa merkittyinä ja ovat mukana testikohtaisissa sijoissa, mutta mallin omia poikkeamia ei lasketa osa-alueiden keskiarvoihin.
 - **Hinnat:** vain oma hintakanta, samat voimassa olevat hinnat kuin Mallin vaihto -sivulla.
+- **Staattinen sivusto (A45):** etusivu ja mallisivut lasketaan samoilla funktioilla ja samasta julkisesta datasta kuin sovellus. Ennuste ja hinnat ovat sivuston rakennuspäivältä, sovelluksessa katselupäivältä, joten luvut voivat poiketa hieman toisistaan.
 
 ## 4. Kustannusennuste
 

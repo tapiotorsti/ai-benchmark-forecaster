@@ -337,6 +337,26 @@ def page_link(
         st.page_link(page, label=label, icon=icon, query_params=query)
 
 
+def header_search() -> None:
+    """Mallihaku jokaisen sivun yläreunaan: valinta avaa Mallin tiedot -sivun. Valinta ei jää
+    kenttään, koska kenttää ei ole Mallin tiedot -sivulla (sillä on oma hakunsa)."""
+    token = db_token()
+    page = st.session_state.get("_pages", {}).get("model.py")
+    if token[1] == 0.0 or page is None:
+        return
+    names = dict(model_catalog(token).select("model_id", "display_name").iter_rows())
+    if not names:
+        return
+    picked = st.selectbox(
+        tr("Hae mallia", "Search for a model"), names, index=None, format_func=names.get,
+        placeholder=tr("Hae mallia, esim. gpt5 tai claude opus",
+                       "Search for a model, e.g. gpt5 or claude opus"),
+        key="header_search", label_visibility="collapsed", icon=":material/search:",
+    )  # fmt: skip
+    if picked is not None:
+        st.switch_page(page, query_params={"model": names[picked]})
+
+
 @st.cache_resource(show_spinner=False)
 def ingest_log(token) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     with _repo(token) as r:

@@ -112,6 +112,22 @@ def _text(at) -> str:
     )
 
 
+def test_header_search_opens_model_page(project, monkeypatch):  # noqa: F811
+    """Yläreunan haku näkyy etusivulla ja vie Mallin tiedot -sivulle, jolla sitä ei ole."""
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setenv("FORECASTER_ROOT", str(project["root"]))
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "dashboard.py"), default_timeout=120).run()
+    assert not at.exception, at.exception
+    with Repository.connect(project["db"], read_only=True) as r:
+        top = r.get_models_overview(project["run_id"]).row(0, named=True)
+    at.selectbox(key="header_search").set_value(top["model_id"]).run()
+    assert not at.exception, at.exception
+    assert at.title[0].value == "Mallin tiedot"
+    assert at.selectbox(key="model").value == top["model_id"]
+    assert not [s for s in at.selectbox if s.key == "header_search"]
+
+
 def test_page_search_details_and_model_without_results(project, tmp_path, monkeypatch):  # noqa: F811
     from streamlit.testing.v1 import AppTest
 
