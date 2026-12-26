@@ -470,6 +470,7 @@ PAGES = [
     "overview",
     "weekly",
     "models",
+    "model",
     "switch",
     "scorecard",
     "benchmarks",

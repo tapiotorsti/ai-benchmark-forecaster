@@ -20,6 +20,7 @@ tarkistamattomat rivit ovat käytössä.
 from __future__ import annotations
 
 from datetime import date
+from math import inf
 from pathlib import Path
 
 from forecaster.config import Paths, load_vendor_prices
@@ -64,6 +65,10 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
                 by_host.setdefault(p.model_id, {}).setdefault(p.host, []).append(
                     (valid_from, p.input, p.output)
                 )
+                if p.ended:  # tarjoaja lopetti: hinta ei ole tästä päivästä alkaen valittavissa
+                    if p.ended <= valid_from:
+                        raise ValueError(f"{f.provider}: {p.model_id} päättyy ennen alkua")
+                    by_host[p.model_id][p.host].append((p.ended, inf, inf))
                 n_unverified += p.status != "verified"
         # Avoin: vähintään yksi isäntärivi tai kuittaus, ettei isäntiä ole (host_checks)
         open_models = {m for m, hosts in by_host.items() if any(h is not None for h in hosts)}
@@ -152,6 +157,8 @@ def cheapest_over_hosts(
 ) -> list[PriceRow]:
     """Jokaisena päivänä, jona jonkin isännän hinta muuttuu, halvin (blended) silloin voimassa
     oleva isäntähinta. Isäntä, jonka ensimmäinen hinta on myöhemmin, ei vaikuta ennen sitä.
+    Ääretön hinta = isäntä lopetti; jos muita ei ole, viimeinen hinta jää voimaan (mallin
+    poistuminen kirjataan retirements-listaan).
     open_models-joukon mallien rivit saavat lähteen OPEN_SOURCE, muut SOURCE."""
     out: list[PriceRow] = []
     for model_id, hosts in sorted(by_host.items()):
@@ -163,7 +170,7 @@ def cheapest_over_hosts(
                 [r for r in rows if r[0] <= d][-1] for rows in series.values() if rows[0][0] <= d
             ]
             _, i, o = min(current, key=lambda r: (_blend(r[1], r[2]), r[1]))
-            if (i, o) != prev:
+            if i < inf and (i, o) != prev:
                 out.append(PriceRow(model_id=model_id, valid_from=d, source_name=source,
                                     input_cost_per_1m=i, output_cost_per_1m=o))  # fmt: skip
                 prev = (i, o)
@@ -204,18 +211,19 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
         out.append(("warning", "retirement_unconfirmed",
                     f"Ilmoitettu poistumispäivä mennyt, vahvista lähteestä ja päivitä checked: "
                     f"{listed(unconfirmed)}"))  # fmt: skip
-    latest: dict[tuple[str, str | None], tuple[date, date | None]] = {}
+    latest: dict[tuple[str, str | None], tuple[date, date | None, date | None]] = {}
     for f in files:
         for p in f.prices:
             key = (p.model_id, p.host)
             vf = p.valid_from or date.min
             prev = latest.get(key)
             if prev is None or vf >= prev[0]:
-                latest[key] = (vf, p.checked)
+                latest[key] = (vf, p.checked, p.ended)
     stale = sorted(
         f"{m} ({h or 'valmistaja'})"
-        for (m, h), (_, checked) in latest.items()
+        for (m, h), (_, checked, ended) in latest.items()
         if (m not in retired or retired[m].retired > today)
+        and (ended is None or ended > today)
         and checked is not None  # tarkistamattomat: unverified_prices (info)
         and (today - checked).days > STALE_DAYS
     )

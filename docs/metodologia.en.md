@@ -101,6 +101,14 @@ Each result is scaled to [0, 1] and clipped to [0.001, 0.999]. For model *i* and
 - **Why no probability per use:** in most domains a model often has only 1–3 results (more in reasoning), and the standard error of the domain θ is then not reliable.
 - **Prices:** only our own price collection. The maker's price for closed models, the cheapest of the recorded providers for open ones. Some makers charge more for long prompts, but the calculation uses the price for short prompts. Euro amounts use the ECB reference rate, whose date is shown on the page and which the user can change.
 
+### Model details (A44)
+
+- **Rank and capability:** the same figures as in the model comparison (A38, section 2). The rank is a range and is shown only for models that are in the comparison.
+- **Other models beaten:** the share of the other models whose score on the same test is lower (a tie counts as half), averaged over the tests in the domain. It is a direct count that includes old models. Different tests have different models, so the shares are not fully comparable.
+- **Versus expected:** the normalised score minus the prediction of the IRT formula at the model's general θ, averaged over the tests in the domain. It describes the domain relative to the model's own level, and no uncertainty has been computed for it. The result itself is part of the θ fit, so the gap is usually smaller than it would be on a new test.
+- **Outliers:** results removed from the capability estimate are marked in the test table and are included in the ranks on each test, but the model's own outliers are not counted in the domain averages.
+- **Prices:** only our own price collection, the same prices in force as on the Switch models page.
+
 ## 4. Cost forecast
 
 For a chosen capability level θ_target, the cheapest model with θ ≥ θ_target and a valid price is found for each month.

@@ -101,6 +101,14 @@ Jokainen tulos skaalataan välille [0, 1] ja leikataan välille [0.001, 0.999]. 
 - **Miksi ei käyttökohtaista todennäköisyyttä:** mallilla on useimmilla osa-alueilla usein vain 1–3 tulosta (päättelyssä enemmän), ja silloin osa-alueen θ:n keskivirhe ei ole luotettava.
 - **Hinnat:** vain oma hintakanta. Suljetuilla malleilla valmistajan hinta, avoimilla halvin kirjatuista palveluntarjoajista. Osa valmistajista veloittaa pitkistä kehotteista enemmän, mutta laskelma käyttää lyhyiden kehotteiden hintaa. Eurosummat lasketaan EKP:n viitekurssilla, jonka päivä näkyy sivulla ja jota käyttäjä voi muuttaa.
 
+### Mallin tiedot (A44)
+
+- **Sija ja kyvykkyys:** samat luvut kuin mallien vertailussa (A38, luku 2). Sija on väli, ja se näytetään vain vertailussa mukana olevista malleista.
+- **Voittaa muista malleista:** niiden muiden mallien osuus, joiden tulos samassa testissä on heikompi (tasatulos puolikkaana), keskiarvona osa-alueen testeistä. Suora laskelma, jossa ovat mukana myös vanhat mallit. Eri testeissä on eri malleja, joten osuudet eivät ole täysin vertailukelpoisia.
+- **Ero odotettuun:** normalisoitu tulos miinus IRT-kaavan ennuste mallin yleisellä θ:lla, keskiarvona osa-alueen testeistä. Luku kuvaa osa-aluetta suhteessa mallin omaan tasoon, eikä sille ole laskettu epävarmuutta. Tulos on itse mukana θ:n sovituksessa, joten ero on yleensä pienempi kuin uudella testillä.
+- **Poikkeamat:** kyvykkyyden laskennasta poistetut tulokset näkyvät testitaulukossa merkittyinä ja ovat mukana testikohtaisissa sijoissa, mutta mallin omia poikkeamia ei lasketa osa-alueiden keskiarvoihin.
+- **Hinnat:** vain oma hintakanta, samat voimassa olevat hinnat kuin Mallin vaihto -sivulla.
+
 ## 4. Kustannusennuste
 
 Valitulle kyvykkyystasolle θ_target lasketaan joka kuukausi halvin malli, jonka θ ≥ θ_target ja jolla on voimassa oleva hinta.

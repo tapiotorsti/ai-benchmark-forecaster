@@ -151,6 +151,8 @@ names = dict(zip(models["display_name"], models["model_id"], strict=True))
 default = shown["display_name"][0] if shown.height else models["display_name"][0]
 pick = st.selectbox(tr("Malli", "Model"), list(names), index=list(names).index(default))
 mid = names[pick]
+ui.page_link("model.py", tr("Avaa mallin tiedot ja hinnat", "Open the model's details and prices"),
+             ":material/manage_search:", {"model": pick})  # fmt: skip
 row = models.filter(pl.col("model_id") == mid).row(0, named=True)
 detail = data.model_detail(
     mid,

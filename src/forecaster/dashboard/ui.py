@@ -71,6 +71,7 @@ PAGES = {
     "overview.py": ("Yleiskuva", "Overview", ":material/show_chart:"),
     "weekly.py": ("Viikkokatsaus", "Weekly review", ":material/newspaper:"),
     "models.py": ("Mallit", "Models", ":material/smart_toy:"),
+    "model.py": ("Mallin tiedot", "Model details", ":material/manage_search:"),
     "switch.py": ("Mallin vaihto", "Switch models", ":material/swap_horiz:"),
     "scorecard.py": ("Pistekirja", "Scorecard", ":material/scoreboard:"),
     "benchmarks.py": ("Benchmarkit", "Benchmarks", ":material/quiz:"),
@@ -206,6 +207,25 @@ def benchmark_domains(token) -> pl.DataFrame:
         return r.get_benchmark_domains()
 
 
+@st.cache_resource(show_spinner=False)
+def model_catalog(token) -> pl.DataFrame:
+    with _repo(token) as r:
+        return r.get_model_catalog()
+
+
+@st.cache_resource(show_spinner=False, max_entries=2)
+def _vendor_files_cached(mtimes: tuple) -> list:
+    from forecaster.config import load_vendor_prices
+
+    return load_vendor_prices(paths())
+
+
+def vendor_files() -> list:
+    """Oma hintakanta (YAML). Välimuisti mitätöityy, kun tiedostot muuttuvat."""
+    files = sorted((paths().config_dir / "vendor_prices").glob("*.yaml"))
+    return _vendor_files_cached(tuple((str(f), f.stat().st_mtime) for f in files))
+
+
 @st.cache_resource(show_spinner=False, max_entries=8)
 def _host_prices_cached(token, run_id: str, today: date, mtimes: tuple) -> dict:
     from forecaster.config import load_vendor_prices
@@ -307,12 +327,14 @@ def register_pages(pages: dict) -> None:
     st.session_state["_pages"] = pages
 
 
-def page_link(file: str, label: str, icon: str | None = None) -> None:
-    """Linkki toiseen sivuun. Ilman pääsivua (testit) sivuja ei ole rekisteröity, eikä
-    linkkiä näytetä."""
+def page_link(
+    file: str, label: str, icon: str | None = None, query: dict[str, str] | None = None
+) -> None:
+    """Linkki toiseen sivuun. query = sivun valinnat osoitteessa (Streamlit säilyttää
+    kielen itse). Ilman pääsivua (testit) sivuja ei ole rekisteröity, eikä linkkiä näytetä."""
     page = st.session_state.get("_pages", {}).get(file)
     if page is not None:
-        st.page_link(page, label=label, icon=icon)
+        st.page_link(page, label=label, icon=icon, query_params=query)
 
 
 @st.cache_resource(show_spinner=False)

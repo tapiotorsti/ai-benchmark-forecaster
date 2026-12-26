@@ -198,7 +198,7 @@ def test_dashboard_public_mode(source, public, tmp_path, monkeypatch):
     monkeypatch.setenv("FORECASTER_ROOT", str(root))
     # simulaattori: lähdemaininta näkyy jo ennen uudelleensovitusta (sivu pysähtyy st.stop()iin)
     pages = ("dashboard.py", "views/models.py", "views/benchmarks.py", "views/simulator.py",
-             "views/costs.py", "views/switch.py")  # fmt: skip
+             "views/costs.py", "views/switch.py", "views/model.py")  # fmt: skip
     for page in pages:
         at = AppTest.from_file(str(PROJECT_ROOT / "app" / page), default_timeout=120)
         at.run()

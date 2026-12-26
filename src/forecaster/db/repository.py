@@ -768,6 +768,14 @@ class Repository:
         """Kaikki mallit: model_id, provider, release_date."""
         return self._pl("SELECT model_id, provider, release_date FROM models ORDER BY model_id")
 
+    def get_model_catalog(self) -> pl.DataFrame:
+        """Kaikki mallit uusimmasta vanhimpaan, myös ilman tuloksia: model_id, display_name,
+        provider, release_date, is_open_weights."""
+        return self._pl(
+            "SELECT model_id, display_name, provider, release_date, is_open_weights "
+            "FROM models ORDER BY release_date DESC, display_name"
+        )
+
     def get_models_overview(self, run_id: str, domain: str = "overall") -> pl.DataFrame:
         """Mallit ajossa: nimi, tarjoaja, julkaisu, θ, SE, havaintojen määrä."""
         return self._pl(

@@ -293,10 +293,15 @@ class VendorPrice(_Strict):
     host: str | None = None  # isännän nimi; None = valmistajan oma rajapinta
     status: Literal["verified", "unverified"] = "unverified"
     checked: date | None = None  # milloin luku luettiin lähteestä
+    # Tämä tarjoaja ei enää myy mallia tästä päivästä alkaen (muut voivat myydä). Mallin
+    # poistuminen kaikilta tarjoajilta kirjataan retirements-listaan.
+    ended: date | None = None
     note: str | None = None
 
     @model_validator(mode="after")
     def _verified_needs_date(self) -> VendorPrice:
+        if self.ended and self.valid_from and self.ended <= self.valid_from:
+            raise ValueError(f"{self.model_id}: ended on oltava valid_from-päivän jälkeen")
         if self.status == "verified" and self.checked is None:
             raise ValueError(f"{self.model_id}: status verified vaatii checked-päivän")
         if (self.valid_from is None) != self.launch:

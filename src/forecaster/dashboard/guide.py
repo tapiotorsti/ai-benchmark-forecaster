@@ -225,6 +225,20 @@ PAGE_GUIDES: dict[str, str] = {
 - **Lukuja ei muuteta** jälkikäteen, vaikka arviot muuttuisivat. Jälkikäteen kootut katsaukset
   on merkitty.
 """,
+    "model": """
+- **Mitä sivu tekee:** se kokoaa yhden mallin tiedot. Valitun mallin osoitteen voi jakaa linkkinä.
+- **Haku** ehdottaa malleja jo osasta nimeä. Jos malli ei löydy, kokeile lyhyempää hakua.
+- **Arvioitu sija** on väli, koska mallien järjestystä ei tunneta tarkasti. Se koskee vain
+  malleja, joilla on tarpeeksi tuloksia vertailuun.
+- **Voittaa muista malleista** on suora laskelma testituloksista. Testin muut mallit voivat olla
+  vanhoja, joten uudella mallilla osuus on helposti suuri.
+- **Ero odotettuun** vertaa tuloksia mallin omaan yleiseen tasoon. Se kertoo, missä malli on
+  suhteessa itseensä vahva, ei sitä, onko se parempi kuin muut.
+- **Sija testissä** on laskettu aineistomme malleista, ei kaikista testatuista malleista.
+- **Ennusteet** näytetään vain malleille, jotka on julkaistu enintään 12 kuukautta sitten ja joiden
+  kyvykkyysarvio on riittävän tarkka.
+- **Hinnat** ovat listahintoja omasta hintakannasta. Kaikilla malleilla ei ole hintaa.
+""",
     "switch": """
 - **Mitä sivu tekee:** se etsii nykyistä malliasi halvemmat mallit ja arvioi, ovatko ne vähintään
   yhtä kyvykkäitä. Kustannus lasketaan samalla tokenimäärällä kuin nyt.
@@ -598,6 +612,22 @@ PAGE_GUIDES_EN: dict[str, str] = {
 - **The figures are not changed** afterwards, even if the estimates are revised. Reviews compiled
   afterwards are marked.
 """,
+    "model": """
+- **What the page does:** it gathers the details of one model. The address of the selected model
+  can be shared as a link.
+- **The search** suggests models from part of the name. If you cannot find a model, try a shorter
+  search.
+- **Estimated rank** is a range, because the order of the models is not known exactly. It covers
+  only models with enough results to be compared.
+- **Other models beaten** is a direct count from test results. The other models on a test can be
+  old, so a new model easily gets a large share.
+- **Versus expected** compares the results with the model's own general level. It shows where the
+  model is strong relative to itself, not whether it is better than others.
+- **Rank on the test** is computed from the models in our data, not from every model ever tested.
+- **Forecasts** are shown only for models released in the past 12 months whose capability estimate
+  is precise enough.
+- **Prices** are list prices from our own price collection. Not every model has a price.
+""",
     "switch": """
 - **What the page does:** it finds models that are cheaper than your current one and estimates
   whether they are at least as capable. The cost is computed for the same number of tokens as now.
@@ -819,6 +849,7 @@ Epoch testaa uudet mallit viiveellä, joten aivan uusimmat mallit puuttuvat usei
 - **Yleiskuva:** rintaman kehitys ja ennuste sekä se, miten aiemmat ennusteet ovat osuneet.
 - **Mallit:** mallien kyvykkyys ja sen epävarmuus, kahden mallin vertailu ja yksittäisen
   mallin tulokset testeittäin.
+- **Mallin tiedot:** hae malli ja näe sen taso, testitulokset, ennusteet ja hinnat yhdellä sivulla.
 - **Mallin vaihto:** halvemmat vaihtoehdot käyttämällesi mallille, säästö ja arvio siitä, ovatko
   ne vähintään yhtä kyvykkäitä.
 - **Benchmarkit:** testit, niiden vaikeus ja erottelukyky sekä testit, joissa kärkimallit ovat
@@ -918,6 +949,8 @@ models with a delay, so the very newest models are often missing.
   turned out.
 - **Models:** each model's capability and its uncertainty, a comparison of two models, and a
   single model's results per benchmark.
+- **Model details:** search for a model and see its level, test results, forecasts and prices on one
+  page.
 - **Switch models:** cheaper alternatives to the model you use, the saving, and an estimate of
   whether they are at least as capable.
 - **Benchmarks:** the tests, how difficult and how discriminating they are, and which tests

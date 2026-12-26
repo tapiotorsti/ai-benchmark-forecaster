@@ -91,7 +91,7 @@ with left.container(border=True):
     default = DEFAULT_MODEL if DEFAULT_MODEL in ids else cmp.model_ids[0]
     current = st.selectbox(
         tr("Nykyinen mallisi", "Your current model"), ids, index=ids.index(default),
-        format_func=label.get, key="sw_current",
+        format_func=label.get, key="sw_current", bind="query-params",
     )  # fmt: skip
     purpose = st.selectbox(
         tr("Mihin käytät mallia?", "What do you use the model for?"), list(purposes),

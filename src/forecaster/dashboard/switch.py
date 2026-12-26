@@ -11,7 +11,7 @@ from datetime import date
 
 import polars as pl
 
-from forecaster.config import VendorPricesFile
+from forecaster.config import VendorPrice, VendorPricesFile
 from forecaster.models.comparison import Comparison
 
 DEFAULT_OUTPUT_SHARE = 25  # %, sama 3:1-suhde kuin sivuston yhdistetyssä hinnassa
@@ -77,23 +77,36 @@ def alternatives(
     return pl.DataFrame(rows, schema=schema).sort(["cost", "p"], descending=[False, True])
 
 
-def host_prices(
+def current_offers(
     files: list[VendorPricesFile], released: dict[str, date], today: date
-) -> dict[str, dict[str, tuple[float, float]]]:
-    """Malli → palveluntarjoaja (MAKER = valmistaja) → (syöte, vastaus) voimassa today,
-    $/1M tokenia, vain omasta hintakannasta. Käytöstä poistuneet mallit jäävät pois."""
+) -> dict[tuple[str, str], VendorPrice]:
+    """(malli, palveluntarjoaja; MAKER = valmistaja) → voimassa oleva hintarivi päivänä today,
+    vain omasta hintakannasta. Käytöstä poistuneet mallit ja tarjoajat, jotka eivät enää myy
+    mallia (ended), jäävät pois."""
     retired = {r.model_id for f in files for r in f.retirements if r.retired <= today}
-    latest: dict[tuple[str, str], tuple[date, float, float]] = {}
+    latest: dict[tuple[str, str], tuple[date, VendorPrice]] = {}
     for p in (p for f in files for p in f.prices):
         start = p.valid_from or released.get(p.model_id)
         key = (p.model_id, p.host or MAKER)
         if p.model_id in retired or not start or start > today:
             continue
         if key not in latest or start >= latest[key][0]:
-            latest[key] = (start, p.input, p.output)
+            latest[key] = (start, p)
+    return {
+        key: p
+        for key, (_, p) in sorted(latest.items(), key=lambda x: x[0])
+        if p.ended is None or p.ended > today
+    }
+
+
+def host_prices(
+    files: list[VendorPricesFile], released: dict[str, date], today: date
+) -> dict[str, dict[str, tuple[float, float]]]:
+    """Malli → palveluntarjoaja (MAKER = valmistaja) → (syöte, vastaus) voimassa today,
+    $/1M tokenia (ks. current_offers)."""
     out: dict[str, dict[str, tuple[float, float]]] = {}
-    for (model, host), (_, i, o) in sorted(latest.items()):
-        out.setdefault(model, {})[host] = (i, o)
+    for (model, host), p in current_offers(files, released, today).items():
+        out.setdefault(model, {})[host] = (p.input, p.output)
     return out
 
 
