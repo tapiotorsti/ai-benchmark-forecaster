@@ -3,25 +3,791 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Capability Forecast – viikkokatsaukset</title>
-<meta name="description" content="Uudet tekoälymallit, kyvykkyyden kärki ja ennusteen muutokset viikoittain.">
-<link rel="alternate" type="application/rss+xml" title="AI Capability Forecast – viikkokatsaukset" href="https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/feed.xml">
-<style>
-:root { color-scheme: light dark; }
-body { font: 17px/1.55 system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 1.5rem; }
-h1 { font-size: 1.7rem; line-height: 1.25; } h2 { font-size: 1.1rem; margin-top: 1.8rem; }
-nav, footer { font-size: .9rem; } nav a { margin-right: 1rem; }
-footer { margin-top: 2.5rem; border-top: 1px solid #8886; padding-top: 1rem; }
-.lead { font-size: 1.15rem; } li { margin: .3rem 0; }
-</style>
+<title>AI Capability Forecast – Arviomme mukaan kyvykkäin tekoälymalli on nyt GPT-Ada</title>
+<meta name="description" content="Arviomme mukaan kyvykkäin tekoälymalli on nyt GPT-Ada. Yhdistämme satojen mallien testitulokset yhdeksi asteikoksi ja ennustamme, mihin kehitys on menossa.">
+<link rel="alternate" hreflang="en" href="https://tapiotorsti.github.io/ai-benchmark-forecaster/index.html">
+<link rel="alternate" hreflang="fi" href="https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/index.html">
+<link rel="alternate" type="application/rss+xml" title="AI Capability Forecast" href="feed.xml">
+<link rel="stylesheet" href="../style.css">
+<script src="../site.js" defer></script>
 </head>
-<body>
-<nav><a href="https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/">Kaikki viikot</a><a href="https://ai-capability-forecast.streamlit.app/weekly?lang=Suomi">Dashboard</a><a href="https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/feed.xml">RSS</a><a href="https://tapiotorsti.github.io/ai-benchmark-forecaster/">In English</a></nav>
-<main>
-<h1>Mikä muuttui viikon aikana</h1>
-<p>Uudet tekoälymallit, kyvykkyyden kärki ja ennusteen muutokset viikoittain.</p>
-<ul><li><a href="https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-12-21.html">21.12.2026</a>: GPT-6.3 Astra nousi kärkeen (6.11 ± 0.25 θ). Edellinen kärki Gemini 4 Neon on nyt 5.80 ± 0.23 θ. Ennuste päivälle 21.12.2027 nousi 0.18 θ tasolle 7.8 θ.</li><li><a href="https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-12-14.html">14.12.2026</a>: Gemini 4 Neon on edelleen kärjessä (5.78 ± 0.24 θ). Ennuste päivälle 14.12.2027 pysyi käytännössä ennallaan (7.6 θ).</li><li><a href="https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-12-07.html">7.12.2026</a>: Gemini 4 Neon on edelleen kärjessä (5.83 ± 0.27 θ). Ennuste päivälle 7.12.2027 pysyi käytännössä ennallaan (7.6 θ).</li><li><a href="https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-11-30.html">30.11.2026</a>: Gemini 4 Neon on edelleen kärjessä (5.87 ± 0.27 θ). Ennuste päivälle 30.11.2027 pysyi käytännössä ennallaan (7.6 θ).</li></ul>
+<body data-root="../" data-home="">
+<a class="skip" href="#main">Siirry sisältöön</a>
+<header><div class="bar">
+<a class="brand" href="index.html">AI Capability Forecast</a>
+<form class="search" role="search" action="models.html">
+<input id="q" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" aria-label="Hae mallia" placeholder="Hae mallia, esim. gpt5" data-rank="arvioitu sija" data-none="Ei osumia">
+<ul id="hits" role="listbox" aria-label="Mallit" hidden></ul>
+</form>
+<nav><a href="models.html">Mallit</a><a href="weekly.html">Viikot</a><a class="wide" href="https://ai-capability-forecast.streamlit.app/?lang=Suomi">Sovellus</a><a href="../index.html" lang="en" hreflang="en">English</a></nav>
+</div></header>
+<main id="main">
+<h1>Arviomme mukaan kyvykkäin tekoälymalli on nyt GPT-Ada</h1>
+<p class='lead'>Claude Opus 5.6 ja GPT-6.3 Astra ovat niin lähellä, että järjestys on epävarma. Yhdistämme satojen mallien testitulokset yhdeksi asteikoksi ja ennustamme, mihin kehitys on menossa.</p>
+<dl class="facts"><div><dt>Paras malli nyt</dt><dd>6.4 θ<small>θ on yhteinen kyvykkyysasteikko, suurempi on parempi</small></dd></div><div><dt>Ennuste vuoden päähän</dt><dd>8.0 θ<small>uuden ennätysmallin taso, 80 %:n väli 7.5–8.5</small></dd></div><div><dt>Malleja asteikolla</dt><dd>362<small>tilanne 26.12.2026</small></dd></div></dl>
+<figure><ul class="legend"><li><span class="key top"></span>Ennätysmallit</li><li><span class="key "></span>Muut mallit</li><li><span class="key band"></span>Ennuste (80 %:n väli)</li></ul><svg class="wide-chart" data-points viewBox="0 0 960 430" role="img" aria-label="Mallien kyvykkyys julkaisupäivän mukaan ja ennuste vuodeksi eteenpäin. Kärjen mallit ovat myös alla olevassa taulukossa.">
+<line class="grid" x1="28" x2="946" y1="379.2" y2="379.2"/><text x="22" y="383.2" text-anchor="end">-8</text>
+<line class="grid" x1="28" x2="946" y1="335.7" y2="335.7"/><text x="22" y="339.7" text-anchor="end">-6</text>
+<line class="grid" x1="28" x2="946" y1="292.2" y2="292.2"/><text x="22" y="296.2" text-anchor="end">-4</text>
+<line class="grid" x1="28" x2="946" y1="248.7" y2="248.7"/><text x="22" y="252.7" text-anchor="end">-2</text>
+<line class="grid" x1="28" x2="946" y1="205.2" y2="205.2"/><text x="22" y="209.2" text-anchor="end">0</text>
+<line class="grid" x1="28" x2="946" y1="161.7" y2="161.7"/><text x="22" y="165.7" text-anchor="end">2</text>
+<line class="grid" x1="28" x2="946" y1="118.2" y2="118.2"/><text x="22" y="122.2" text-anchor="end">4</text>
+<line class="grid" x1="28" x2="946" y1="74.7" y2="74.7"/><text x="22" y="78.7" text-anchor="end">6</text>
+<line class="grid" x1="28" x2="946" y1="31.1" y2="31.1"/><text x="22" y="35.1" text-anchor="end">8</text>
+<text x="28.0" y="424">2023</text>
+<text x="212.1" y="424">2024</text>
+<text x="396.7" y="424">2025</text>
+<text x="580.8" y="424">2026</text>
+<text x="764.9" y="424">2027</text>
+<polygon class="band" points="764.9,65.8 780.6,62.4 794.7,58.1 810.3,54.0 825.4,50.6 841.1,46.2 856.2,42.5 871.9,39.2 887.5,35.1 902.6,30.8 918.3,27.0 933.4,23.4 946.0,20.5 946.0,41.1 933.4,43.5 918.3,47.1 902.6,50.0 887.5,54.3 871.9,57.1 856.2,60.0 841.1,63.3 825.4,66.4 810.3,70.0 794.7,72.8 780.6,76.9 764.9,80.5"/>
+<polyline class="mid" points="764.9,72.9 780.6,69.3 794.7,66.0 810.3,62.5 825.4,59.0 841.1,55.5 856.2,52.0 871.9,48.5 887.5,44.9 902.6,41.5 918.3,37.9 933.4,34.4 946.0,31.0"/>
+<polyline class="record" points="64.3,196.6 183.9,196.6 183.9,192.6 234.8,192.6 234.8,187.0 279.2,187.0 279.2,185.5 298.4,185.5 298.4,181.8 340.7,181.8 340.7,165.6 389.1,165.6 389.1,149.3 438.6,149.3 438.6,145.3 449.7,145.3 449.7,137.9 477.4,137.9 477.4,137.0 506.7,137.0 506.7,129.0 537.4,129.0 537.4,126.8 558.6,126.8 558.6,124.4 570.2,124.4 570.2,113.0 612.6,113.0 612.6,106.1 637.3,106.1 637.3,100.6 661.0,100.6 661.0,97.3 683.7,97.3 683.7,96.5 703.4,96.5 703.4,92.3 704.4,92.3 704.4,84.0 738.2,84.0 738.2,78.8 754.3,78.8 754.3,71.5 759.4,71.5 759.4,65.1 761.9,65.1"/>
+<circle class="dot" cx="759.4" cy="67.8" r="3.5" data-id="claude-opus-5-6" data-name="Claude Opus 5.6" data-info="Anthropic · 21.12.2026 · θ 6.3"/>
+<circle class="dot" cx="742.7" cy="79.3" r="3.5" data-id="gemini-4-neon" data-name="Gemini 4 Neon" data-info="Google DeepMind · 18.11.2026 · θ 5.8"/>
+<circle class="dot" cx="742.2" cy="79.5" r="3.5" data-id="gpt-6-2-astra" data-name="GPT-6.2 Astra" data-info="OpenAI · 17.11.2026 · θ 5.8"/>
+<circle class="dot" cx="738.7" cy="83.3" r="3.5" data-id="gemini-4-carbon" data-name="Gemini 4 Carbon" data-info="Google DeepMind · 10.11.2026 · θ 5.6"/>
+<circle class="dot" cx="759.4" cy="83.5" r="3.5" data-id="claude-sonnet-5-6" data-name="Claude Sonnet 5.6" data-info="Anthropic · 21.12.2026 · θ 5.6"/>
+<circle class="dot" cx="742.2" cy="85.8" r="3.5" data-id="gpt-6-2-sol" data-name="GPT-6.2 Sol" data-info="OpenAI · 17.11.2026 · θ 5.5"/>
+<circle class="dot" cx="714.0" cy="87.0" r="3.5" data-id="claude-opus-5-5" data-name="Claude Opus 5.5" data-info="Anthropic · 22.9.2026 · θ 5.4"/>
+<circle class="dot" cx="717.5" cy="87.8" r="3.5" data-id="gpt-6-1-sol" data-name="GPT-6.1 Sol" data-info="OpenAI · 29.9.2026 · θ 5.4"/>
+<circle class="dot" cx="731.1" cy="88.1" r="3.5" data-id="gpt-6-1-terra" data-name="GPT-6.1 Terra" data-info="OpenAI · 26.10.2026 · θ 5.4"/>
+<circle class="dot" cx="724.6" cy="92.1" r="3.5" data-id="gemini-4-argon" data-name="Gemini 4 Argon" data-info="Google DeepMind · 13.10.2026 · θ 5.2"/>
+<circle class="dot" cx="739.7" cy="92.7" r="3.5" data-id="gemini-4-hydrogen" data-name="Gemini 4 Hydrogen" data-info="Google DeepMind · 12.11.2026 · θ 5.2"/>
+<circle class="dot" cx="717.0" cy="93.5" r="3.5" data-id="claude-sonnet-5-5" data-name="Claude Sonnet 5.5" data-info="Anthropic · 28.9.2026 · θ 5.1"/>
+<circle class="dot" cx="714.0" cy="98.4" r="3.5" data-id="gpt-6-sol" data-name="GPT-6 Sol" data-info="OpenAI · 22.9.2026 · θ 4.9"/>
+<circle class="dot" cx="676.1" cy="98.8" r="3.5" data-id="gpt-5-6-sol" data-name="GPT-5.6 Sol" data-info="OpenAI · 9.7.2026 · θ 4.9"/>
+<circle class="dot" cx="724.1" cy="103.4" r="3.5" data-id="muse-wonder" data-name="Muse Wonder" data-info="Meta AI · 12.10.2026 · θ 4.7"/>
+<circle class="dot" cx="729.6" cy="104.1" r="3.5" data-id="kimi-k3-1-pro" data-name="Kimi K3.1 Pro" data-info="Moonshot · 23.10.2026 · θ 4.6"/>
+<circle class="dot" cx="735.7" cy="105.7" r="3.5" data-id="tencent-hy4" data-name="Tencent Hy4" data-info="Tencent · 4.11.2026 · θ 4.6"/>
+<circle class="dot" cx="676.1" cy="106.2" r="3.5" data-id="gpt-5-6-terra" data-name="GPT-5.6 Terra" data-info="OpenAI · 9.7.2026 · θ 4.5"/>
+<circle class="dot" cx="637.3" cy="106.9" r="3.5" data-id="gpt-5-5" data-name="GPT-5.5" data-info="OpenAI · 23.4.2026 · θ 4.5"/>
+<circle class="dot" cx="752.8" cy="107.1" r="3.5" data-id="muse-ember-1-1" data-name="Muse Ember 1.1" data-info="Meta AI · 8.12.2026 · θ 4.5"/>
+<circle class="dot" cx="721.5" cy="107.7" r="3.5" data-id="claude-haiku-5-5" data-name="Claude Haiku 5.5" data-info="Anthropic · 7.10.2026 · θ 4.5"/>
+<circle class="dot" cx="741.7" cy="108.1" r="3.5" data-id="qwen4-max" data-name="Qwen4-Max" data-info="Alibaba · 16.11.2026 · θ 4.5"/>
+<circle class="dot" cx="655.0" cy="108.3" r="3.5" data-id="claude-opus-4-8" data-name="Claude Opus 4.8" data-info="Anthropic · 28.5.2026 · θ 4.5"/>
+<circle class="dot" cx="757.4" cy="108.3" r="3.5" data-id="mistral-5-flash-preview" data-name="Mistral 5 Flash Preview" data-info="Mistral AI, Nvidia · 17.12.2026 · θ 4.5"/>
+<circle class="dot" cx="736.2" cy="109.2" r="3.5" data-id="inkling-2-small" data-name="Inkling 2 Small" data-info="Thinking Machines · 5.11.2026 · θ 4.4"/>
+<circle class="dot" cx="713.5" cy="109.7" r="3.5" data-id="mimo-v2-6-pro" data-name="MiMo-V2.6 Pro" data-info="Xiaomi Corp · 21.9.2026 · θ 4.4"/>
+<circle class="dot" cx="726.6" cy="109.9" r="3.5" data-id="deepseek-v4-1-flash-1017" data-name="DeepSeek V4.1 Flash 1017" data-info="DeepSeek · 17.10.2026 · θ 4.4"/>
+<circle class="dot" cx="679.7" cy="110.5" r="3.5" data-id="kimi-k3" data-name="Kimi K3" data-info="Moonshot · 16.7.2026 · θ 4.4"/>
+<circle class="dot" cx="693.8" cy="110.6" r="3.5" data-id="gemini-3-7-flash" data-name="Gemini 3.7 Flash" data-info="Google DeepMind · 13.8.2026 · θ 4.3"/>
+<circle class="dot" cx="703.9" cy="110.8" r="3.5" data-id="gemini-3-8-flash" data-name="Gemini 3.8 Flash" data-info="Google DeepMind · 2.9.2026 · θ 4.3"/>
+<circle class="dot" cx="703.9" cy="111.5" r="3.5" data-id="muse-spark-1-3" data-name="Muse Spark 1.3" data-info="Meta AI · 2.9.2026 · θ 4.3"/>
+<circle class="dot" cx="688.3" cy="111.9" r="3.5" data-id="qwen-3-8-max" data-name="Qwen 3.8 Max" data-info="Alibaba · 2.8.2026 · θ 4.3"/>
+<circle class="dot" cx="612.6" cy="112.5" r="3.5" data-id="gpt-5-4" data-name="GPT-5.4" data-info="OpenAI · 5.3.2026 · θ 4.3"/>
+<circle class="dot" cx="738.2" cy="112.6" r="3.5" data-id="muse-ember" data-name="Muse Ember" data-info="Meta AI · 9.11.2026 · θ 4.3"/>
+<circle class="dot" cx="745.3" cy="112.9" r="3.5" data-id="glm-5-4" data-name="GLM-5.4" data-info="Z.ai (Zhipu AI) · 23.11.2026 · θ 4.2"/>
+<circle class="dot" cx="598.5" cy="113.1" r="3.5" data-id="gpt-5-3-codex" data-name="GPT-5.3 Codex" data-info="OpenAI · 5.2.2026 · θ 4.2"/>
+<circle class="dot" cx="671.6" cy="113.2" r="3.5" data-id="claude-sonnet-5" data-name="Claude Sonnet 5" data-info="Anthropic · 30.6.2026 · θ 4.2"/>
+<circle class="dot" cx="693.3" cy="113.7" r="3.5" data-id="grok-4-6" data-name="Grok 4.6" data-info="xAI · 12.8.2026 · θ 4.2"/>
+<circle class="dot" cx="749.3" cy="113.8" r="3.5" data-id="amazon-ergo" data-name="Amazon Ergo" data-info="Amazon · 1.12.2026 · θ 4.2"/>
+<circle class="dot" cx="633.8" cy="114.0" r="3.5" data-id="claude-opus-4-7" data-name="Claude Opus 4.7" data-info="Anthropic · 16.4.2026 · θ 4.2"/>
+<circle class="dot" cx="714.0" cy="114.3" r="3.5" data-id="gpt-6-luna" data-name="GPT-6 Luna" data-info="OpenAI · 22.9.2026 · θ 4.2"/>
+<circle class="dot" cx="707.4" cy="114.5" r="3.5" data-id="deepseek-v4-1-flash" data-name="DeepSeek V4.1 Flash" data-info="DeepSeek · 9.9.2026 · θ 4.2"/>
+<circle class="dot" cx="734.7" cy="114.6" r="3.5" data-id="doubao-seed-evolving-nov-2026" data-name="Doubao Seed Evolving (Nov 2026)" data-info="ByteDance · 2.11.2026 · θ 4.2"/>
+<circle class="dot" cx="676.1" cy="114.9" r="3.5" data-id="gpt-5-6-luna" data-name="GPT-5.6 Luna" data-info="OpenAI · 9.7.2026 · θ 4.1"/>
+<circle class="dot" cx="757.9" cy="115.5" r="3.5" data-id="muse-glimmer-1-5" data-name="Muse Glimmer 1.5" data-info="Meta AI · 18.12.2026 · θ 4.1"/>
+<circle class="dot" cx="694.3" cy="115.7" r="3.5" data-id="glm-5-3" data-name="GLM-5.3" data-info="Z.ai (Zhipu AI) · 14.8.2026 · θ 4.1"/>
+<circle class="dot" cx="757.4" cy="115.8" r="3.5" data-id="mistral-5-nano-preview" data-name="Mistral 5 Nano Preview" data-info="Mistral AI, Nvidia · 17.12.2026 · θ 4.1"/>
+<circle class="dot" cx="693.8" cy="116.3" r="3.5" data-id="deepseek-v4-pro-0813" data-name="DeepSeek V4 Pro 0813" data-info="DeepSeek · 13.8.2026 · θ 4.1"/>
+<circle class="dot" cx="598.5" cy="116.3" r="3.5" data-id="claude-opus-4-6" data-name="Claude Opus 4.6" data-info="Anthropic · 5.2.2026 · θ 4.1"/>
+<circle class="dot" cx="703.4" cy="116.4" r="3.5" data-id="qwen3-8-max-0902" data-name="Qwen3.8 Max (0902)" data-info="Alibaba · 1.9.2026 · θ 4.1"/>
+<circle class="dot" cx="713.5" cy="117.3" r="3.5" data-id="grok-4-7" data-name="Grok 4.7" data-info="xAI · 21.9.2026 · θ 4.0"/>
+<circle class="dot" cx="725.6" cy="117.5" r="3.5" data-id="muse-spark-open" data-name="Muse Spark Open" data-info="Meta AI · 15.10.2026 · θ 4.0"/>
+<circle class="dot" cx="605.5" cy="118.0" r="3.5" data-id="gemini-3-1-pro" data-name="Gemini 3.1 Pro" data-info="Google DeepMind · 19.2.2026 · θ 4.0"/>
+<circle class="dot" cx="757.9" cy="118.2" r="3.5" data-id="muse-glimmer-1-5-int4" data-name="Muse Glimmer 1.5 INT4" data-info="Meta AI · 18.12.2026 · θ 4.0"/>
+<circle class="dot" cx="689.8" cy="118.3" r="3.5" data-id="muse-spark-1-2" data-name="Muse Spark 1.2" data-info="Meta AI · 5.8.2026 · θ 4.0"/>
+<circle class="dot" cx="687.2" cy="118.4" r="3.5" data-id="deepseek-v4-flash-0731" data-name="DeepSeek V4 Flash 0731" data-info="DeepSeek · 31.7.2026 · θ 4.0"/>
+<circle class="dot" cx="650.4" cy="118.9" r="3.5" data-id="gemini-3-5-flash" data-name="Gemini 3.5 Flash" data-info="Google DeepMind · 19.5.2026 · θ 4.0"/>
+<circle class="dot" cx="682.2" cy="119.3" r="3.5" data-id="gemini-3-6-flash" data-name="Gemini 3.6 Flash" data-info="Google DeepMind · 21.7.2026 · θ 3.9"/>
+<circle class="dot" cx="675.6" cy="120.0" r="3.5" data-id="grok-4-5" data-name="Grok 4.5" data-info="xAI · 8.7.2026 · θ 3.9"/>
+<circle class="dot" cx="676.1" cy="120.3" r="3.5" data-id="muse-spark-1-1" data-name="Muse Spark 1.1" data-info="Meta AI · 9.7.2026 · θ 3.9"/>
+<circle class="dot" cx="570.2" cy="120.3" r="3.5" data-id="gpt-5-2" data-name="GPT-5.2" data-info="OpenAI · 11.12.2025 · θ 3.9"/>
+<circle class="dot" cx="650.4" cy="121.3" r="3.5" data-id="qwen3-7-max" data-name="Qwen3.7-Max" data-info="Alibaba · 19.5.2026 · θ 3.9"/>
+<circle class="dot" cx="732.6" cy="121.3" r="3.5" data-id="mistral-large-4" data-name="Mistral Large 4" data-info="Mistral AI · 29.10.2026 · θ 3.9"/>
+<circle class="dot" cx="697.3" cy="122.5" r="3.5" data-id="glm-5-3-flash" data-name="GLM-5.3-Flash" data-info="Z.ai (Zhipu AI) · 20.8.2026 · θ 3.8"/>
+<circle class="dot" cx="604.5" cy="123.1" r="3.5" data-id="claude-sonnet-4-6" data-name="Claude Sonnet 4.6" data-info="Anthropic · 17.2.2026 · θ 3.8"/>
+<circle class="dot" cx="664.5" cy="124.4" r="3.5" data-id="glm-5-2" data-name="GLM-5.2" data-info="Z.ai (Zhipu AI) · 16.6.2026 · θ 3.7"/>
+<circle class="dot" cx="629.7" cy="124.7" r="3.5" data-id="muse-spark" data-name="Muse Spark" data-info="Meta AI · 8.4.2026 · θ 3.7"/>
+<circle class="dot" cx="635.8" cy="125.6" r="3.5" data-id="kimi-k2-6" data-name="Kimi K2.6" data-info="Moonshot · 20.4.2026 · θ 3.7"/>
+<circle class="dot" cx="573.3" cy="125.7" r="3.5" data-id="gemini-3-flash" data-name="Gemini 3 Flash" data-info="Google DeepMind · 17.12.2025 · θ 3.7"/>
+<circle class="dot" cx="721.0" cy="125.9" r="3.5" data-id="mistral-large-4-preview" data-name="Mistral Large 4 Preview" data-info="Mistral AI · 6.10.2026 · θ 3.6"/>
+<circle class="dot" cx="668.1" cy="126.1" r="3.5" data-id="doubao-seed-2-1-pro" data-name="Doubao Seed 2.1 Pro" data-info="ByteDance · 23.6.2026 · θ 3.6"/>
+<circle class="dot" cx="743.7" cy="127.1" r="3.5" data-id="inkling-2-mini" data-name="Inkling 2 Mini" data-info="Thinking Machines · 20.11.2026 · θ 3.6"/>
+<circle class="dot" cx="604.5" cy="128.1" r="3.5" data-id="grok-4-20" data-name="Grok 4.20" data-info="xAI · 17.2.2026 · θ 3.5"/>
+<circle class="dot" cx="668.1" cy="128.1" r="3.5" data-id="doubao-seed-2-1-turbo" data-name="Doubao Seed 2.1 Turbo" data-info="ByteDance · 23.6.2026 · θ 3.5"/>
+<circle class="dot" cx="561.7" cy="128.1" r="3.5" data-id="claude-opus-4-5" data-name="Claude Opus 4.5" data-info="Anthropic · 24.11.2025 · θ 3.5"/>
+<circle class="dot" cx="629.2" cy="128.2" r="3.5" data-id="glm-5-1" data-name="GLM-5.1" data-info="Z.ai (Zhipu AI) · 7.4.2026 · θ 3.5"/>
+<circle class="dot" cx="637.3" cy="128.3" r="3.5" data-id="mimo-v2-5-pro" data-name="MiMo-V2.5-Pro" data-info="Xiaomi Corp · 23.4.2026 · θ 3.5"/>
+<circle class="dot" cx="662.5" cy="128.9" r="3.5" data-id="kimi-k2-7-code" data-name="Kimi K2.7 Code" data-info="Moonshot · 12.6.2026 · θ 3.5"/>
+<circle class="dot" cx="720.5" cy="129.1" r="3.5" data-id="beam-1-0" data-name="Beam 1.0" data-info="Reflection · 5.10.2026 · θ 3.5"/>
+<circle class="dot" cx="694.3" cy="129.1" r="3.5" data-id="qwen-3-8-27b" data-name="Qwen 3.8 27B" data-info="Alibaba · 14.8.2026 · θ 3.5"/>
+<circle class="dot" cx="750.8" cy="129.3" r="3.5" data-id="qwen4-35b-a3b" data-name="Qwen4-35B-A3B" data-info="Alibaba · 4.12.2026 · θ 3.5"/>
+<circle class="dot" cx="679.2" cy="129.3" r="3.5" data-id="inkling-small" data-name="Inkling-Small" data-info="Thinking Machines · 15.7.2026 · θ 3.5"/>
+<circle class="dot" cx="603.0" cy="129.6" r="3.5" data-id="doubao-seed-2-0-pro" data-name="Doubao-Seed-2.0 Pro" data-info="ByteDance · 14.2.2026 · θ 3.5"/>
+<circle class="dot" cx="556.1" cy="129.8" r="3.5" data-id="gpt-5-1" data-name="GPT-5.1" data-info="OpenAI · 13.11.2025 · θ 3.5"/>
+<circle class="dot" cx="559.1" cy="131.0" r="3.5" data-id="gpt-5-1-codex-max" data-name="GPT-5.1-Codex-Max" data-info="OpenAI · 19.11.2025 · θ 3.4"/>
+<circle class="dot" cx="635.8" cy="131.1" r="3.5" data-id="qwen-3-6-max-preview" data-name="Qwen 3.6 Max (Preview)" data-info="Alibaba · 20.4.2026 · θ 3.4"/>
+<circle class="dot" cx="637.8" cy="131.3" r="3.5" data-id="deepseek-v4-pro" data-name="DeepSeek-V4-Pro" data-info="DeepSeek · 24.4.2026 · θ 3.4"/>
+<circle class="dot" cx="634.3" cy="131.8" r="3.5" data-id="grok-4-3-beta" data-name="Grok 4.3 Beta" data-info="xAI · 17.4.2026 · θ 3.4"/>
+<circle class="dot" cx="618.6" cy="132.3" r="3.5" data-id="gpt-5-4-mini" data-name="GPT-5.4 Mini" data-info="OpenAI · 17.3.2026 · θ 3.4"/>
+<circle class="dot" cx="625.7" cy="133.1" r="3.5" data-id="qwen-3-6-plus" data-name="Qwen 3.6 Plus" data-info="Alibaba · 31.3.2026 · θ 3.3"/>
+<circle class="dot" cx="639.8" cy="133.5" r="3.5" data-id="doubao-seed-2-0-lite-apr-2026" data-name="Doubao Seed 2.0 Lite (Apr 2026)" data-info="ByteDance · 28.4.2026 · θ 3.3"/>
+<circle class="dot" cx="657.0" cy="133.9" r="3.5" data-id="minimax-m3" data-name="MiniMax-M3" data-info="MiniMax · 1.6.2026 · θ 3.3"/>
+<circle class="dot" cx="679.2" cy="134.1" r="3.5" data-id="inkling" data-name="Inkling" data-info="Thinking Machines · 15.7.2026 · θ 3.3"/>
+<circle class="dot" cx="593.9" cy="134.5" r="3.5" data-id="kimi-k2-5" data-name="Kimi K2.5" data-info="Moonshot · 27.1.2026 · θ 3.2"/>
+<circle class="dot" cx="657.5" cy="135.8" r="3.5" data-id="qwen3-7-plus" data-name="Qwen3.7-Plus" data-info="Alibaba · 2.6.2026 · θ 3.2"/>
+<circle class="dot" cx="602.5" cy="137.1" r="3.5" data-id="qwen3-5-397b-a17b" data-name="Qwen3.5 397B-A17B" data-info="Alibaba · 13.2.2026 · θ 3.1"/>
+<circle class="dot" cx="636.8" cy="137.3" r="3.5" data-id="qwen3-6-27b" data-name="Qwen3.6 27B" data-info="Alibaba · 22.4.2026 · θ 3.1"/>
+<circle class="dot" cx="533.4" cy="137.3" r="3.5" data-id="claude-sonnet-4-5" data-name="Claude Sonnet 4.5" data-info="Anthropic · 29.9.2025 · θ 3.1"/>
+<circle class="dot" cx="559.1" cy="137.5" r="3.5" data-id="grok-4-1-fast" data-name="Grok 4.1 Fast" data-info="xAI · 19.11.2025 · θ 3.1"/>
+<circle class="dot" cx="608.1" cy="137.7" r="3.5" data-id="qwen3-5-122b-a10b" data-name="Qwen3.5-122B-A10B" data-info="Alibaba · 24.2.2026 · θ 3.1"/>
+<circle class="dot" cx="618.6" cy="137.8" r="3.5" data-id="gpt-5-4-nano" data-name="GPT-5.4 Nano" data-info="OpenAI · 17.3.2026 · θ 3.1"/>
+<circle class="dot" cx="506.7" cy="138.0" r="3.5" data-id="gpt-5-mini" data-name="GPT-5 mini" data-info="OpenAI · 7.8.2025 · θ 3.1"/>
+<circle class="dot" cx="492.0" cy="138.8" r="3.5" data-id="grok-4" data-name="Grok 4" data-info="xAI · 9.7.2025 · θ 3.1"/>
+<circle class="dot" cx="604.0" cy="139.0" r="3.5" data-id="qwen-3-5-plus-hosted-397b-a17b" data-name="Qwen 3.5 Plus (hosted 397B-A17B)" data-info="Alibaba · 16.2.2026 · θ 3.0"/>
+<circle class="dot" cx="602.0" cy="139.8" r="3.5" data-id="minimax-m2-5" data-name="MiniMax-M2.5" data-info="MiniMax · 12.2.2026 · θ 3.0"/>
+<circle class="dot" cx="449.7" cy="140.0" r="3.5" data-id="o4-mini" data-name="o4-mini" data-info="OpenAI · 16.4.2025 · θ 3.0"/>
+<circle class="dot" cx="565.2" cy="140.1" r="3.5" data-id="deepseek-v3-2" data-name="DeepSeek-V3.2" data-info="DeepSeek · 1.12.2025 · θ 3.0"/>
+<circle class="dot" cx="637.8" cy="140.3" r="3.5" data-id="deepseek-v4-flash" data-name="DeepSeek-V4-Flash" data-info="DeepSeek · 24.4.2026 · θ 3.0"/>
+<circle class="dot" cx="658.5" cy="140.5" r="3.5" data-id="nemotron-3-ultra" data-name="Nemotron 3 Ultra" data-info="Nvidia · 4.6.2026 · θ 3.0"/>
+<circle class="dot" cx="601.5" cy="141.2" r="3.5" data-id="glm-5" data-name="GLM-5" data-info="Z.ai (Zhipu AI) · 11.2.2026 · θ 2.9"/>
+<circle class="dot" cx="619.2" cy="141.3" r="3.5" data-id="minimax-m2-7" data-name="MiniMax-M2.7" data-info="MiniMax · 18.3.2026 · θ 2.9"/>
+<circle class="dot" cx="626.7" cy="141.4" r="3.5" data-id="gemma-4-31b-it" data-name="Gemma 4 31B IT" data-info="Google DeepMind · 2.4.2026 · θ 2.9"/>
+<circle class="dot" cx="552.6" cy="141.5" r="3.5" data-id="kimi-k2-thinking" data-name="Kimi K2 Thinking" data-info="Moonshot · 6.11.2025 · θ 2.9"/>
+<circle class="dot" cx="573.8" cy="141.6" r="3.5" data-id="doubao-seed-1-8" data-name="Doubao Seed 1.8" data-info="ByteDance · 18.12.2025 · θ 2.9"/>
+<circle class="dot" cx="682.2" cy="141.9" r="3.5" data-id="gemini-3-5-flash-lite" data-name="Gemini 3.5 Flash-Lite" data-info="Google DeepMind · 21.7.2026 · θ 2.9"/>
+<circle class="dot" cx="474.9" cy="142.3" r="3.5" data-id="gemini-2-5-pro-jun-2025" data-name="Gemini 2.5 Pro (Jun 2025)" data-info="Google DeepMind · 5.6.2025 · θ 2.9"/>
+<circle class="dot" cx="659.0" cy="142.4" r="3.5" data-id="gemma-4-31b-it-qat" data-name="Gemma 4 31B IT QAT" data-info="Google DeepMind · 5.6.2026 · θ 2.9"/>
+<circle class="dot" cx="685.2" cy="142.8" r="3.5" data-id="qwen3-7-flash" data-name="Qwen3.7 Flash" data-info="Alibaba · 27.7.2026 · θ 2.9"/>
+<circle class="dot" cx="533.4" cy="143.5" r="3.5" data-id="deepseek-v3-2-exp" data-name="DeepSeek-V3.2-Exp" data-info="DeepSeek · 29.9.2025 · θ 2.8"/>
+<circle class="dot" cx="632.8" cy="143.7" r="3.5" data-id="qwen-3-6-35b-a3b" data-name="Qwen 3.6 35B-A3B" data-info="Alibaba · 14.4.2026 · θ 2.8"/>
+<circle class="dot" cx="528.4" cy="144.1" r="3.5" data-id="grok-4-fast" data-name="Grok 4 Fast" data-info="xAI · 19.9.2025 · θ 2.8"/>
+<circle class="dot" cx="611.6" cy="144.3" r="3.5" data-id="gemini-3-1-flash-lite" data-name="Gemini 3.1 Flash-Lite" data-info="Google · 3.3.2026 · θ 2.8"/>
+<circle class="dot" cx="505.7" cy="144.9" r="3.5" data-id="claude-opus-4-1" data-name="Claude Opus 4.1" data-info="Anthropic · 5.8.2025 · θ 2.8"/>
+<circle class="dot" cx="575.8" cy="145.3" r="3.5" data-id="glm-4-7" data-name="GLM-4.7" data-info="Z.ai (Zhipu AI) · 22.12.2025 · θ 2.8"/>
+<circle class="dot" cx="500.1" cy="145.3" r="3.5" data-id="qwen3-235b-a22b-thinking-jul-2025" data-name="Qwen3-235B-A22B-Thinking (Jul 2025)" data-info="Alibaba · 25.7.2025 · θ 2.8"/>
+<circle class="dot" cx="608.1" cy="146.0" r="3.5" data-id="qwen3-5-27b" data-name="Qwen3.5-27B" data-info="Alibaba · 24.2.2026 · θ 2.7"/>
+<circle class="dot" cx="639.3" cy="146.4" r="3.5" data-id="qwen-3-6-flash" data-name="Qwen 3.6 Flash" data-info="Alibaba · 27.4.2026 · θ 2.7"/>
+<circle class="dot" cx="643.4" cy="147.0" r="3.5" data-id="gpt-5-5-instant" data-name="GPT-5.5 Instant" data-info="OpenAI · 5.5.2026 · θ 2.7"/>
+<circle class="dot" cx="530.9" cy="147.3" r="3.5" data-id="qwen3-max" data-name="Qwen3-Max" data-info="Alibaba · 24.9.2025 · θ 2.7"/>
+<circle class="dot" cx="608.6" cy="147.3" r="3.5" data-id="qwen-3-5-flash-hosted-35b-a3b" data-name="Qwen 3.5 Flash (hosted 35B-A3B)" data-info="Alibaba · 25.2.2026 · θ 2.7"/>
+<circle class="dot" cx="503.1" cy="148.3" r="3.5" data-id="qwen3-coder-480b-a35b" data-name="Qwen3-Coder-480B-A35B" data-info="Alibaba · 31.7.2025 · θ 2.6"/>
+<circle class="dot" cx="608.1" cy="148.5" r="3.5" data-id="qwen3-5-35b-a3b" data-name="Qwen3.5-35B-A3B" data-info="Alibaba · 24.2.2026 · θ 2.6"/>
+<circle class="dot" cx="728.6" cy="148.5" r="3.5" data-id="flint" data-name="Flint" data-info="Recursive · 21.10.2026 · θ 2.6"/>
+<circle class="dot" cx="626.7" cy="148.6" r="3.5" data-id="gemma-4-26b-a4b" data-name="Gemma 4 26B A4B" data-info="Google DeepMind · 2.4.2026 · θ 2.6"/>
+<circle class="dot" cx="728.6" cy="148.7" r="3.5" data-id="flint-q4-1-gguf" data-name="Flint (Q4_1 GGUF)" data-info="Recursive · 21.10.2026 · θ 2.6"/>
+<circle class="dot" cx="459.8" cy="148.9" r="3.5" data-id="gemini-2-5-pro-may-2025" data-name="Gemini 2.5 Pro (May 2025)" data-info="Google DeepMind · 6.5.2025 · θ 2.6"/>
+<circle class="dot" cx="639.8" cy="148.9" r="3.5" data-id="mistral-medium-3-5" data-name="Mistral Medium 3.5" data-info="Mistral AI · 28.4.2026 · θ 2.6"/>
+<circle class="dot" cx="467.8" cy="149.2" r="3.5" data-id="claude-opus-4" data-name="Claude Opus 4" data-info="Anthropic · 22.5.2025 · θ 2.6"/>
+<circle class="dot" cx="541.5" cy="149.4" r="3.5" data-id="claude-haiku-4-5" data-name="Claude Haiku 4.5" data-info="Anthropic · 15.10.2025 · θ 2.6"/>
+<circle class="dot" cx="531.4" cy="150.0" r="3.5" data-id="gemini-2-5-flash-sep-2025" data-name="Gemini 2.5 Flash (Sep 2025)" data-info="Google DeepMind · 25.9.2025 · θ 2.5"/>
+<circle class="dot" cx="466.8" cy="150.9" r="3.5" data-id="gemini-2-5-flash-may-2025" data-name="Gemini 2.5 Flash (May 2025)" data-info="Google DeepMind · 20.5.2025 · θ 2.5"/>
+<circle class="dot" cx="411.8" cy="151.7" r="3.5" data-id="o3-mini" data-name="o3-mini" data-info="OpenAI · 31.1.2025 · θ 2.5"/>
+<circle class="dot" cx="467.8" cy="151.8" r="3.5" data-id="claude-sonnet-4" data-name="Claude Sonnet 4" data-info="Anthropic · 22.5.2025 · θ 2.5"/>
+<circle class="dot" cx="470.9" cy="151.9" r="3.5" data-id="deepseek-r1-may-2025" data-name="DeepSeek-R1 (May 2025)" data-info="DeepSeek · 28.5.2025 · θ 2.5"/>
+<circle class="dot" cx="477.9" cy="152.5" r="3.5" data-id="doubao-seed-1-6" data-name="Doubao-Seed-1.6" data-info="ByteDance · 11.6.2025 · θ 2.4"/>
+<circle class="dot" cx="480.9" cy="152.9" r="3.5" data-id="gemini-2-5-flash-jun-2025" data-name="Gemini 2.5 Flash (Jun 2025)" data-info="Google DeepMind · 17.6.2025 · θ 2.4"/>
+<circle class="dot" cx="424.0" cy="152.9" r="3.5" data-id="claude-3-7-sonnet" data-name="Claude 3.7 Sonnet" data-info="Anthropic · 24.2.2025 · θ 2.4"/>
+<circle class="dot" cx="533.9" cy="153.3" r="3.5" data-id="glm-4-6" data-name="GLM-4.6" data-info="Z.ai (Zhipu AI), Tsinghua University · 30.9.2025 · θ 2.4"/>
+<circle class="dot" cx="493.6" cy="153.7" r="3.5" data-id="kimi-k2-jul-2025" data-name="Kimi K2 (Jul 2025)" data-info="Moonshot · 12.7.2025 · θ 2.4"/>
+<circle class="dot" cx="506.7" cy="153.8" r="3.5" data-id="gpt-5-nano" data-name="GPT-5 nano" data-info="OpenAI · 7.8.2025 · θ 2.4"/>
+<circle class="dot" cx="502.6" cy="154.4" r="3.5" data-id="qwen3-30b-a3b-thinking-jul-2025" data-name="Qwen3-30B-A3B-Thinking (Jul 2025)" data-info="Alibaba · 30.7.2025 · θ 2.3"/>
+<circle class="dot" cx="450.2" cy="154.4" r="3.5" data-id="gemini-2-5-flash-apr-2025" data-name="Gemini 2.5 Flash (Apr 2025)" data-info="Google DeepMind · 17.4.2025 · θ 2.3"/>
+<circle class="dot" cx="521.3" cy="154.6" r="3.5" data-id="kimi-k2-sep-2025" data-name="Kimi K2 (Sep 2025)" data-info="Moonshot · 5.9.2025 · θ 2.3"/>
+<circle class="dot" cx="446.1" cy="154.7" r="3.5" data-id="grok-3-mini" data-name="Grok-3 mini" data-info="xAI · 9.4.2025 · θ 2.3"/>
+<circle class="dot" cx="608.1" cy="156.9" r="3.5" data-id="qwen3-5-9b" data-name="Qwen3.5-9B" data-info="Alibaba · 24.2.2026 · θ 2.2"/>
+<circle class="dot" cx="406.3" cy="157.4" r="3.5" data-id="deepseek-r1" data-name="DeepSeek-R1" data-info="DeepSeek · 20.1.2025 · θ 2.2"/>
+<circle class="dot" cx="455.7" cy="157.9" r="3.5" data-id="qwen3-14b" data-name="Qwen3-14B" data-info="Alibaba · 28.4.2025 · θ 2.2"/>
+<circle class="dot" cx="455.7" cy="157.9" r="3.5" data-id="qwen3-32b" data-name="Qwen3-32B" data-info="Alibaba · 28.4.2025 · θ 2.2"/>
+<circle class="dot" cx="513.7" cy="158.3" r="3.5" data-id="deepseek-v3-1" data-name="DeepSeek-V3.1" data-info="DeepSeek · 21.8.2025 · θ 2.2"/>
+<circle class="dot" cx="500.1" cy="159.4" r="3.5" data-id="qwen3-235b-a22b-instruct-jul-2025" data-name="Qwen3-235B-A22B-Instruct (Jul 2025)" data-info="Alibaba · 25.7.2025 · θ 2.1"/>
+<circle class="dot" cx="502.1" cy="159.6" r="3.5" data-id="qwen3-30b-a3b-instruct-jul-2025" data-name="Qwen3-30B-A3B-Instruct (Jul 2025)" data-info="Alibaba · 29.7.2025 · θ 2.1"/>
+<circle class="dot" cx="455.7" cy="159.9" r="3.5" data-id="qwen3-235b-a22b" data-name="Qwen3-235B-A22B" data-info="Alibaba · 28.4.2025 · θ 2.1"/>
+<circle class="dot" cx="455.7" cy="160.1" r="3.5" data-id="qwen-plus-apr-2025" data-name="Qwen Plus (Apr 2025)" data-info="Alibaba · 28.4.2025 · θ 2.1"/>
+<circle class="dot" cx="428.5" cy="160.3" r="3.5" data-id="qwq-32b" data-name="QwQ-32B" data-info="Alibaba · 5.3.2025 · θ 2.1"/>
+<circle class="dot" cx="446.1" cy="160.4" r="3.5" data-id="grok-3" data-name="Grok 3" data-info="xAI · 9.4.2025 · θ 2.1"/>
+<circle class="dot" cx="505.7" cy="160.6" r="3.5" data-id="gpt-oss-20b" data-name="gpt-oss-20b" data-info="OpenAI · 5.8.2025 · θ 2.0"/>
+<circle class="dot" cx="505.7" cy="160.8" r="3.5" data-id="gpt-oss-120b" data-name="gpt-oss-120b" data-info="OpenAI · 5.8.2025 · θ 2.0"/>
+<circle class="dot" cx="448.7" cy="162.7" r="3.5" data-id="gpt-4-1" data-name="GPT-4.1" data-info="OpenAI · 14.4.2025 · θ 2.0"/>
+<circle class="dot" cx="406.3" cy="163.0" r="3.5" data-id="deepseek-r1-distill-llama-70b" data-name="DeepSeek-R1-Distill-Llama-70B" data-info="DeepSeek · 20.1.2025 · θ 1.9"/>
+<circle class="dot" cx="455.7" cy="163.1" r="3.5" data-id="qwen3-8b" data-name="Qwen3-8B" data-info="Alibaba · 28.4.2025 · θ 1.9"/>
+<circle class="dot" cx="406.3" cy="163.5" r="3.5" data-id="deepseek-r1-distill-qwen-32b" data-name="DeepSeek-R1-Distill-Qwen-32B" data-info="DeepSeek · 20.1.2025 · θ 1.9"/>
+<circle class="dot" cx="455.7" cy="163.6" r="3.5" data-id="qwen3-30b-a3b" data-name="Qwen3-30B-A3B" data-info="Alibaba · 28.4.2025 · θ 1.9"/>
+<circle class="dot" cx="425.5" cy="164.1" r="3.5" data-id="gpt-4-5" data-name="GPT-4.5" data-info="OpenAI · 27.2.2025 · θ 1.9"/>
+<circle class="dot" cx="406.3" cy="164.4" r="3.5" data-id="deepseek-r1-distill-qwen-14b" data-name="DeepSeek-R1-Distill-Qwen-14B" data-info="DeepSeek · 20.1.2025 · θ 1.9"/>
+<circle class="dot" cx="438.1" cy="165.3" r="3.5" data-id="deepseek-v3-mar-2025" data-name="DeepSeek-V3 (Mar 2025)" data-info="DeepSeek · 24.3.2025 · θ 1.8"/>
+<circle class="dot" cx="509.2" cy="165.3" r="3.5" data-id="mistral-medium-3-1" data-name="Mistral Medium 3.1" data-info="Mistral AI · 12.8.2025 · θ 1.8"/>
+<circle class="dot" cx="406.8" cy="166.2" r="3.5" data-id="gemini-2-0-flash-thinking-jan-2025" data-name="Gemini 2.0 Flash Thinking (Jan 2025)" data-info="Google DeepMind, Google · 21.1.2025 · θ 1.8"/>
+<circle class="dot" cx="340.7" cy="166.6" r="3.5" data-id="o1-preview" data-name="o1-preview" data-info="OpenAI · 12.9.2024 · θ 1.8"/>
+<circle class="dot" cx="414.4" cy="167.3" r="3.5" data-id="gemini-2-0-pro" data-name="Gemini 2.0 Pro" data-info="Google DeepMind · 5.2.2025 · θ 1.7"/>
+<circle class="dot" cx="448.7" cy="167.7" r="3.5" data-id="gpt-4-1-mini" data-name="GPT-4.1 mini" data-info="OpenAI · 14.4.2025 · θ 1.7"/>
+<circle class="dot" cx="383.6" cy="168.1" r="3.5" data-id="gemini-2-0-flash-dec-2024" data-name="Gemini 2.0 Flash (Dec 2024)" data-info="Google DeepMind, Google · 6.12.2024 · θ 1.7"/>
+<circle class="dot" cx="414.4" cy="168.5" r="3.5" data-id="gemini-2-0-flash-feb-2025" data-name="Gemini 2.0 Flash (Feb 2025)" data-info="Google DeepMind, Google · 5.2.2025 · θ 1.7"/>
+<circle class="dot" cx="480.9" cy="169.0" r="3.5" data-id="gemini-2-5-flash-lite-jun-2025" data-name="Gemini 2.5 Flash-Lite (Jun 2025)" data-info="Google DeepMind · 17.6.2025 · θ 1.7"/>
+<circle class="dot" cx="460.3" cy="170.4" r="3.5" data-id="mistral-medium-3" data-name="Mistral Medium 3" data-info="Mistral AI · 7.5.2025 · θ 1.6"/>
+<circle class="dot" cx="360.9" cy="170.9" r="3.5" data-id="claude-3-5-sonnet-october-2024" data-name="Claude 3.5 Sonnet (October 2024)" data-info="Anthropic · 22.10.2024 · θ 1.6"/>
+<circle class="dot" cx="477.4" cy="172.3" r="3.5" data-id="magistral-small-1-0" data-name="Magistral Small 1.0" data-info="Mistral AI · 10.6.2025 · θ 1.5"/>
+<circle class="dot" cx="482.5" cy="173.9" r="3.5" data-id="mistral-small-3-2" data-name="Mistral Small 3.2" data-info="Mistral AI · 20.6.2025 · θ 1.4"/>
+<circle class="dot" cx="393.7" cy="174.0" r="3.5" data-id="deepseek-v3" data-name="DeepSeek-V3" data-info="DeepSeek · 26.12.2024 · θ 1.4"/>
+<circle class="dot" cx="408.8" cy="174.4" r="3.5" data-id="qwen2-5-max" data-name="Qwen2.5-Max" data-info="Alibaba · 25.1.2025 · θ 1.4"/>
+<circle class="dot" cx="527.9" cy="175.0" r="3.5" data-id="magistral-small-1-2" data-name="Magistral Small 1.2" data-info="Mistral AI · 18.9.2025 · θ 1.4"/>
+<circle class="dot" cx="444.1" cy="175.8" r="3.5" data-id="llama-4-maverick" data-name="Llama 4 Maverick" data-info="Meta AI · 5.4.2025 · θ 1.4"/>
+<circle class="dot" cx="565.7" cy="176.7" r="3.5" data-id="mistral-large-3" data-name="Mistral Large 3" data-info="Mistral AI · 2.12.2025 · θ 1.3"/>
+<circle class="dot" cx="346.8" cy="176.9" r="3.5" data-id="gemini-1-5-pro-sept-2024" data-name="Gemini 1.5 Pro (Sept 2024)" data-info="Google DeepMind · 24.9.2024 · θ 1.3"/>
+<circle class="dot" cx="408.8" cy="179.6" r="3.5" data-id="qwen-plus-jan-2025" data-name="Qwen Plus (Jan 2025)" data-info="Alibaba · 25.1.2025 · θ 1.2"/>
+<circle class="dot" cx="386.6" cy="180.7" r="3.5" data-id="grok-2-dec-2024" data-name="Grok-2 (Dec 2024)" data-info="xAI · 12.12.2024 · θ 1.1"/>
+<circle class="dot" cx="431.5" cy="181.1" r="3.5" data-id="gemma-3-27b" data-name="Gemma 3 27B" data-info="Google DeepMind · 11.3.2025 · θ 1.1"/>
+<circle class="dot" cx="448.7" cy="181.9" r="3.5" data-id="gpt-4-1-nano" data-name="GPT-4.1 nano" data-info="OpenAI · 14.4.2025 · θ 1.1"/>
+<circle class="dot" cx="386.6" cy="182.1" r="3.5" data-id="phi-4" data-name="Phi-4" data-info="Microsoft Research · 12.12.2024 · θ 1.1"/>
+<circle class="dot" cx="332.7" cy="182.3" r="3.5" data-id="gemini-1-5-flash-sep-2024" data-name="Gemini 1.5 Flash (Sep 2024)" data-info="Google DeepMind · 27.8.2024 · θ 1.0"/>
+<circle class="dot" cx="322.1" cy="183.1" r="3.5" data-id="gpt-4o-aug-2024" data-name="GPT-4o (Aug 2024)" data-info="OpenAI · 6.8.2024 · θ 1.0"/>
+<circle class="dot" cx="444.1" cy="183.5" r="3.5" data-id="llama-4-scout" data-name="Llama 4 Scout" data-info="Meta AI · 5.4.2025 · θ 1.0"/>
+<circle class="dot" cx="375.5" cy="184.0" r="3.5" data-id="gpt-4o-nov-2024" data-name="GPT-4o (Nov 2024)" data-info="OpenAI · 20.11.2024 · θ 1.0"/>
+<circle class="dot" cx="315.0" cy="185.3" r="3.5" data-id="llama-3-1-405b" data-name="Llama 3.1-405B" data-info="Meta AI · 23.7.2024 · θ 0.9"/>
+<circle class="dot" cx="376.0" cy="185.6" r="3.5" data-id="qwen2-5-coder-32b-instruct" data-name="Qwen2.5-Coder-32B-Instruct" data-info="Alibaba · 21.11.2024 · θ 0.9"/>
+<circle class="dot" cx="344.3" cy="185.7" r="3.5" data-id="qwen2-5-72b" data-name="Qwen2.5-72B" data-info="Alibaba · 19.9.2024 · θ 0.9"/>
+<circle class="dot" cx="343.2" cy="186.4" r="3.5" data-id="qwen2-5-32b" data-name="Qwen2.5-32B" data-info="Alibaba · 17.9.2024 · θ 0.9"/>
+<circle class="dot" cx="373.0" cy="186.8" r="3.5" data-id="mistral-large-2-nov-2024" data-name="Mistral Large 2 (Nov 2024)" data-info="Mistral AI · 15.11.2024 · θ 0.8"/>
+<circle class="dot" cx="360.9" cy="187.1" r="3.5" data-id="claude-3-5-haiku" data-name="Claude 3.5 Haiku" data-info="Anthropic · 22.10.2024 · θ 0.8"/>
+<circle class="dot" cx="365.9" cy="187.4" r="3.5" data-id="qwen-turbo" data-name="Qwen-Turbo" data-info="Alibaba · 1.11.2024 · θ 0.8"/>
+<circle class="dot" cx="432.0" cy="187.8" r="3.5" data-id="gemma-3-12b" data-name="Gemma 3 12B" data-info="Google DeepMind · 12.3.2025 · θ 0.8"/>
+<circle class="dot" cx="432.5" cy="188.0" r="3.5" data-id="cohere-command-a" data-name="Cohere Command A" data-info="Cohere · 13.3.2025 · θ 0.8"/>
+<circle class="dot" cx="383.6" cy="188.4" r="3.5" data-id="llama-3-3-70b" data-name="Llama 3.3 70B" data-info="Meta AI · 6.12.2024 · θ 0.8"/>
+<circle class="dot" cx="315.5" cy="189.3" r="3.5" data-id="mistral-large-2-jul-2024" data-name="Mistral Large 2 (Jul 2024)" data-info="Mistral AI · 24.7.2024 · θ 0.7"/>
+<circle class="dot" cx="241.9" cy="189.4" r="3.5" data-id="claude-3-opus" data-name="Claude 3 Opus" data-info="Anthropic · 29.2.2024 · θ 0.7"/>
+<circle class="dot" cx="434.5" cy="189.8" r="3.5" data-id="mistral-small-3-1" data-name="Mistral Small 3.1" data-info="Mistral AI · 17.3.2025 · θ 0.7"/>
+<circle class="dot" cx="262.0" cy="189.9" r="3.5" data-id="gpt-4-turbo-apr-2024" data-name="GPT-4 Turbo (Apr 2024)" data-info="OpenAI · 9.4.2024 · θ 0.7"/>
+<circle class="dot" cx="279.7" cy="190.6" r="3.5" data-id="gemini-1-5-pro-may-2024" data-name="Gemini 1.5 Pro (May 2024)" data-info="Google DeepMind · 14.5.2024 · θ 0.7"/>
+<circle class="dot" cx="408.8" cy="190.6" r="3.5" data-id="mistral-small-3" data-name="Mistral Small 3" data-info="Mistral AI · 25.1.2025 · θ 0.7"/>
+<circle class="dot" cx="312.5" cy="192.3" r="3.5" data-id="gpt-4o-mini" data-name="GPT-4o mini" data-info="OpenAI · 18.7.2024 · θ 0.6"/>
+<circle class="dot" cx="376.0" cy="192.3" r="3.5" data-id="tulu-3-tulu-3-70b" data-name="Tulu 3 (Tülu 3) 70B" data-info="Allen Institute for AI, University of Washington · 21.11.2024 · θ 0.6"/>
+<circle class="dot" cx="315.0" cy="193.2" r="3.5" data-id="llama-3-1-70b" data-name="Llama 3.1-70B" data-info="Meta AI · 23.7.2024 · θ 0.5"/>
+<circle class="dot" cx="346.8" cy="194.7" r="3.5" data-id="llama-3-2-90b" data-name="Llama 3.2 90B" data-info="Meta AI · 24.9.2024 · θ 0.5"/>
+<circle class="dot" cx="382.1" cy="195.2" r="3.5" data-id="amazon-nova-pro" data-name="Amazon Nova Pro" data-info="Amazon · 3.12.2024 · θ 0.5"/>
+<circle class="dot" cx="291.8" cy="195.9" r="3.5" data-id="qwen2-72b" data-name="Qwen2-72B" data-info="Alibaba · 7.6.2024 · θ 0.4"/>
+<circle class="dot" cx="276.2" cy="195.9" r="3.5" data-id="deepseek-v2-moe-236b-may-2024" data-name="DeepSeek-V2 (MoE-236B, May 2024)" data-info="DeepSeek · 7.5.2024 · θ 0.4"/>
+<circle class="dot" cx="266.6" cy="201.1" r="3.5" data-id="llama-3-70b" data-name="Llama 3-70B" data-info="Meta AI · 18.4.2024 · θ 0.2"/>
+<circle class="dot" cx="351.3" cy="201.4" r="3.5" data-id="gemini-1-5-flash-8b" data-name="Gemini 1.5 Flash 8B" data-info="Google DeepMind · 3.10.2024 · θ 0.2"/>
+<circle class="dot" cx="382.1" cy="202.3" r="3.5" data-id="amazon-nova-lite" data-name="Amazon Nova Lite" data-info="Amazon · 3.12.2024 · θ 0.1"/>
+<circle class="dot" cx="300.4" cy="202.4" r="3.5" data-id="gemma-2-27b" data-name="Gemma 2 27B" data-info="Google DeepMind · 24.6.2024 · θ 0.1"/>
+<circle class="dot" cx="266.1" cy="203.0" r="3.5" data-id="mixtral-8x22b" data-name="Mixtral 8x22B" data-info="Mistral AI · 17.4.2024 · θ 0.1"/>
+<circle class="dot" cx="279.7" cy="203.2" r="3.5" data-id="gemini-1-5-flash-may-2024" data-name="Gemini 1.5 Flash (May 2024)" data-info="Google DeepMind · 14.5.2024 · θ 0.1"/>
+<circle class="dot" cx="432.0" cy="204.4" r="3.5" data-id="gemma-3-4b" data-name="Gemma 3 4B" data-info="Google DeepMind · 12.3.2025 · θ 0.0"/>
+<circle class="dot" cx="298.4" cy="204.4" r="3.5" data-id="hermes-2-theta-llama-3-70b" data-name="Hermes 2 Theta Llama-3 70B" data-info="Nous Research, Arcee AI · 20.6.2024 · θ 0.0"/>
+<circle class="dot" cx="240.4" cy="204.5" r="3.5" data-id="mistral-large" data-name="Mistral Large" data-info="Mistral AI · 26.2.2024 · θ 0.0"/>
+<circle class="dot" cx="110.2" cy="205.2" r="3.5" data-id="gpt-4-jun-2023" data-name="GPT-4 (Jun 2023)" data-info="OpenAI · 13.6.2023 · θ 0.0"/>
+<circle class="dot" cx="269.1" cy="206.7" r="3.5" data-id="phi-3-medium-14b" data-name="phi-3-medium 14B" data-info="Microsoft · 23.4.2024 · θ -0.1"/>
+<circle class="dot" cx="241.9" cy="207.0" r="3.5" data-id="claude-3-sonnet" data-name="Claude 3 Sonnet" data-info="Anthropic · 29.2.2024 · θ -0.1"/>
+<circle class="dot" cx="139.0" cy="207.6" r="3.5" data-id="claude-instant" data-name="Claude Instant" data-info="Anthropic · 9.8.2023 · θ -0.1"/>
+<circle class="dot" cx="269.1" cy="209.0" r="3.5" data-id="phi-3-small-7-4b" data-name="phi-3-small 7.4B" data-info="Microsoft · 23.4.2024 · θ -0.2"/>
+<circle class="dot" cx="300.4" cy="209.7" r="3.5" data-id="gemma-2-9b" data-name="Gemma 2 9B" data-info="Google DeepMind · 24.6.2024 · θ -0.2"/>
+<circle class="dot" cx="245.4" cy="210.1" r="3.5" data-id="claude-3-haiku" data-name="Claude 3 Haiku" data-info="Anthropic · 7.3.2024 · θ -0.2"/>
+<circle class="dot" cx="124.3" cy="210.7" r="3.5" data-id="claude-2" data-name="Claude 2" data-info="Anthropic · 11.7.2023 · θ -0.3"/>
+<circle class="dot" cx="183.9" cy="211.0" r="3.5" data-id="gpt-3-5-turbo-nov-2023" data-name="GPT-3.5 Turbo (Nov 2023)" data-info="OpenAI · 6.11.2023 · θ -0.3"/>
+<circle class="dot" cx="334.2" cy="211.2" r="3.5" data-id="command-r" data-name="Command R+" data-info="Cohere, Cohere Labs (formerly Cohere for AI) · 30.8.2024 · θ -0.3"/>
+<circle class="dot" cx="191.4" cy="211.3" r="3.5" data-id="claude-2-1" data-name="Claude 2.1" data-info="Anthropic · 21.11.2023 · θ -0.3"/>
+<circle class="dot" cx="343.8" cy="211.4" r="3.5" data-id="qwen2-5-coder-32b" data-name="Qwen2.5-Coder-32B" data-info="Alibaba · 18.9.2024 · θ -0.3"/>
+<circle class="dot" cx="344.3" cy="211.7" r="3.5" data-id="qwen2-5-7b" data-name="Qwen2.5-7B" data-info="Alibaba · 19.9.2024 · θ -0.3"/>
+<circle class="dot" cx="315.0" cy="213.1" r="3.5" data-id="llama-3-1-8b" data-name="Llama 3.1-8B" data-info="Meta AI · 23.7.2024 · θ -0.4"/>
+<circle class="dot" cx="357.9" cy="213.3" r="3.5" data-id="ministral-8b" data-name="Ministral 8B" data-info="Mistral AI · 16.10.2024 · θ -0.4"/>
+<circle class="dot" cx="357.9" cy="213.5" r="3.5" data-id="ministral-3b" data-name="Ministral 3B" data-info="Mistral AI · 16.10.2024 · θ -0.4"/>
+<circle class="dot" cx="312.5" cy="213.9" r="3.5" data-id="mistral-nemo" data-name="Mistral NeMo" data-info="Mistral AI · 18.7.2024 · θ -0.4"/>
+<circle class="dot" cx="296.8" cy="214.1" r="3.5" data-id="deepseek-coder-v2-236b" data-name="DeepSeek-Coder-V2 236B" data-info="DeepSeek · 17.6.2024 · θ -0.4"/>
+<circle class="dot" cx="114.8" cy="214.1" r="3.5" data-id="inflection-1" data-name="Inflection-1" data-info="Inflection AI · 22.6.2023 · θ -0.4"/>
+<circle class="dot" cx="334.2" cy="215.2" r="3.5" data-id="c4ai-command-r-08-2024" data-name="c4ai-command-r-08-2024" data-info="unknown · 30.8.2024 · θ -0.5"/>
+<circle class="dot" cx="201.5" cy="215.9" r="3.5" data-id="mixtral-8x7b" data-name="Mixtral 8x7B" data-info="Mistral AI · 11.12.2023 · θ -0.5"/>
+<circle class="dot" cx="202.5" cy="216.5" r="3.5" data-id="gemini-1-0-pro" data-name="Gemini 1.0 Pro" data-info="Google DeepMind · 13.12.2023 · θ -0.5"/>
+<circle class="dot" cx="224.2" cy="216.5" r="3.5" data-id="gpt-3-5-turbo-jan-2024" data-name="GPT-3.5 Turbo (Jan 2024)" data-info="OpenAI · 25.1.2024 · θ -0.5"/>
+<circle class="dot" cx="269.1" cy="217.9" r="3.5" data-id="phi-3-mini-3-8b" data-name="phi-3-mini 3.8B" data-info="Microsoft · 23.4.2024 · θ -0.6"/>
+<circle class="dot" cx="343.8" cy="218.4" r="3.5" data-id="qwen2-5-coder-14b" data-name="Qwen2.5-Coder-14B" data-info="unknown · 18.9.2024 · θ -0.6"/>
+<circle class="dot" cx="266.6" cy="220.1" r="3.5" data-id="llama-3-8b" data-name="Llama 3-8B" data-info="Meta AI · 18.4.2024 · θ -0.7"/>
+<circle class="dot" cx="128.9" cy="221.9" r="3.5" data-id="stable-beluga-2" data-name="Stable Beluga 2" data-info="Stability AI · 20.7.2023 · θ -0.8"/>
+<circle class="dot" cx="181.8" cy="222.4" r="3.5" data-id="yi-34b" data-name="Yi-34B" data-info="01.AI · 2.11.2023 · θ -0.8"/>
+<circle class="dot" cx="343.8" cy="225.7" r="3.5" data-id="qwen2-5-coder-7b" data-name="Qwen2.5-Coder (7B)" data-info="Alibaba · 18.9.2024 · θ -0.9"/>
+<circle class="dot" cx="195.5" cy="225.9" r="3.5" data-id="deepseek-llm-67b" data-name="DeepSeek LLM 67B" data-info="DeepSeek · 29.11.2023 · θ -1.0"/>
+<circle class="dot" cx="96.6" cy="226.6" r="3.5" data-id="palm-2-l" data-name="PaLM 2-L" data-info="unknown · 17.5.2023 · θ -1.0"/>
+<circle class="dot" cx="127.9" cy="229.8" r="3.5" data-id="llama-2-70b" data-name="Llama 2-70B" data-info="Meta AI · 18.7.2023 · θ -1.1"/>
+<circle class="dot" cx="162.2" cy="232.4" r="3.5" data-id="qwen-14b" data-name="Qwen-14B" data-info="Alibaba · 24.9.2023 · θ -1.3"/>
+<circle class="dot" cx="159.1" cy="234.3" r="3.5" data-id="internlm-20b" data-name="internlm-20b" data-info="unknown · 18.9.2023 · θ -1.3"/>
+<circle class="dot" cx="163.7" cy="234.7" r="3.5" data-id="mistral-7b-v0-1" data-name="Mistral 7B v0.1" data-info="Mistral AI · 27.9.2023 · θ -1.4"/>
+<circle class="dot" cx="110.2" cy="234.8" r="3.5" data-id="gpt-3-5-turbo-jun-2023" data-name="GPT-3.5 Turbo (Jun 2023)" data-info="OpenAI · 13.6.2023 · θ -1.4"/>
+<circle class="dot" cx="237.8" cy="237.3" r="3.5" data-id="gemma-7b" data-name="Gemma 7B" data-info="Google DeepMind · 21.2.2024 · θ -1.5"/>
+<circle class="dot" cx="153.1" cy="237.5" r="3.5" data-id="falcon-180b" data-name="Falcon-180B" data-info="Technology Innovation Institute · 6.9.2023 · θ -1.5"/>
+<circle class="dot" cx="163.7" cy="238.7" r="3.5" data-id="mistral-7b-v0-3" data-name="Mistral 7B v0.3" data-info="Mistral AI · 27.9.2023 · θ -1.5"/>
+<circle class="dot" cx="343.8" cy="238.8" r="3.5" data-id="qwen2-5-coder-3b" data-name="Qwen2.5-Coder-3B" data-info="unknown · 18.9.2024 · θ -1.5"/>
+<circle class="dot" cx="294.8" cy="239.5" r="3.5" data-id="deepseek-coder-v2-lite-base" data-name="DeepSeek-Coder-V2-Lite-Base" data-info="unknown · 13.6.2024 · θ -1.6"/>
+<circle class="dot" cx="55.2" cy="240.1" r="3.5" data-id="llama-65b" data-name="LLaMA-65B" data-info="Meta AI · 24.2.2023 · θ -1.6"/>
+<circle class="dot" cx="277.2" cy="242.6" r="3.5" data-id="falcon-2-11b" data-name="Falcon 2 11B" data-info="Technology Innovation Institute · 9.5.2024 · θ -1.7"/>
+<circle class="dot" cx="96.6" cy="245.0" r="3.5" data-id="palm-2-m" data-name="PaLM 2-M" data-info="unknown · 17.5.2023 · θ -1.8"/>
+<circle class="dot" cx="202.0" cy="245.6" r="3.5" data-id="phi-2" data-name="Phi-2" data-info="Microsoft · 12.12.2023 · θ -1.9"/>
+<circle class="dot" cx="242.4" cy="247.0" r="3.5" data-id="yi-9b" data-name="Yi-9B" data-info="unknown · 1.3.2024 · θ -1.9"/>
+<circle class="dot" cx="164.2" cy="247.8" r="3.5" data-id="qwen-7b" data-name="Qwen-7B" data-info="Alibaba · 28.9.2023 · θ -2.0"/>
+<circle class="dot" cx="240.4" cy="248.0" r="3.5" data-id="nemotron-4-15b" data-name="Nemotron-4 15B" data-info="Nvidia · 26.2.2024 · θ -2.0"/>
+<circle class="dot" cx="55.2" cy="248.0" r="3.5" data-id="llama-33b" data-name="LLaMA-33B" data-info="Meta AI · 24.2.2023 · θ -2.0"/>
+<circle class="dot" cx="237.3" cy="248.4" r="3.5" data-id="starcoder-2-15b" data-name="StarCoder 2 15B" data-info="Hugging Face, ServiceNow, Nvidia, BigCode · 20.2.2024 · θ -2.0"/>
+<circle class="dot" cx="343.8" cy="250.5" r="3.5" data-id="qwen2-5-coder-1-5b" data-name="Qwen2.5-Coder (1.5B)" data-info="Alibaba · 18.9.2024 · θ -2.1"/>
+<circle class="dot" cx="96.6" cy="251.6" r="3.5" data-id="palm-2-s" data-name="PaLM 2-S" data-info="unknown · 17.5.2023 · θ -2.1"/>
+<circle class="dot" cx="346.8" cy="251.9" r="3.5" data-id="llama-3-2-1b" data-name="Llama 3.2 1B" data-info="Meta AI · 24.9.2024 · θ -2.1"/>
+<circle class="dot" cx="153.1" cy="252.2" r="3.5" data-id="baichuan2-13b-chat" data-name="Baichuan2-13B-Chat" data-info="unknown · 6.9.2023 · θ -2.2"/>
+<circle class="dot" cx="127.9" cy="253.0" r="3.5" data-id="llama-2-13b" data-name="Llama 2-13B" data-info="Meta AI · 18.7.2023 · θ -2.2"/>
+<circle class="dot" cx="127.9" cy="253.7" r="3.5" data-id="llama-2-34b" data-name="Llama 2-34B" data-info="Meta AI · 18.7.2023 · θ -2.2"/>
+<circle class="dot" cx="181.8" cy="253.9" r="3.5" data-id="yi-6b" data-name="Yi 6B" data-info="01.AI · 2.11.2023 · θ -2.2"/>
+<circle class="dot" cx="153.1" cy="255.0" r="3.5" data-id="baichuan2-13b" data-name="Baichuan2-13B" data-info="Baichuan · 6.9.2023 · θ -2.3"/>
+<circle class="dot" cx="64.8" cy="256.7" r="3.5" data-id="falcon-40b" data-name="Falcon-40B" data-info="Technology Innovation Institute · 15.3.2023 · θ -2.4"/>
+<circle class="dot" cx="201.5" cy="257.3" r="3.5" data-id="mistral-7b-v0-2" data-name="Mistral 7B v0.2" data-info="Mistral AI · 11.12.2023 · θ -2.4"/>
+<circle class="dot" cx="121.3" cy="261.6" r="3.5" data-id="internlm-7b" data-name="internlm-7b" data-info="unknown · 5.7.2023 · θ -2.6"/>
+<circle class="dot" cx="380.1" cy="262.7" r="3.5" data-id="intellect-1" data-name="INTELLECT-1" data-info="Prime Intellect, Hugging Face, Arcee AI · 29.11.2024 · θ -2.6"/>
+<circle class="dot" cx="114.8" cy="265.1" r="3.5" data-id="mpt-30b" data-name="MPT-30B" data-info="MosaicML · 22.6.2023 · θ -2.8"/>
+<circle class="dot" cx="124.3" cy="268.1" r="3.5" data-id="baichuan-1-13b" data-name="Baichuan 1-13B" data-info="Baichuan · 11.7.2023 · θ -2.9"/>
+<circle class="dot" cx="55.2" cy="268.5" r="3.5" data-id="llama-13b" data-name="LLaMA-13B" data-info="Meta AI · 24.2.2023 · θ -2.9"/>
+<circle class="dot" cx="181.8" cy="269.6" r="3.5" data-id="deepseek-coder-33b" data-name="DeepSeek Coder 33B" data-info="DeepSeek, Peking University · 2.11.2023 · θ -3.0"/>
+<circle class="dot" cx="115.8" cy="270.1" r="3.5" data-id="chatglm2-6b" data-name="chatglm2-6b" data-info="unknown · 24.6.2023 · θ -3.0"/>
+<circle class="dot" cx="265.1" cy="270.4" r="3.5" data-id="codeqwen1-5-7b" data-name="CodeQwen1.5-7B" data-info="unknown · 15.4.2024 · θ -3.0"/>
+<circle class="dot" cx="127.9" cy="273.5" r="3.5" data-id="llama-2-7b" data-name="Llama 2-7B" data-info="Meta AI · 18.7.2023 · θ -3.1"/>
+<circle class="dot" cx="237.3" cy="273.7" r="3.5" data-id="starcoder-2-7b" data-name="StarCoder 2 7B" data-info="Hugging Face, ServiceNow, Nvidia, BigCode · 20.2.2024 · θ -3.1"/>
+<circle class="dot" cx="160.2" cy="275.7" r="3.5" data-id="baichuan-2-7b" data-name="Baichuan 2-7B" data-info="Baichuan · 20.9.2023 · θ -3.2"/>
+<circle class="dot" cx="158.6" cy="276.9" r="3.5" data-id="internlm-chat-20b" data-name="internlm-chat-20b" data-info="unknown · 17.9.2023 · θ -3.3"/>
+<circle class="dot" cx="343.8" cy="279.1" r="3.5" data-id="qwen2-5-coder-0-5b" data-name="Qwen2.5-Coder-0.5B" data-info="unknown · 18.9.2024 · θ -3.4"/>
+<circle class="dot" cx="78.9" cy="279.1" r="3.5" data-id="vicuna-13b-v1-1" data-name="vicuna-13b-v1.1" data-info="unknown · 12.4.2023 · θ -3.4"/>
+<circle class="dot" cx="55.2" cy="280.6" r="3.5" data-id="llama-7b" data-name="LLaMA-7B" data-info="Meta AI · 24.2.2023 · θ -3.5"/>
+<circle class="dot" cx="196.0" cy="283.5" r="3.5" data-id="qwen-1-8b" data-name="Qwen-1_8B" data-info="unknown · 30.11.2023 · θ -3.6"/>
+<circle class="dot" cx="237.8" cy="284.4" r="3.5" data-id="gemma-2b" data-name="Gemma 2B" data-info="Google DeepMind · 21.2.2024 · θ -3.6"/>
+<circle class="dot" cx="181.8" cy="285.0" r="3.5" data-id="deepseek-coder-6-7b" data-name="DeepSeek Coder 6.7B" data-info="DeepSeek, Peking University · 2.11.2023 · θ -3.7"/>
+<circle class="dot" cx="238.3" cy="285.6" r="3.5" data-id="starcoder-2-3b" data-name="StarCoder 2 3B" data-info="Hugging Face, ServiceNow, Nvidia, BigCode · 22.2.2024 · θ -3.7"/>
+<circle class="dot" cx="85.0" cy="287.1" r="3.5" data-id="falcon-7b" data-name="Falcon-7B" data-info="Technology Innovation Institute · 24.4.2023 · θ -3.8"/>
+<circle class="dot" cx="117.3" cy="287.5" r="3.5" data-id="xgen-7b" data-name="XGen-7B" data-info="Salesforce · 27.6.2023 · θ -3.8"/>
+<circle class="dot" cx="90.5" cy="287.9" r="3.5" data-id="mpt-7b" data-name="MPT-7B" data-info="MosaicML · 5.5.2023 · θ -3.8"/>
+<circle class="dot" cx="107.2" cy="294.2" r="3.5" data-id="open-llama-7b" data-name="open_llama_7b" data-info="unknown · 7.6.2023 · θ -4.1"/>
+<circle class="dot" cx="104.2" cy="296.9" r="3.5" data-id="baichuan1-7b" data-name="Baichuan1-7B" data-info="Baichuan · 1.6.2023 · θ -4.2"/>
+<circle class="dot" cx="90.0" cy="297.1" r="3.5" data-id="redpajama-incite-7b-base" data-name="RedPajama-INCITE-7B-Base" data-info="unknown · 4.5.2023 · θ -4.2"/>
+<circle class="dot" cx="78.4" cy="298.3" r="3.5" data-id="dolly-2-0-12b" data-name="Dolly 2.0-12b" data-info="Databricks · 11.4.2023 · θ -4.3"/>
+<circle class="dot" cx="155.6" cy="302.8" r="3.5" data-id="phi-1-5" data-name="Phi-1.5" data-info="Microsoft · 11.9.2023 · θ -4.5"/>
+<circle class="dot" cx="67.3" cy="320.0" r="3.5" data-id="cerebras-gpt-13b" data-name="Cerebras-GPT-13B" data-info="Cerebras Systems · 20.3.2023 · θ -5.3"/>
+<circle class="dot" cx="181.8" cy="330.8" r="3.5" data-id="deepseek-coder-1-3b" data-name="DeepSeek Coder 1.3B" data-info="DeepSeek, Peking University · 2.11.2023 · θ -5.8"/>
+<circle class="dot" cx="82.5" cy="397.5" r="3.5" data-id="stablelm-tuned-alpha-7b" data-name="stablelm-tuned-alpha-7b" data-info="unknown · 19.4.2023 · θ -8.8"/>
+<circle class="top" cx="759.4" cy="65.1" r="5" data-id="gpt-ada" data-name="GPT-Ada" data-info="OpenAI · 21.12.2026 · θ 6.4"/>
+<circle class="top" cx="754.3" cy="71.5" r="5" data-id="gpt-6-3-astra" data-name="GPT-6.3 Astra" data-info="OpenAI · 11.12.2026 · θ 6.1"/>
+<circle class="top" cx="738.2" cy="78.8" r="5" data-id="claude-fable-5-2" data-name="Claude Fable 5.2" data-info="Anthropic · 9.11.2026 · θ 5.8"/>
+<circle class="top" cx="704.4" cy="84.0" r="5" data-id="gpt-6-astra" data-name="GPT-6 Astra" data-info="OpenAI · 3.9.2026 · θ 5.6"/>
+<circle class="top" cx="703.4" cy="92.3" r="5" data-id="claude-fable-5-1" data-name="Claude Fable 5.1" data-info="Anthropic · 1.9.2026 · θ 5.2"/>
+<circle class="top" cx="683.7" cy="96.5" r="5" data-id="claude-opus-5" data-name="Claude Opus 5" data-info="Anthropic · 24.7.2026 · θ 5.0"/>
+<circle class="top" cx="661.0" cy="97.3" r="5" data-id="claude-fable-5" data-name="Claude Fable 5" data-info="Anthropic · 9.6.2026 · θ 5.0"/>
+<circle class="top" cx="637.3" cy="100.6" r="5" data-id="gpt-5-5-pro" data-name="GPT-5.5 Pro" data-info="OpenAI · 23.4.2026 · θ 4.8"/>
+<circle class="top" cx="612.6" cy="106.1" r="5" data-id="gpt-5-4-pro" data-name="GPT-5.4 Pro" data-info="OpenAI · 5.3.2026 · θ 4.6"/>
+<circle class="top" cx="570.2" cy="113.0" r="5" data-id="gpt-5-2-pro" data-name="GPT-5.2 Pro" data-info="OpenAI · 11.12.2025 · θ 4.2"/>
+<circle class="top" cx="558.6" cy="124.4" r="5" data-id="gemini-3-pro" data-name="Gemini 3 Pro" data-info="Google DeepMind · 18.11.2025 · θ 3.7"/>
+<circle class="top" cx="537.4" cy="126.8" r="5" data-id="gpt-5-pro" data-name="GPT-5 Pro" data-info="OpenAI · 7.10.2025 · θ 3.6"/>
+<circle class="top" cx="506.7" cy="129.0" r="5" data-id="gpt-5" data-name="GPT-5" data-info="OpenAI · 7.8.2025 · θ 3.5"/>
+<circle class="top" cx="477.4" cy="137.0" r="5" data-id="o3-pro" data-name="o3-pro" data-info="OpenAI · 10.6.2025 · θ 3.1"/>
+<circle class="top" cx="449.7" cy="137.9" r="5" data-id="o3" data-name="o3" data-info="OpenAI · 16.4.2025 · θ 3.1"/>
+<circle class="top" cx="438.6" cy="145.3" r="5" data-id="gemini-2-5-pro-mar-2025" data-name="Gemini 2.5 Pro (Mar 2025)" data-info="Google DeepMind · 25.3.2025 · θ 2.8"/>
+<circle class="top" cx="389.1" cy="149.3" r="5" data-id="o1" data-name="o1" data-info="OpenAI · 17.12.2024 · θ 2.6"/>
+<circle class="top" cx="340.7" cy="165.6" r="5" data-id="o1-mini" data-name="o1-mini" data-info="OpenAI · 12.9.2024 · θ 1.8"/>
+<circle class="top" cx="298.4" cy="181.8" r="5" data-id="claude-3-5-sonnet" data-name="Claude 3.5 Sonnet" data-info="Anthropic · 20.6.2024 · θ 1.1"/>
+<circle class="top" cx="279.2" cy="185.5" r="5" data-id="gpt-4o-may-2024" data-name="GPT-4o (May 2024)" data-info="OpenAI · 13.5.2024 · θ 0.9"/>
+<circle class="top" cx="234.8" cy="187.0" r="5" data-id="gemini-1-5-pro-feb-2024" data-name="Gemini 1.5 Pro (Feb 2024)" data-info="Google DeepMind · 15.2.2024 · θ 0.8"/>
+<circle class="top" cx="183.9" cy="192.6" r="5" data-id="gpt-4-turbo-nov-2023" data-name="GPT-4 Turbo (Nov 2023)" data-info="OpenAI · 6.11.2023 · θ 0.6"/>
+<circle class="top" cx="64.3" cy="196.6" r="5" data-id="gpt-4-mar-2023" data-name="GPT-4 (Mar 2023)" data-info="OpenAI · 14.3.2023 · θ 0.4"/>
+<text class="name" x="749.4" y="56.1" text-anchor="end">GPT-Ada</text>
+<circle class="top" cx="946.0" cy="31.0" r="5"/><text class="name" x="937.0" y="22.0" text-anchor="end">8.0</text>
+<circle class="focus" r="8" style="display:none"/>
+</svg><svg class="narrow" data-points viewBox="0 0 380 330" role="img" aria-label="Mallien kyvykkyys julkaisupäivän mukaan ja ennuste vuodeksi eteenpäin. Kärjen mallit ovat myös alla olevassa taulukossa.">
+<line class="grid" x1="28" x2="366" y1="285.6" y2="285.6"/><text x="22" y="289.6" text-anchor="end">-8</text>
+<line class="grid" x1="28" x2="366" y1="253.2" y2="253.2"/><text x="22" y="257.2" text-anchor="end">-6</text>
+<line class="grid" x1="28" x2="366" y1="220.9" y2="220.9"/><text x="22" y="224.9" text-anchor="end">-4</text>
+<line class="grid" x1="28" x2="366" y1="188.5" y2="188.5"/><text x="22" y="192.5" text-anchor="end">-2</text>
+<line class="grid" x1="28" x2="366" y1="156.2" y2="156.2"/><text x="22" y="160.2" text-anchor="end">0</text>
+<line class="grid" x1="28" x2="366" y1="123.8" y2="123.8"/><text x="22" y="127.8" text-anchor="end">2</text>
+<line class="grid" x1="28" x2="366" y1="91.5" y2="91.5"/><text x="22" y="95.5" text-anchor="end">4</text>
+<line class="grid" x1="28" x2="366" y1="59.1" y2="59.1"/><text x="22" y="63.1" text-anchor="end">6</text>
+<line class="grid" x1="28" x2="366" y1="26.7" y2="26.7"/><text x="22" y="30.7" text-anchor="end">8</text>
+<text x="28.0" y="324">2023</text>
+<text x="95.8" y="324">2024</text>
+<text x="163.8" y="324">2025</text>
+<text x="231.5" y="324">2026</text>
+<text x="299.3" y="324">2027</text>
+<polygon class="band" points="299.3,52.5 305.1,50.0 310.3,46.8 316.0,43.8 321.6,41.2 327.4,37.9 332.9,35.2 338.7,32.7 344.5,29.7 350.0,26.5 355.8,23.6 361.4,21.0 366.0,18.9 366.0,34.1 361.4,35.9 355.8,38.6 350.0,40.8 344.5,43.9 338.7,46.0 332.9,48.2 327.4,50.6 321.6,53.0 316.0,55.7 310.3,57.7 305.1,60.8 299.3,63.5"/>
+<polyline class="mid" points="299.3,57.8 305.1,55.1 310.3,52.7 316.0,50.1 321.6,47.5 327.4,44.9 332.9,42.3 338.7,39.6 344.5,37.0 350.0,34.4 355.8,31.7 361.4,29.2 366.0,26.6"/>
+<polyline class="record" points="41.4,149.8 85.4,149.8 85.4,146.8 104.1,146.8 104.1,142.6 120.5,142.6 120.5,141.6 127.5,141.6 127.5,138.8 143.1,138.8 143.1,126.7 161.0,126.7 161.0,114.6 179.2,114.6 179.2,111.6 183.3,111.6 183.3,106.2 193.5,106.2 193.5,105.5 204.2,105.5 204.2,99.5 215.6,99.5 215.6,97.8 223.4,97.8 223.4,96.1 227.6,96.1 227.6,87.6 243.2,87.6 243.2,82.5 252.3,82.5 252.3,78.4 261.1,78.4 261.1,76.0 269.4,76.0 269.4,75.4 276.7,75.4 276.7,72.2 277.0,72.2 277.0,66.1 289.5,66.1 289.5,62.2 295.4,62.2 295.4,56.8 297.3,56.8 297.3,52.0 298.2,52.0"/>
+<circle class="dot" cx="297.3" cy="54.0" r="3.5" data-id="claude-opus-5-6" data-name="Claude Opus 5.6" data-info="Anthropic · 21.12.2026 · θ 6.3"/>
+<circle class="dot" cx="291.2" cy="62.6" r="3.5" data-id="gemini-4-neon" data-name="Gemini 4 Neon" data-info="Google DeepMind · 18.11.2026 · θ 5.8"/>
+<circle class="dot" cx="291.0" cy="62.7" r="3.5" data-id="gpt-6-2-astra" data-name="GPT-6.2 Astra" data-info="OpenAI · 17.11.2026 · θ 5.8"/>
+<circle class="dot" cx="289.7" cy="65.5" r="3.5" data-id="gemini-4-carbon" data-name="Gemini 4 Carbon" data-info="Google DeepMind · 10.11.2026 · θ 5.6"/>
+<circle class="dot" cx="297.3" cy="65.7" r="3.5" data-id="claude-sonnet-5-6" data-name="Claude Sonnet 5.6" data-info="Anthropic · 21.12.2026 · θ 5.6"/>
+<circle class="dot" cx="291.0" cy="67.4" r="3.5" data-id="gpt-6-2-sol" data-name="GPT-6.2 Sol" data-info="OpenAI · 17.11.2026 · θ 5.5"/>
+<circle class="dot" cx="280.6" cy="68.3" r="3.5" data-id="claude-opus-5-5" data-name="Claude Opus 5.5" data-info="Anthropic · 22.9.2026 · θ 5.4"/>
+<circle class="dot" cx="281.9" cy="68.9" r="3.5" data-id="gpt-6-1-sol" data-name="GPT-6.1 Sol" data-info="OpenAI · 29.9.2026 · θ 5.4"/>
+<circle class="dot" cx="286.9" cy="69.1" r="3.5" data-id="gpt-6-1-terra" data-name="GPT-6.1 Terra" data-info="OpenAI · 26.10.2026 · θ 5.4"/>
+<circle class="dot" cx="284.5" cy="72.1" r="3.5" data-id="gemini-4-argon" data-name="Gemini 4 Argon" data-info="Google DeepMind · 13.10.2026 · θ 5.2"/>
+<circle class="dot" cx="290.0" cy="72.6" r="3.5" data-id="gemini-4-hydrogen" data-name="Gemini 4 Hydrogen" data-info="Google DeepMind · 12.11.2026 · θ 5.2"/>
+<circle class="dot" cx="281.7" cy="73.1" r="3.5" data-id="claude-sonnet-5-5" data-name="Claude Sonnet 5.5" data-info="Anthropic · 28.9.2026 · θ 5.1"/>
+<circle class="dot" cx="280.6" cy="76.8" r="3.5" data-id="gpt-6-sol" data-name="GPT-6 Sol" data-info="OpenAI · 22.9.2026 · θ 4.9"/>
+<circle class="dot" cx="266.6" cy="77.0" r="3.5" data-id="gpt-5-6-sol" data-name="GPT-5.6 Sol" data-info="OpenAI · 9.7.2026 · θ 4.9"/>
+<circle class="dot" cx="284.3" cy="80.5" r="3.5" data-id="muse-wonder" data-name="Muse Wonder" data-info="Meta AI · 12.10.2026 · θ 4.7"/>
+<circle class="dot" cx="286.3" cy="81.0" r="3.5" data-id="kimi-k3-1-pro" data-name="Kimi K3.1 Pro" data-info="Moonshot · 23.10.2026 · θ 4.6"/>
+<circle class="dot" cx="288.6" cy="82.2" r="3.5" data-id="tencent-hy4" data-name="Tencent Hy4" data-info="Tencent · 4.11.2026 · θ 4.6"/>
+<circle class="dot" cx="266.6" cy="82.6" r="3.5" data-id="gpt-5-6-terra" data-name="GPT-5.6 Terra" data-info="OpenAI · 9.7.2026 · θ 4.5"/>
+<circle class="dot" cx="252.3" cy="83.1" r="3.5" data-id="gpt-5-5" data-name="GPT-5.5" data-info="OpenAI · 23.4.2026 · θ 4.5"/>
+<circle class="dot" cx="294.9" cy="83.2" r="3.5" data-id="muse-ember-1-1" data-name="Muse Ember 1.1" data-info="Meta AI · 8.12.2026 · θ 4.5"/>
+<circle class="dot" cx="283.4" cy="83.7" r="3.5" data-id="claude-haiku-5-5" data-name="Claude Haiku 5.5" data-info="Anthropic · 7.10.2026 · θ 4.5"/>
+<circle class="dot" cx="290.8" cy="84.0" r="3.5" data-id="qwen4-max" data-name="Qwen4-Max" data-info="Alibaba · 16.11.2026 · θ 4.5"/>
+<circle class="dot" cx="258.8" cy="84.1" r="3.5" data-id="claude-opus-4-8" data-name="Claude Opus 4.8" data-info="Anthropic · 28.5.2026 · θ 4.5"/>
+<circle class="dot" cx="296.5" cy="84.1" r="3.5" data-id="mistral-5-flash-preview" data-name="Mistral 5 Flash Preview" data-info="Mistral AI, Nvidia · 17.12.2026 · θ 4.5"/>
+<circle class="dot" cx="288.7" cy="84.8" r="3.5" data-id="inkling-2-small" data-name="Inkling 2 Small" data-info="Thinking Machines · 5.11.2026 · θ 4.4"/>
+<circle class="dot" cx="280.4" cy="85.1" r="3.5" data-id="mimo-v2-6-pro" data-name="MiMo-V2.6 Pro" data-info="Xiaomi Corp · 21.9.2026 · θ 4.4"/>
+<circle class="dot" cx="285.2" cy="85.3" r="3.5" data-id="deepseek-v4-1-flash-1017" data-name="DeepSeek V4.1 Flash 1017" data-info="DeepSeek · 17.10.2026 · θ 4.4"/>
+<circle class="dot" cx="267.9" cy="85.7" r="3.5" data-id="kimi-k3" data-name="Kimi K3" data-info="Moonshot · 16.7.2026 · θ 4.4"/>
+<circle class="dot" cx="273.1" cy="85.8" r="3.5" data-id="gemini-3-7-flash" data-name="Gemini 3.7 Flash" data-info="Google DeepMind · 13.8.2026 · θ 4.3"/>
+<circle class="dot" cx="276.9" cy="86.0" r="3.5" data-id="gemini-3-8-flash" data-name="Gemini 3.8 Flash" data-info="Google DeepMind · 2.9.2026 · θ 4.3"/>
+<circle class="dot" cx="276.9" cy="86.5" r="3.5" data-id="muse-spark-1-3" data-name="Muse Spark 1.3" data-info="Meta AI · 2.9.2026 · θ 4.3"/>
+<circle class="dot" cx="271.1" cy="86.8" r="3.5" data-id="qwen-3-8-max" data-name="Qwen 3.8 Max" data-info="Alibaba · 2.8.2026 · θ 4.3"/>
+<circle class="dot" cx="243.2" cy="87.3" r="3.5" data-id="gpt-5-4" data-name="GPT-5.4" data-info="OpenAI · 5.3.2026 · θ 4.3"/>
+<circle class="dot" cx="289.5" cy="87.3" r="3.5" data-id="muse-ember" data-name="Muse Ember" data-info="Meta AI · 9.11.2026 · θ 4.3"/>
+<circle class="dot" cx="292.1" cy="87.6" r="3.5" data-id="glm-5-4" data-name="GLM-5.4" data-info="Z.ai (Zhipu AI) · 23.11.2026 · θ 4.2"/>
+<circle class="dot" cx="238.0" cy="87.7" r="3.5" data-id="gpt-5-3-codex" data-name="GPT-5.3 Codex" data-info="OpenAI · 5.2.2026 · θ 4.2"/>
+<circle class="dot" cx="265.0" cy="87.7" r="3.5" data-id="claude-sonnet-5" data-name="Claude Sonnet 5" data-info="Anthropic · 30.6.2026 · θ 4.2"/>
+<circle class="dot" cx="273.0" cy="88.2" r="3.5" data-id="grok-4-6" data-name="Grok 4.6" data-info="xAI · 12.8.2026 · θ 4.2"/>
+<circle class="dot" cx="293.6" cy="88.2" r="3.5" data-id="amazon-ergo" data-name="Amazon Ergo" data-info="Amazon · 1.12.2026 · θ 4.2"/>
+<circle class="dot" cx="251.0" cy="88.4" r="3.5" data-id="claude-opus-4-7" data-name="Claude Opus 4.7" data-info="Anthropic · 16.4.2026 · θ 4.2"/>
+<circle class="dot" cx="280.6" cy="88.6" r="3.5" data-id="gpt-6-luna" data-name="GPT-6 Luna" data-info="OpenAI · 22.9.2026 · θ 4.2"/>
+<circle class="dot" cx="278.2" cy="88.8" r="3.5" data-id="deepseek-v4-1-flash" data-name="DeepSeek V4.1 Flash" data-info="DeepSeek · 9.9.2026 · θ 4.2"/>
+<circle class="dot" cx="288.2" cy="88.8" r="3.5" data-id="doubao-seed-evolving-nov-2026" data-name="Doubao Seed Evolving (Nov 2026)" data-info="ByteDance · 2.11.2026 · θ 4.2"/>
+<circle class="dot" cx="266.6" cy="89.0" r="3.5" data-id="gpt-5-6-luna" data-name="GPT-5.6 Luna" data-info="OpenAI · 9.7.2026 · θ 4.1"/>
+<circle class="dot" cx="296.7" cy="89.5" r="3.5" data-id="muse-glimmer-1-5" data-name="Muse Glimmer 1.5" data-info="Meta AI · 18.12.2026 · θ 4.1"/>
+<circle class="dot" cx="273.3" cy="89.7" r="3.5" data-id="glm-5-3" data-name="GLM-5.3" data-info="Z.ai (Zhipu AI) · 14.8.2026 · θ 4.1"/>
+<circle class="dot" cx="296.5" cy="89.7" r="3.5" data-id="mistral-5-nano-preview" data-name="Mistral 5 Nano Preview" data-info="Mistral AI, Nvidia · 17.12.2026 · θ 4.1"/>
+<circle class="dot" cx="273.1" cy="90.1" r="3.5" data-id="deepseek-v4-pro-0813" data-name="DeepSeek V4 Pro 0813" data-info="DeepSeek · 13.8.2026 · θ 4.1"/>
+<circle class="dot" cx="238.0" cy="90.1" r="3.5" data-id="claude-opus-4-6" data-name="Claude Opus 4.6" data-info="Anthropic · 5.2.2026 · θ 4.1"/>
+<circle class="dot" cx="276.7" cy="90.1" r="3.5" data-id="qwen3-8-max-0902" data-name="Qwen3.8 Max (0902)" data-info="Alibaba · 1.9.2026 · θ 4.1"/>
+<circle class="dot" cx="280.4" cy="90.8" r="3.5" data-id="grok-4-7" data-name="Grok 4.7" data-info="xAI · 21.9.2026 · θ 4.0"/>
+<circle class="dot" cx="284.8" cy="91.0" r="3.5" data-id="muse-spark-open" data-name="Muse Spark Open" data-info="Meta AI · 15.10.2026 · θ 4.0"/>
+<circle class="dot" cx="240.6" cy="91.3" r="3.5" data-id="gemini-3-1-pro" data-name="Gemini 3.1 Pro" data-info="Google DeepMind · 19.2.2026 · θ 4.0"/>
+<circle class="dot" cx="296.7" cy="91.5" r="3.5" data-id="muse-glimmer-1-5-int4" data-name="Muse Glimmer 1.5 INT4" data-info="Meta AI · 18.12.2026 · θ 4.0"/>
+<circle class="dot" cx="271.7" cy="91.6" r="3.5" data-id="muse-spark-1-2" data-name="Muse Spark 1.2" data-info="Meta AI · 5.8.2026 · θ 4.0"/>
+<circle class="dot" cx="270.7" cy="91.7" r="3.5" data-id="deepseek-v4-flash-0731" data-name="DeepSeek V4 Flash 0731" data-info="DeepSeek · 31.7.2026 · θ 4.0"/>
+<circle class="dot" cx="257.2" cy="92.0" r="3.5" data-id="gemini-3-5-flash" data-name="Gemini 3.5 Flash" data-info="Google DeepMind · 19.5.2026 · θ 4.0"/>
+<circle class="dot" cx="268.9" cy="92.3" r="3.5" data-id="gemini-3-6-flash" data-name="Gemini 3.6 Flash" data-info="Google DeepMind · 21.7.2026 · θ 3.9"/>
+<circle class="dot" cx="266.5" cy="92.8" r="3.5" data-id="grok-4-5" data-name="Grok 4.5" data-info="xAI · 8.7.2026 · θ 3.9"/>
+<circle class="dot" cx="266.6" cy="93.0" r="3.5" data-id="muse-spark-1-1" data-name="Muse Spark 1.1" data-info="Meta AI · 9.7.2026 · θ 3.9"/>
+<circle class="dot" cx="227.6" cy="93.0" r="3.5" data-id="gpt-5-2" data-name="GPT-5.2" data-info="OpenAI · 11.12.2025 · θ 3.9"/>
+<circle class="dot" cx="257.2" cy="93.8" r="3.5" data-id="qwen3-7-max" data-name="Qwen3.7-Max" data-info="Alibaba · 19.5.2026 · θ 3.9"/>
+<circle class="dot" cx="287.4" cy="93.8" r="3.5" data-id="mistral-large-4" data-name="Mistral Large 4" data-info="Mistral AI · 29.10.2026 · θ 3.9"/>
+<circle class="dot" cx="274.4" cy="94.7" r="3.5" data-id="glm-5-3-flash" data-name="GLM-5.3-Flash" data-info="Z.ai (Zhipu AI) · 20.8.2026 · θ 3.8"/>
+<circle class="dot" cx="240.3" cy="95.1" r="3.5" data-id="claude-sonnet-4-6" data-name="Claude Sonnet 4.6" data-info="Anthropic · 17.2.2026 · θ 3.8"/>
+<circle class="dot" cx="262.4" cy="96.1" r="3.5" data-id="glm-5-2" data-name="GLM-5.2" data-info="Z.ai (Zhipu AI) · 16.6.2026 · θ 3.7"/>
+<circle class="dot" cx="249.6" cy="96.3" r="3.5" data-id="muse-spark" data-name="Muse Spark" data-info="Meta AI · 8.4.2026 · θ 3.7"/>
+<circle class="dot" cx="251.8" cy="97.0" r="3.5" data-id="kimi-k2-6" data-name="Kimi K2.6" data-info="Moonshot · 20.4.2026 · θ 3.7"/>
+<circle class="dot" cx="228.8" cy="97.1" r="3.5" data-id="gemini-3-flash" data-name="Gemini 3 Flash" data-info="Google DeepMind · 17.12.2025 · θ 3.7"/>
+<circle class="dot" cx="283.2" cy="97.2" r="3.5" data-id="mistral-large-4-preview" data-name="Mistral Large 4 Preview" data-info="Mistral AI · 6.10.2026 · θ 3.6"/>
+<circle class="dot" cx="263.7" cy="97.4" r="3.5" data-id="doubao-seed-2-1-pro" data-name="Doubao Seed 2.1 Pro" data-info="ByteDance · 23.6.2026 · θ 3.6"/>
+<circle class="dot" cx="291.5" cy="98.1" r="3.5" data-id="inkling-2-mini" data-name="Inkling 2 Mini" data-info="Thinking Machines · 20.11.2026 · θ 3.6"/>
+<circle class="dot" cx="240.3" cy="98.8" r="3.5" data-id="grok-4-20" data-name="Grok 4.20" data-info="xAI · 17.2.2026 · θ 3.5"/>
+<circle class="dot" cx="263.7" cy="98.8" r="3.5" data-id="doubao-seed-2-1-turbo" data-name="Doubao Seed 2.1 Turbo" data-info="ByteDance · 23.6.2026 · θ 3.5"/>
+<circle class="dot" cx="224.5" cy="98.9" r="3.5" data-id="claude-opus-4-5" data-name="Claude Opus 4.5" data-info="Anthropic · 24.11.2025 · θ 3.5"/>
+<circle class="dot" cx="249.4" cy="98.9" r="3.5" data-id="glm-5-1" data-name="GLM-5.1" data-info="Z.ai (Zhipu AI) · 7.4.2026 · θ 3.5"/>
+<circle class="dot" cx="252.3" cy="99.0" r="3.5" data-id="mimo-v2-5-pro" data-name="MiMo-V2.5-Pro" data-info="Xiaomi Corp · 23.4.2026 · θ 3.5"/>
+<circle class="dot" cx="261.6" cy="99.4" r="3.5" data-id="kimi-k2-7-code" data-name="Kimi K2.7 Code" data-info="Moonshot · 12.6.2026 · θ 3.5"/>
+<circle class="dot" cx="283.0" cy="99.6" r="3.5" data-id="beam-1-0" data-name="Beam 1.0" data-info="Reflection · 5.10.2026 · θ 3.5"/>
+<circle class="dot" cx="273.3" cy="99.6" r="3.5" data-id="qwen-3-8-27b" data-name="Qwen 3.8 27B" data-info="Alibaba · 14.8.2026 · θ 3.5"/>
+<circle class="dot" cx="294.1" cy="99.7" r="3.5" data-id="qwen4-35b-a3b" data-name="Qwen4-35B-A3B" data-info="Alibaba · 4.12.2026 · θ 3.5"/>
+<circle class="dot" cx="267.8" cy="99.7" r="3.5" data-id="inkling-small" data-name="Inkling-Small" data-info="Thinking Machines · 15.7.2026 · θ 3.5"/>
+<circle class="dot" cx="239.7" cy="100.0" r="3.5" data-id="doubao-seed-2-0-pro" data-name="Doubao-Seed-2.0 Pro" data-info="ByteDance · 14.2.2026 · θ 3.5"/>
+<circle class="dot" cx="222.4" cy="100.1" r="3.5" data-id="gpt-5-1" data-name="GPT-5.1" data-info="OpenAI · 13.11.2025 · θ 3.5"/>
+<circle class="dot" cx="223.6" cy="101.0" r="3.5" data-id="gpt-5-1-codex-max" data-name="GPT-5.1-Codex-Max" data-info="OpenAI · 19.11.2025 · θ 3.4"/>
+<circle class="dot" cx="251.8" cy="101.1" r="3.5" data-id="qwen-3-6-max-preview" data-name="Qwen 3.6 Max (Preview)" data-info="Alibaba · 20.4.2026 · θ 3.4"/>
+<circle class="dot" cx="252.5" cy="101.3" r="3.5" data-id="deepseek-v4-pro" data-name="DeepSeek-V4-Pro" data-info="DeepSeek · 24.4.2026 · θ 3.4"/>
+<circle class="dot" cx="251.2" cy="101.6" r="3.5" data-id="grok-4-3-beta" data-name="Grok 4.3 Beta" data-info="xAI · 17.4.2026 · θ 3.4"/>
+<circle class="dot" cx="245.5" cy="101.9" r="3.5" data-id="gpt-5-4-mini" data-name="GPT-5.4 Mini" data-info="OpenAI · 17.3.2026 · θ 3.4"/>
+<circle class="dot" cx="248.1" cy="102.6" r="3.5" data-id="qwen-3-6-plus" data-name="Qwen 3.6 Plus" data-info="Alibaba · 31.3.2026 · θ 3.3"/>
+<circle class="dot" cx="253.3" cy="102.9" r="3.5" data-id="doubao-seed-2-0-lite-apr-2026" data-name="Doubao Seed 2.0 Lite (Apr 2026)" data-info="ByteDance · 28.4.2026 · θ 3.3"/>
+<circle class="dot" cx="259.6" cy="103.2" r="3.5" data-id="minimax-m3" data-name="MiniMax-M3" data-info="MiniMax · 1.6.2026 · θ 3.3"/>
+<circle class="dot" cx="267.8" cy="103.3" r="3.5" data-id="inkling" data-name="Inkling" data-info="Thinking Machines · 15.7.2026 · θ 3.3"/>
+<circle class="dot" cx="236.4" cy="103.6" r="3.5" data-id="kimi-k2-5" data-name="Kimi K2.5" data-info="Moonshot · 27.1.2026 · θ 3.2"/>
+<circle class="dot" cx="259.8" cy="104.6" r="3.5" data-id="qwen3-7-plus" data-name="Qwen3.7-Plus" data-info="Alibaba · 2.6.2026 · θ 3.2"/>
+<circle class="dot" cx="239.5" cy="105.6" r="3.5" data-id="qwen3-5-397b-a17b" data-name="Qwen3.5 397B-A17B" data-info="Alibaba · 13.2.2026 · θ 3.1"/>
+<circle class="dot" cx="252.2" cy="105.7" r="3.5" data-id="qwen3-6-27b" data-name="Qwen3.6 27B" data-info="Alibaba · 22.4.2026 · θ 3.1"/>
+<circle class="dot" cx="214.1" cy="105.7" r="3.5" data-id="claude-sonnet-4-5" data-name="Claude Sonnet 4.5" data-info="Anthropic · 29.9.2025 · θ 3.1"/>
+<circle class="dot" cx="223.6" cy="105.8" r="3.5" data-id="grok-4-1-fast" data-name="Grok 4.1 Fast" data-info="xAI · 19.11.2025 · θ 3.1"/>
+<circle class="dot" cx="241.6" cy="106.0" r="3.5" data-id="qwen3-5-122b-a10b" data-name="Qwen3.5-122B-A10B" data-info="Alibaba · 24.2.2026 · θ 3.1"/>
+<circle class="dot" cx="245.5" cy="106.0" r="3.5" data-id="gpt-5-4-nano" data-name="GPT-5.4 Nano" data-info="OpenAI · 17.3.2026 · θ 3.1"/>
+<circle class="dot" cx="204.2" cy="106.2" r="3.5" data-id="gpt-5-mini" data-name="GPT-5 mini" data-info="OpenAI · 7.8.2025 · θ 3.1"/>
+<circle class="dot" cx="198.9" cy="106.8" r="3.5" data-id="grok-4" data-name="Grok 4" data-info="xAI · 9.7.2025 · θ 3.1"/>
+<circle class="dot" cx="240.1" cy="106.9" r="3.5" data-id="qwen-3-5-plus-hosted-397b-a17b" data-name="Qwen 3.5 Plus (hosted 397B-A17B)" data-info="Alibaba · 16.2.2026 · θ 3.0"/>
+<circle class="dot" cx="239.3" cy="107.5" r="3.5" data-id="minimax-m2-5" data-name="MiniMax-M2.5" data-info="MiniMax · 12.2.2026 · θ 3.0"/>
+<circle class="dot" cx="183.3" cy="107.7" r="3.5" data-id="o4-mini" data-name="o4-mini" data-info="OpenAI · 16.4.2025 · θ 3.0"/>
+<circle class="dot" cx="225.8" cy="107.8" r="3.5" data-id="deepseek-v3-2" data-name="DeepSeek-V3.2" data-info="DeepSeek · 1.12.2025 · θ 3.0"/>
+<circle class="dot" cx="252.5" cy="107.9" r="3.5" data-id="deepseek-v4-flash" data-name="DeepSeek-V4-Flash" data-info="DeepSeek · 24.4.2026 · θ 3.0"/>
+<circle class="dot" cx="260.1" cy="108.0" r="3.5" data-id="nemotron-3-ultra" data-name="Nemotron 3 Ultra" data-info="Nvidia · 4.6.2026 · θ 3.0"/>
+<circle class="dot" cx="239.2" cy="108.6" r="3.5" data-id="glm-5" data-name="GLM-5" data-info="Z.ai (Zhipu AI) · 11.2.2026 · θ 2.9"/>
+<circle class="dot" cx="245.7" cy="108.6" r="3.5" data-id="minimax-m2-7" data-name="MiniMax-M2.7" data-info="MiniMax · 18.3.2026 · θ 2.9"/>
+<circle class="dot" cx="248.4" cy="108.7" r="3.5" data-id="gemma-4-31b-it" data-name="Gemma 4 31B IT" data-info="Google DeepMind · 2.4.2026 · θ 2.9"/>
+<circle class="dot" cx="221.1" cy="108.8" r="3.5" data-id="kimi-k2-thinking" data-name="Kimi K2 Thinking" data-info="Moonshot · 6.11.2025 · θ 2.9"/>
+<circle class="dot" cx="228.9" cy="108.9" r="3.5" data-id="doubao-seed-1-8" data-name="Doubao Seed 1.8" data-info="ByteDance · 18.12.2025 · θ 2.9"/>
+<circle class="dot" cx="268.9" cy="109.1" r="3.5" data-id="gemini-3-5-flash-lite" data-name="Gemini 3.5 Flash-Lite" data-info="Google DeepMind · 21.7.2026 · θ 2.9"/>
+<circle class="dot" cx="192.5" cy="109.4" r="3.5" data-id="gemini-2-5-pro-jun-2025" data-name="Gemini 2.5 Pro (Jun 2025)" data-info="Google DeepMind · 5.6.2025 · θ 2.9"/>
+<circle class="dot" cx="260.3" cy="109.5" r="3.5" data-id="gemma-4-31b-it-qat" data-name="Gemma 4 31B IT QAT" data-info="Google DeepMind · 5.6.2026 · θ 2.9"/>
+<circle class="dot" cx="270.0" cy="109.8" r="3.5" data-id="qwen3-7-flash" data-name="Qwen3.7 Flash" data-info="Alibaba · 27.7.2026 · θ 2.9"/>
+<circle class="dot" cx="214.1" cy="110.3" r="3.5" data-id="deepseek-v3-2-exp" data-name="DeepSeek-V3.2-Exp" data-info="DeepSeek · 29.9.2025 · θ 2.8"/>
+<circle class="dot" cx="250.7" cy="110.4" r="3.5" data-id="qwen-3-6-35b-a3b" data-name="Qwen 3.6 35B-A3B" data-info="Alibaba · 14.4.2026 · θ 2.8"/>
+<circle class="dot" cx="212.2" cy="110.7" r="3.5" data-id="grok-4-fast" data-name="Grok 4 Fast" data-info="xAI · 19.9.2025 · θ 2.8"/>
+<circle class="dot" cx="242.9" cy="110.9" r="3.5" data-id="gemini-3-1-flash-lite" data-name="Gemini 3.1 Flash-Lite" data-info="Google · 3.3.2026 · θ 2.8"/>
+<circle class="dot" cx="203.9" cy="111.3" r="3.5" data-id="claude-opus-4-1" data-name="Claude Opus 4.1" data-info="Anthropic · 5.8.2025 · θ 2.8"/>
+<circle class="dot" cx="229.7" cy="111.6" r="3.5" data-id="glm-4-7" data-name="GLM-4.7" data-info="Z.ai (Zhipu AI) · 22.12.2025 · θ 2.8"/>
+<circle class="dot" cx="201.8" cy="111.6" r="3.5" data-id="qwen3-235b-a22b-thinking-jul-2025" data-name="Qwen3-235B-A22B-Thinking (Jul 2025)" data-info="Alibaba · 25.7.2025 · θ 2.8"/>
+<circle class="dot" cx="241.6" cy="112.2" r="3.5" data-id="qwen3-5-27b" data-name="Qwen3.5-27B" data-info="Alibaba · 24.2.2026 · θ 2.7"/>
+<circle class="dot" cx="253.1" cy="112.5" r="3.5" data-id="qwen-3-6-flash" data-name="Qwen 3.6 Flash" data-info="Alibaba · 27.4.2026 · θ 2.7"/>
+<circle class="dot" cx="254.6" cy="112.9" r="3.5" data-id="gpt-5-5-instant" data-name="GPT-5.5 Instant" data-info="OpenAI · 5.5.2026 · θ 2.7"/>
+<circle class="dot" cx="213.2" cy="113.1" r="3.5" data-id="qwen3-max" data-name="Qwen3-Max" data-info="Alibaba · 24.9.2025 · θ 2.7"/>
+<circle class="dot" cx="241.8" cy="113.1" r="3.5" data-id="qwen-3-5-flash-hosted-35b-a3b" data-name="Qwen 3.5 Flash (hosted 35B-A3B)" data-info="Alibaba · 25.2.2026 · θ 2.7"/>
+<circle class="dot" cx="202.9" cy="113.8" r="3.5" data-id="qwen3-coder-480b-a35b" data-name="Qwen3-Coder-480B-A35B" data-info="Alibaba · 31.7.2025 · θ 2.6"/>
+<circle class="dot" cx="241.6" cy="114.0" r="3.5" data-id="qwen3-5-35b-a3b" data-name="Qwen3.5-35B-A3B" data-info="Alibaba · 24.2.2026 · θ 2.6"/>
+<circle class="dot" cx="286.0" cy="114.0" r="3.5" data-id="flint" data-name="Flint" data-info="Recursive · 21.10.2026 · θ 2.6"/>
+<circle class="dot" cx="248.4" cy="114.1" r="3.5" data-id="gemma-4-26b-a4b" data-name="Gemma 4 26B A4B" data-info="Google DeepMind · 2.4.2026 · θ 2.6"/>
+<circle class="dot" cx="286.0" cy="114.2" r="3.5" data-id="flint-q4-1-gguf" data-name="Flint (Q4_1 GGUF)" data-info="Recursive · 21.10.2026 · θ 2.6"/>
+<circle class="dot" cx="187.0" cy="114.3" r="3.5" data-id="gemini-2-5-pro-may-2025" data-name="Gemini 2.5 Pro (May 2025)" data-info="Google DeepMind · 6.5.2025 · θ 2.6"/>
+<circle class="dot" cx="253.3" cy="114.3" r="3.5" data-id="mistral-medium-3-5" data-name="Mistral Medium 3.5" data-info="Mistral AI · 28.4.2026 · θ 2.6"/>
+<circle class="dot" cx="189.9" cy="114.5" r="3.5" data-id="claude-opus-4" data-name="Claude Opus 4" data-info="Anthropic · 22.5.2025 · θ 2.6"/>
+<circle class="dot" cx="217.1" cy="114.7" r="3.5" data-id="claude-haiku-4-5" data-name="Claude Haiku 4.5" data-info="Anthropic · 15.10.2025 · θ 2.6"/>
+<circle class="dot" cx="213.3" cy="115.1" r="3.5" data-id="gemini-2-5-flash-sep-2025" data-name="Gemini 2.5 Flash (Sep 2025)" data-info="Google DeepMind · 25.9.2025 · θ 2.5"/>
+<circle class="dot" cx="189.6" cy="115.8" r="3.5" data-id="gemini-2-5-flash-may-2025" data-name="Gemini 2.5 Flash (May 2025)" data-info="Google DeepMind · 20.5.2025 · θ 2.5"/>
+<circle class="dot" cx="169.3" cy="116.4" r="3.5" data-id="o3-mini" data-name="o3-mini" data-info="OpenAI · 31.1.2025 · θ 2.5"/>
+<circle class="dot" cx="189.9" cy="116.5" r="3.5" data-id="claude-sonnet-4" data-name="Claude Sonnet 4" data-info="Anthropic · 22.5.2025 · θ 2.5"/>
+<circle class="dot" cx="191.1" cy="116.5" r="3.5" data-id="deepseek-r1-may-2025" data-name="DeepSeek-R1 (May 2025)" data-info="DeepSeek · 28.5.2025 · θ 2.5"/>
+<circle class="dot" cx="193.7" cy="117.0" r="3.5" data-id="doubao-seed-1-6" data-name="Doubao-Seed-1.6" data-info="ByteDance · 11.6.2025 · θ 2.4"/>
+<circle class="dot" cx="194.8" cy="117.3" r="3.5" data-id="gemini-2-5-flash-jun-2025" data-name="Gemini 2.5 Flash (Jun 2025)" data-info="Google DeepMind · 17.6.2025 · θ 2.4"/>
+<circle class="dot" cx="173.8" cy="117.3" r="3.5" data-id="claude-3-7-sonnet" data-name="Claude 3.7 Sonnet" data-info="Anthropic · 24.2.2025 · θ 2.4"/>
+<circle class="dot" cx="214.3" cy="117.6" r="3.5" data-id="glm-4-6" data-name="GLM-4.6" data-info="Z.ai (Zhipu AI), Tsinghua University · 30.9.2025 · θ 2.4"/>
+<circle class="dot" cx="199.4" cy="117.9" r="3.5" data-id="kimi-k2-jul-2025" data-name="Kimi K2 (Jul 2025)" data-info="Moonshot · 12.7.2025 · θ 2.4"/>
+<circle class="dot" cx="204.2" cy="118.0" r="3.5" data-id="gpt-5-nano" data-name="GPT-5 nano" data-info="OpenAI · 7.8.2025 · θ 2.4"/>
+<circle class="dot" cx="202.8" cy="118.4" r="3.5" data-id="qwen3-30b-a3b-thinking-jul-2025" data-name="Qwen3-30B-A3B-Thinking (Jul 2025)" data-info="Alibaba · 30.7.2025 · θ 2.3"/>
+<circle class="dot" cx="183.4" cy="118.4" r="3.5" data-id="gemini-2-5-flash-apr-2025" data-name="Gemini 2.5 Flash (Apr 2025)" data-info="Google DeepMind · 17.4.2025 · θ 2.3"/>
+<circle class="dot" cx="209.6" cy="118.6" r="3.5" data-id="kimi-k2-sep-2025" data-name="Kimi K2 (Sep 2025)" data-info="Moonshot · 5.9.2025 · θ 2.3"/>
+<circle class="dot" cx="182.0" cy="118.6" r="3.5" data-id="grok-3-mini" data-name="Grok-3 mini" data-info="xAI · 9.4.2025 · θ 2.3"/>
+<circle class="dot" cx="241.6" cy="120.2" r="3.5" data-id="qwen3-5-9b" data-name="Qwen3.5-9B" data-info="Alibaba · 24.2.2026 · θ 2.2"/>
+<circle class="dot" cx="167.3" cy="120.6" r="3.5" data-id="deepseek-r1" data-name="DeepSeek-R1" data-info="DeepSeek · 20.1.2025 · θ 2.2"/>
+<circle class="dot" cx="185.5" cy="121.0" r="3.5" data-id="qwen3-14b" data-name="Qwen3-14B" data-info="Alibaba · 28.4.2025 · θ 2.2"/>
+<circle class="dot" cx="185.5" cy="121.0" r="3.5" data-id="qwen3-32b" data-name="Qwen3-32B" data-info="Alibaba · 28.4.2025 · θ 2.2"/>
+<circle class="dot" cx="206.8" cy="121.3" r="3.5" data-id="deepseek-v3-1" data-name="DeepSeek-V3.1" data-info="DeepSeek · 21.8.2025 · θ 2.2"/>
+<circle class="dot" cx="201.8" cy="122.1" r="3.5" data-id="qwen3-235b-a22b-instruct-jul-2025" data-name="Qwen3-235B-A22B-Instruct (Jul 2025)" data-info="Alibaba · 25.7.2025 · θ 2.1"/>
+<circle class="dot" cx="202.6" cy="122.3" r="3.5" data-id="qwen3-30b-a3b-instruct-jul-2025" data-name="Qwen3-30B-A3B-Instruct (Jul 2025)" data-info="Alibaba · 29.7.2025 · θ 2.1"/>
+<circle class="dot" cx="185.5" cy="122.5" r="3.5" data-id="qwen3-235b-a22b" data-name="Qwen3-235B-A22B" data-info="Alibaba · 28.4.2025 · θ 2.1"/>
+<circle class="dot" cx="185.5" cy="122.6" r="3.5" data-id="qwen-plus-apr-2025" data-name="Qwen Plus (Apr 2025)" data-info="Alibaba · 28.4.2025 · θ 2.1"/>
+<circle class="dot" cx="175.5" cy="122.8" r="3.5" data-id="qwq-32b" data-name="QwQ-32B" data-info="Alibaba · 5.3.2025 · θ 2.1"/>
+<circle class="dot" cx="182.0" cy="122.9" r="3.5" data-id="grok-3" data-name="Grok 3" data-info="xAI · 9.4.2025 · θ 2.1"/>
+<circle class="dot" cx="203.9" cy="123.0" r="3.5" data-id="gpt-oss-20b" data-name="gpt-oss-20b" data-info="OpenAI · 5.8.2025 · θ 2.0"/>
+<circle class="dot" cx="203.9" cy="123.1" r="3.5" data-id="gpt-oss-120b" data-name="gpt-oss-120b" data-info="OpenAI · 5.8.2025 · θ 2.0"/>
+<circle class="dot" cx="182.9" cy="124.6" r="3.5" data-id="gpt-4-1" data-name="GPT-4.1" data-info="OpenAI · 14.4.2025 · θ 2.0"/>
+<circle class="dot" cx="167.3" cy="124.8" r="3.5" data-id="deepseek-r1-distill-llama-70b" data-name="DeepSeek-R1-Distill-Llama-70B" data-info="DeepSeek · 20.1.2025 · θ 1.9"/>
+<circle class="dot" cx="185.5" cy="124.9" r="3.5" data-id="qwen3-8b" data-name="Qwen3-8B" data-info="Alibaba · 28.4.2025 · θ 1.9"/>
+<circle class="dot" cx="167.3" cy="125.2" r="3.5" data-id="deepseek-r1-distill-qwen-32b" data-name="DeepSeek-R1-Distill-Qwen-32B" data-info="DeepSeek · 20.1.2025 · θ 1.9"/>
+<circle class="dot" cx="185.5" cy="125.3" r="3.5" data-id="qwen3-30b-a3b" data-name="Qwen3-30B-A3B" data-info="Alibaba · 28.4.2025 · θ 1.9"/>
+<circle class="dot" cx="174.3" cy="125.6" r="3.5" data-id="gpt-4-5" data-name="GPT-4.5" data-info="OpenAI · 27.2.2025 · θ 1.9"/>
+<circle class="dot" cx="167.3" cy="125.8" r="3.5" data-id="deepseek-r1-distill-qwen-14b" data-name="DeepSeek-R1-Distill-Qwen-14B" data-info="DeepSeek · 20.1.2025 · θ 1.9"/>
+<circle class="dot" cx="179.0" cy="126.5" r="3.5" data-id="deepseek-v3-mar-2025" data-name="DeepSeek-V3 (Mar 2025)" data-info="DeepSeek · 24.3.2025 · θ 1.8"/>
+<circle class="dot" cx="205.2" cy="126.5" r="3.5" data-id="mistral-medium-3-1" data-name="Mistral Medium 3.1" data-info="Mistral AI · 12.8.2025 · θ 1.8"/>
+<circle class="dot" cx="167.5" cy="127.2" r="3.5" data-id="gemini-2-0-flash-thinking-jan-2025" data-name="Gemini 2.0 Flash Thinking (Jan 2025)" data-info="Google DeepMind, Google · 21.1.2025 · θ 1.8"/>
+<circle class="dot" cx="143.1" cy="127.5" r="3.5" data-id="o1-preview" data-name="o1-preview" data-info="OpenAI · 12.9.2024 · θ 1.8"/>
+<circle class="dot" cx="170.3" cy="128.0" r="3.5" data-id="gemini-2-0-pro" data-name="Gemini 2.0 Pro" data-info="Google DeepMind · 5.2.2025 · θ 1.7"/>
+<circle class="dot" cx="182.9" cy="128.3" r="3.5" data-id="gpt-4-1-mini" data-name="GPT-4.1 mini" data-info="OpenAI · 14.4.2025 · θ 1.7"/>
+<circle class="dot" cx="158.9" cy="128.6" r="3.5" data-id="gemini-2-0-flash-dec-2024" data-name="Gemini 2.0 Flash (Dec 2024)" data-info="Google DeepMind, Google · 6.12.2024 · θ 1.7"/>
+<circle class="dot" cx="170.3" cy="128.9" r="3.5" data-id="gemini-2-0-flash-feb-2025" data-name="Gemini 2.0 Flash (Feb 2025)" data-info="Google DeepMind, Google · 5.2.2025 · θ 1.7"/>
+<circle class="dot" cx="194.8" cy="129.2" r="3.5" data-id="gemini-2-5-flash-lite-jun-2025" data-name="Gemini 2.5 Flash-Lite (Jun 2025)" data-info="Google DeepMind · 17.6.2025 · θ 1.7"/>
+<circle class="dot" cx="187.2" cy="130.3" r="3.5" data-id="mistral-medium-3" data-name="Mistral Medium 3" data-info="Mistral AI · 7.5.2025 · θ 1.6"/>
+<circle class="dot" cx="150.6" cy="130.7" r="3.5" data-id="claude-3-5-sonnet-october-2024" data-name="Claude 3.5 Sonnet (October 2024)" data-info="Anthropic · 22.10.2024 · θ 1.6"/>
+<circle class="dot" cx="193.5" cy="131.7" r="3.5" data-id="magistral-small-1-0" data-name="Magistral Small 1.0" data-info="Mistral AI · 10.6.2025 · θ 1.5"/>
+<circle class="dot" cx="195.3" cy="132.9" r="3.5" data-id="mistral-small-3-2" data-name="Mistral Small 3.2" data-info="Mistral AI · 20.6.2025 · θ 1.4"/>
+<circle class="dot" cx="162.6" cy="132.9" r="3.5" data-id="deepseek-v3" data-name="DeepSeek-V3" data-info="DeepSeek · 26.12.2024 · θ 1.4"/>
+<circle class="dot" cx="168.2" cy="133.2" r="3.5" data-id="qwen2-5-max" data-name="Qwen2.5-Max" data-info="Alibaba · 25.1.2025 · θ 1.4"/>
+<circle class="dot" cx="212.0" cy="133.7" r="3.5" data-id="magistral-small-1-2" data-name="Magistral Small 1.2" data-info="Mistral AI · 18.9.2025 · θ 1.4"/>
+<circle class="dot" cx="181.2" cy="134.3" r="3.5" data-id="llama-4-maverick" data-name="Llama 4 Maverick" data-info="Meta AI · 5.4.2025 · θ 1.4"/>
+<circle class="dot" cx="226.0" cy="135.0" r="3.5" data-id="mistral-large-3" data-name="Mistral Large 3" data-info="Mistral AI · 2.12.2025 · θ 1.3"/>
+<circle class="dot" cx="145.4" cy="135.1" r="3.5" data-id="gemini-1-5-pro-sept-2024" data-name="Gemini 1.5 Pro (Sept 2024)" data-info="Google DeepMind · 24.9.2024 · θ 1.3"/>
+<circle class="dot" cx="168.2" cy="137.1" r="3.5" data-id="qwen-plus-jan-2025" data-name="Qwen Plus (Jan 2025)" data-info="Alibaba · 25.1.2025 · θ 1.2"/>
+<circle class="dot" cx="160.0" cy="137.9" r="3.5" data-id="grok-2-dec-2024" data-name="Grok-2 (Dec 2024)" data-info="xAI · 12.12.2024 · θ 1.1"/>
+<circle class="dot" cx="176.6" cy="138.2" r="3.5" data-id="gemma-3-27b" data-name="Gemma 3 27B" data-info="Google DeepMind · 11.3.2025 · θ 1.1"/>
+<circle class="dot" cx="182.9" cy="138.9" r="3.5" data-id="gpt-4-1-nano" data-name="GPT-4.1 nano" data-info="OpenAI · 14.4.2025 · θ 1.1"/>
+<circle class="dot" cx="160.0" cy="139.0" r="3.5" data-id="phi-4" data-name="Phi-4" data-info="Microsoft Research · 12.12.2024 · θ 1.1"/>
+<circle class="dot" cx="140.2" cy="139.2" r="3.5" data-id="gemini-1-5-flash-sep-2024" data-name="Gemini 1.5 Flash (Sep 2024)" data-info="Google DeepMind · 27.8.2024 · θ 1.0"/>
+<circle class="dot" cx="136.3" cy="139.8" r="3.5" data-id="gpt-4o-aug-2024" data-name="GPT-4o (Aug 2024)" data-info="OpenAI · 6.8.2024 · θ 1.0"/>
+<circle class="dot" cx="181.2" cy="140.1" r="3.5" data-id="llama-4-scout" data-name="Llama 4 Scout" data-info="Meta AI · 5.4.2025 · θ 1.0"/>
+<circle class="dot" cx="156.0" cy="140.4" r="3.5" data-id="gpt-4o-nov-2024" data-name="GPT-4o (Nov 2024)" data-info="OpenAI · 20.11.2024 · θ 1.0"/>
+<circle class="dot" cx="133.7" cy="141.4" r="3.5" data-id="llama-3-1-405b" data-name="Llama 3.1-405B" data-info="Meta AI · 23.7.2024 · θ 0.9"/>
+<circle class="dot" cx="156.1" cy="141.6" r="3.5" data-id="qwen2-5-coder-32b-instruct" data-name="Qwen2.5-Coder-32B-Instruct" data-info="Alibaba · 21.11.2024 · θ 0.9"/>
+<circle class="dot" cx="144.4" cy="141.7" r="3.5" data-id="qwen2-5-72b" data-name="Qwen2.5-72B" data-info="Alibaba · 19.9.2024 · θ 0.9"/>
+<circle class="dot" cx="144.1" cy="142.2" r="3.5" data-id="qwen2-5-32b" data-name="Qwen2.5-32B" data-info="Alibaba · 17.9.2024 · θ 0.9"/>
+<circle class="dot" cx="155.0" cy="142.5" r="3.5" data-id="mistral-large-2-nov-2024" data-name="Mistral Large 2 (Nov 2024)" data-info="Mistral AI · 15.11.2024 · θ 0.8"/>
+<circle class="dot" cx="150.6" cy="142.7" r="3.5" data-id="claude-3-5-haiku" data-name="Claude 3.5 Haiku" data-info="Anthropic · 22.10.2024 · θ 0.8"/>
+<circle class="dot" cx="152.4" cy="143.0" r="3.5" data-id="qwen-turbo" data-name="Qwen-Turbo" data-info="Alibaba · 1.11.2024 · θ 0.8"/>
+<circle class="dot" cx="176.8" cy="143.2" r="3.5" data-id="gemma-3-12b" data-name="Gemma 3 12B" data-info="Google DeepMind · 12.3.2025 · θ 0.8"/>
+<circle class="dot" cx="176.9" cy="143.4" r="3.5" data-id="cohere-command-a" data-name="Cohere Command A" data-info="Cohere · 13.3.2025 · θ 0.8"/>
+<circle class="dot" cx="158.9" cy="143.7" r="3.5" data-id="llama-3-3-70b" data-name="Llama 3.3 70B" data-info="Meta AI · 6.12.2024 · θ 0.8"/>
+<circle class="dot" cx="133.9" cy="144.3" r="3.5" data-id="mistral-large-2-jul-2024" data-name="Mistral Large 2 (Jul 2024)" data-info="Mistral AI · 24.7.2024 · θ 0.7"/>
+<circle class="dot" cx="106.7" cy="144.4" r="3.5" data-id="claude-3-opus" data-name="Claude 3 Opus" data-info="Anthropic · 29.2.2024 · θ 0.7"/>
+<circle class="dot" cx="177.7" cy="144.7" r="3.5" data-id="mistral-small-3-1" data-name="Mistral Small 3.1" data-info="Mistral AI · 17.3.2025 · θ 0.7"/>
+<circle class="dot" cx="114.2" cy="144.8" r="3.5" data-id="gpt-4-turbo-apr-2024" data-name="GPT-4 Turbo (Apr 2024)" data-info="OpenAI · 9.4.2024 · θ 0.7"/>
+<circle class="dot" cx="120.7" cy="145.3" r="3.5" data-id="gemini-1-5-pro-may-2024" data-name="Gemini 1.5 Pro (May 2024)" data-info="Google DeepMind · 14.5.2024 · θ 0.7"/>
+<circle class="dot" cx="168.2" cy="145.4" r="3.5" data-id="mistral-small-3" data-name="Mistral Small 3" data-info="Mistral AI · 25.1.2025 · θ 0.7"/>
+<circle class="dot" cx="132.7" cy="146.6" r="3.5" data-id="gpt-4o-mini" data-name="GPT-4o mini" data-info="OpenAI · 18.7.2024 · θ 0.6"/>
+<circle class="dot" cx="156.1" cy="146.6" r="3.5" data-id="tulu-3-tulu-3-70b" data-name="Tulu 3 (Tülu 3) 70B" data-info="Allen Institute for AI, University of Washington · 21.11.2024 · θ 0.6"/>
+<circle class="dot" cx="133.7" cy="147.3" r="3.5" data-id="llama-3-1-70b" data-name="Llama 3.1-70B" data-info="Meta AI · 23.7.2024 · θ 0.5"/>
+<circle class="dot" cx="145.4" cy="148.4" r="3.5" data-id="llama-3-2-90b" data-name="Llama 3.2 90B" data-info="Meta AI · 24.9.2024 · θ 0.5"/>
+<circle class="dot" cx="158.4" cy="148.8" r="3.5" data-id="amazon-nova-pro" data-name="Amazon Nova Pro" data-info="Amazon · 3.12.2024 · θ 0.5"/>
+<circle class="dot" cx="125.1" cy="149.2" r="3.5" data-id="qwen2-72b" data-name="Qwen2-72B" data-info="Alibaba · 7.6.2024 · θ 0.4"/>
+<circle class="dot" cx="119.4" cy="149.3" r="3.5" data-id="deepseek-v2-moe-236b-may-2024" data-name="DeepSeek-V2 (MoE-236B, May 2024)" data-info="DeepSeek · 7.5.2024 · θ 0.4"/>
+<circle class="dot" cx="115.8" cy="153.1" r="3.5" data-id="llama-3-70b" data-name="Llama 3-70B" data-info="Meta AI · 18.4.2024 · θ 0.2"/>
+<circle class="dot" cx="147.0" cy="153.3" r="3.5" data-id="gemini-1-5-flash-8b" data-name="Gemini 1.5 Flash 8B" data-info="Google DeepMind · 3.10.2024 · θ 0.2"/>
+<circle class="dot" cx="158.4" cy="154.0" r="3.5" data-id="amazon-nova-lite" data-name="Amazon Nova Lite" data-info="Amazon · 3.12.2024 · θ 0.1"/>
+<circle class="dot" cx="128.3" cy="154.1" r="3.5" data-id="gemma-2-27b" data-name="Gemma 2 27B" data-info="Google DeepMind · 24.6.2024 · θ 0.1"/>
+<circle class="dot" cx="115.7" cy="154.6" r="3.5" data-id="mixtral-8x22b" data-name="Mixtral 8x22B" data-info="Mistral AI · 17.4.2024 · θ 0.1"/>
+<circle class="dot" cx="120.7" cy="154.7" r="3.5" data-id="gemini-1-5-flash-may-2024" data-name="Gemini 1.5 Flash (May 2024)" data-info="Google DeepMind · 14.5.2024 · θ 0.1"/>
+<circle class="dot" cx="176.8" cy="155.6" r="3.5" data-id="gemma-3-4b" data-name="Gemma 3 4B" data-info="Google DeepMind · 12.3.2025 · θ 0.0"/>
+<circle class="dot" cx="127.5" cy="155.6" r="3.5" data-id="hermes-2-theta-llama-3-70b" data-name="Hermes 2 Theta Llama-3 70B" data-info="Nous Research, Arcee AI · 20.6.2024 · θ 0.0"/>
+<circle class="dot" cx="106.2" cy="155.6" r="3.5" data-id="mistral-large" data-name="Mistral Large" data-info="Mistral AI · 26.2.2024 · θ 0.0"/>
+<circle class="dot" cx="58.3" cy="156.2" r="3.5" data-id="gpt-4-jun-2023" data-name="GPT-4 (Jun 2023)" data-info="OpenAI · 13.6.2023 · θ 0.0"/>
+<circle class="dot" cx="116.8" cy="157.3" r="3.5" data-id="phi-3-medium-14b" data-name="phi-3-medium 14B" data-info="Microsoft · 23.4.2024 · θ -0.1"/>
+<circle class="dot" cx="106.7" cy="157.5" r="3.5" data-id="claude-3-sonnet" data-name="Claude 3 Sonnet" data-info="Anthropic · 29.2.2024 · θ -0.1"/>
+<circle class="dot" cx="68.9" cy="158.0" r="3.5" data-id="claude-instant" data-name="Claude Instant" data-info="Anthropic · 9.8.2023 · θ -0.1"/>
+<circle class="dot" cx="116.8" cy="159.0" r="3.5" data-id="phi-3-small-7-4b" data-name="phi-3-small 7.4B" data-info="Microsoft · 23.4.2024 · θ -0.2"/>
+<circle class="dot" cx="128.3" cy="159.5" r="3.5" data-id="gemma-2-9b" data-name="Gemma 2 9B" data-info="Google DeepMind · 24.6.2024 · θ -0.2"/>
+<circle class="dot" cx="108.0" cy="159.8" r="3.5" data-id="claude-3-haiku" data-name="Claude 3 Haiku" data-info="Anthropic · 7.3.2024 · θ -0.2"/>
+<circle class="dot" cx="63.5" cy="160.3" r="3.5" data-id="claude-2" data-name="Claude 2" data-info="Anthropic · 11.7.2023 · θ -0.3"/>
+<circle class="dot" cx="85.4" cy="160.5" r="3.5" data-id="gpt-3-5-turbo-nov-2023" data-name="GPT-3.5 Turbo (Nov 2023)" data-info="OpenAI · 6.11.2023 · θ -0.3"/>
+<circle class="dot" cx="140.7" cy="160.6" r="3.5" data-id="command-r" data-name="Command R+" data-info="Cohere, Cohere Labs (formerly Cohere for AI) · 30.8.2024 · θ -0.3"/>
+<circle class="dot" cx="88.2" cy="160.7" r="3.5" data-id="claude-2-1" data-name="Claude 2.1" data-info="Anthropic · 21.11.2023 · θ -0.3"/>
+<circle class="dot" cx="144.3" cy="160.8" r="3.5" data-id="qwen2-5-coder-32b" data-name="Qwen2.5-Coder-32B" data-info="Alibaba · 18.9.2024 · θ -0.3"/>
+<circle class="dot" cx="144.4" cy="161.0" r="3.5" data-id="qwen2-5-7b" data-name="Qwen2.5-7B" data-info="Alibaba · 19.9.2024 · θ -0.3"/>
+<circle class="dot" cx="133.7" cy="162.0" r="3.5" data-id="llama-3-1-8b" data-name="Llama 3.1-8B" data-info="Meta AI · 23.7.2024 · θ -0.4"/>
+<circle class="dot" cx="149.5" cy="162.2" r="3.5" data-id="ministral-8b" data-name="Ministral 8B" data-info="Mistral AI · 16.10.2024 · θ -0.4"/>
+<circle class="dot" cx="149.5" cy="162.3" r="3.5" data-id="ministral-3b" data-name="Ministral 3B" data-info="Mistral AI · 16.10.2024 · θ -0.4"/>
+<circle class="dot" cx="132.7" cy="162.6" r="3.5" data-id="mistral-nemo" data-name="Mistral NeMo" data-info="Mistral AI · 18.7.2024 · θ -0.4"/>
+<circle class="dot" cx="127.0" cy="162.8" r="3.5" data-id="deepseek-coder-v2-236b" data-name="DeepSeek-Coder-V2 236B" data-info="DeepSeek · 17.6.2024 · θ -0.4"/>
+<circle class="dot" cx="59.9" cy="162.8" r="3.5" data-id="inflection-1" data-name="Inflection-1" data-info="Inflection AI · 22.6.2023 · θ -0.4"/>
+<circle class="dot" cx="140.7" cy="163.6" r="3.5" data-id="c4ai-command-r-08-2024" data-name="c4ai-command-r-08-2024" data-info="unknown · 30.8.2024 · θ -0.5"/>
+<circle class="dot" cx="91.9" cy="164.1" r="3.5" data-id="mixtral-8x7b" data-name="Mixtral 8x7B" data-info="Mistral AI · 11.12.2023 · θ -0.5"/>
+<circle class="dot" cx="92.3" cy="164.6" r="3.5" data-id="gemini-1-0-pro" data-name="Gemini 1.0 Pro" data-info="Google DeepMind · 13.12.2023 · θ -0.5"/>
+<circle class="dot" cx="100.2" cy="164.6" r="3.5" data-id="gpt-3-5-turbo-jan-2024" data-name="GPT-3.5 Turbo (Jan 2024)" data-info="OpenAI · 25.1.2024 · θ -0.5"/>
+<circle class="dot" cx="116.8" cy="165.6" r="3.5" data-id="phi-3-mini-3-8b" data-name="phi-3-mini 3.8B" data-info="Microsoft · 23.4.2024 · θ -0.6"/>
+<circle class="dot" cx="144.3" cy="166.0" r="3.5" data-id="qwen2-5-coder-14b" data-name="Qwen2.5-Coder-14B" data-info="unknown · 18.9.2024 · θ -0.6"/>
+<circle class="dot" cx="115.8" cy="167.2" r="3.5" data-id="llama-3-8b" data-name="Llama 3-8B" data-info="Meta AI · 18.4.2024 · θ -0.7"/>
+<circle class="dot" cx="65.1" cy="168.6" r="3.5" data-id="stable-beluga-2" data-name="Stable Beluga 2" data-info="Stability AI · 20.7.2023 · θ -0.8"/>
+<circle class="dot" cx="84.6" cy="169.0" r="3.5" data-id="yi-34b" data-name="Yi-34B" data-info="01.AI · 2.11.2023 · θ -0.8"/>
+<circle class="dot" cx="144.3" cy="171.4" r="3.5" data-id="qwen2-5-coder-7b" data-name="Qwen2.5-Coder (7B)" data-info="Alibaba · 18.9.2024 · θ -0.9"/>
+<circle class="dot" cx="89.7" cy="171.6" r="3.5" data-id="deepseek-llm-67b" data-name="DeepSeek LLM 67B" data-info="DeepSeek · 29.11.2023 · θ -1.0"/>
+<circle class="dot" cx="53.3" cy="172.1" r="3.5" data-id="palm-2-l" data-name="PaLM 2-L" data-info="unknown · 17.5.2023 · θ -1.0"/>
+<circle class="dot" cx="64.8" cy="174.5" r="3.5" data-id="llama-2-70b" data-name="Llama 2-70B" data-info="Meta AI · 18.7.2023 · θ -1.1"/>
+<circle class="dot" cx="77.4" cy="176.4" r="3.5" data-id="qwen-14b" data-name="Qwen-14B" data-info="Alibaba · 24.9.2023 · θ -1.3"/>
+<circle class="dot" cx="76.3" cy="177.8" r="3.5" data-id="internlm-20b" data-name="internlm-20b" data-info="unknown · 18.9.2023 · θ -1.3"/>
+<circle class="dot" cx="78.0" cy="178.1" r="3.5" data-id="mistral-7b-v0-1" data-name="Mistral 7B v0.1" data-info="Mistral AI · 27.9.2023 · θ -1.4"/>
+<circle class="dot" cx="58.3" cy="178.2" r="3.5" data-id="gpt-3-5-turbo-jun-2023" data-name="GPT-3.5 Turbo (Jun 2023)" data-info="OpenAI · 13.6.2023 · θ -1.4"/>
+<circle class="dot" cx="105.3" cy="180.0" r="3.5" data-id="gemma-7b" data-name="Gemma 7B" data-info="Google DeepMind · 21.2.2024 · θ -1.5"/>
+<circle class="dot" cx="74.1" cy="180.2" r="3.5" data-id="falcon-180b" data-name="Falcon-180B" data-info="Technology Innovation Institute · 6.9.2023 · θ -1.5"/>
+<circle class="dot" cx="78.0" cy="181.1" r="3.5" data-id="mistral-7b-v0-3" data-name="Mistral 7B v0.3" data-info="Mistral AI · 27.9.2023 · θ -1.5"/>
+<circle class="dot" cx="144.3" cy="181.1" r="3.5" data-id="qwen2-5-coder-3b" data-name="Qwen2.5-Coder-3B" data-info="unknown · 18.9.2024 · θ -1.5"/>
+<circle class="dot" cx="126.2" cy="181.7" r="3.5" data-id="deepseek-coder-v2-lite-base" data-name="DeepSeek-Coder-V2-Lite-Base" data-info="unknown · 13.6.2024 · θ -1.6"/>
+<circle class="dot" cx="38.0" cy="182.1" r="3.5" data-id="llama-65b" data-name="LLaMA-65B" data-info="Meta AI · 24.2.2023 · θ -1.6"/>
+<circle class="dot" cx="119.7" cy="184.0" r="3.5" data-id="falcon-2-11b" data-name="Falcon 2 11B" data-info="Technology Innovation Institute · 9.5.2024 · θ -1.7"/>
+<circle class="dot" cx="53.3" cy="185.8" r="3.5" data-id="palm-2-m" data-name="PaLM 2-M" data-info="unknown · 17.5.2023 · θ -1.8"/>
+<circle class="dot" cx="92.1" cy="186.2" r="3.5" data-id="phi-2" data-name="Phi-2" data-info="Microsoft · 12.12.2023 · θ -1.9"/>
+<circle class="dot" cx="106.9" cy="187.2" r="3.5" data-id="yi-9b" data-name="Yi-9B" data-info="unknown · 1.3.2024 · θ -1.9"/>
+<circle class="dot" cx="78.1" cy="187.8" r="3.5" data-id="qwen-7b" data-name="Qwen-7B" data-info="Alibaba · 28.9.2023 · θ -2.0"/>
+<circle class="dot" cx="106.2" cy="188.0" r="3.5" data-id="nemotron-4-15b" data-name="Nemotron-4 15B" data-info="Nvidia · 26.2.2024 · θ -2.0"/>
+<circle class="dot" cx="38.0" cy="188.0" r="3.5" data-id="llama-33b" data-name="LLaMA-33B" data-info="Meta AI · 24.2.2023 · θ -2.0"/>
+<circle class="dot" cx="105.1" cy="188.3" r="3.5" data-id="starcoder-2-15b" data-name="StarCoder 2 15B" data-info="Hugging Face, ServiceNow, Nvidia, BigCode · 20.2.2024 · θ -2.0"/>
+<circle class="dot" cx="144.3" cy="189.9" r="3.5" data-id="qwen2-5-coder-1-5b" data-name="Qwen2.5-Coder (1.5B)" data-info="Alibaba · 18.9.2024 · θ -2.1"/>
+<circle class="dot" cx="53.3" cy="190.7" r="3.5" data-id="palm-2-s" data-name="PaLM 2-S" data-info="unknown · 17.5.2023 · θ -2.1"/>
+<circle class="dot" cx="145.4" cy="190.9" r="3.5" data-id="llama-3-2-1b" data-name="Llama 3.2 1B" data-info="Meta AI · 24.9.2024 · θ -2.1"/>
+<circle class="dot" cx="74.1" cy="191.1" r="3.5" data-id="baichuan2-13b-chat" data-name="Baichuan2-13B-Chat" data-info="unknown · 6.9.2023 · θ -2.2"/>
+<circle class="dot" cx="64.8" cy="191.7" r="3.5" data-id="llama-2-13b" data-name="Llama 2-13B" data-info="Meta AI · 18.7.2023 · θ -2.2"/>
+<circle class="dot" cx="64.8" cy="192.3" r="3.5" data-id="llama-2-34b" data-name="Llama 2-34B" data-info="Meta AI · 18.7.2023 · θ -2.2"/>
+<circle class="dot" cx="84.6" cy="192.4" r="3.5" data-id="yi-6b" data-name="Yi 6B" data-info="01.AI · 2.11.2023 · θ -2.2"/>
+<circle class="dot" cx="74.1" cy="193.2" r="3.5" data-id="baichuan2-13b" data-name="Baichuan2-13B" data-info="Baichuan · 6.9.2023 · θ -2.3"/>
+<circle class="dot" cx="41.6" cy="194.5" r="3.5" data-id="falcon-40b" data-name="Falcon-40B" data-info="Technology Innovation Institute · 15.3.2023 · θ -2.4"/>
+<circle class="dot" cx="91.9" cy="194.9" r="3.5" data-id="mistral-7b-v0-2" data-name="Mistral 7B v0.2" data-info="Mistral AI · 11.12.2023 · θ -2.4"/>
+<circle class="dot" cx="62.4" cy="198.1" r="3.5" data-id="internlm-7b" data-name="internlm-7b" data-info="unknown · 5.7.2023 · θ -2.6"/>
+<circle class="dot" cx="157.6" cy="199.0" r="3.5" data-id="intellect-1" data-name="INTELLECT-1" data-info="Prime Intellect, Hugging Face, Arcee AI · 29.11.2024 · θ -2.6"/>
+<circle class="dot" cx="59.9" cy="200.7" r="3.5" data-id="mpt-30b" data-name="MPT-30B" data-info="MosaicML · 22.6.2023 · θ -2.8"/>
+<circle class="dot" cx="63.5" cy="203.0" r="3.5" data-id="baichuan-1-13b" data-name="Baichuan 1-13B" data-info="Baichuan · 11.7.2023 · θ -2.9"/>
+<circle class="dot" cx="38.0" cy="203.3" r="3.5" data-id="llama-13b" data-name="LLaMA-13B" data-info="Meta AI · 24.2.2023 · θ -2.9"/>
+<circle class="dot" cx="84.6" cy="204.1" r="3.5" data-id="deepseek-coder-33b" data-name="DeepSeek Coder 33B" data-info="DeepSeek, Peking University · 2.11.2023 · θ -3.0"/>
+<circle class="dot" cx="60.3" cy="204.5" r="3.5" data-id="chatglm2-6b" data-name="chatglm2-6b" data-info="unknown · 24.6.2023 · θ -3.0"/>
+<circle class="dot" cx="115.3" cy="204.7" r="3.5" data-id="codeqwen1-5-7b" data-name="CodeQwen1.5-7B" data-info="unknown · 15.4.2024 · θ -3.0"/>
+<circle class="dot" cx="64.8" cy="207.0" r="3.5" data-id="llama-2-7b" data-name="Llama 2-7B" data-info="Meta AI · 18.7.2023 · θ -3.1"/>
+<circle class="dot" cx="105.1" cy="207.1" r="3.5" data-id="starcoder-2-7b" data-name="StarCoder 2 7B" data-info="Hugging Face, ServiceNow, Nvidia, BigCode · 20.2.2024 · θ -3.1"/>
+<circle class="dot" cx="76.7" cy="208.6" r="3.5" data-id="baichuan-2-7b" data-name="Baichuan 2-7B" data-info="Baichuan · 20.9.2023 · θ -3.2"/>
+<circle class="dot" cx="76.1" cy="209.5" r="3.5" data-id="internlm-chat-20b" data-name="internlm-chat-20b" data-info="unknown · 17.9.2023 · θ -3.3"/>
+<circle class="dot" cx="144.3" cy="211.1" r="3.5" data-id="qwen2-5-coder-0-5b" data-name="Qwen2.5-Coder-0.5B" data-info="unknown · 18.9.2024 · θ -3.4"/>
+<circle class="dot" cx="46.8" cy="211.1" r="3.5" data-id="vicuna-13b-v1-1" data-name="vicuna-13b-v1.1" data-info="unknown · 12.4.2023 · θ -3.4"/>
+<circle class="dot" cx="38.0" cy="212.3" r="3.5" data-id="llama-7b" data-name="LLaMA-7B" data-info="Meta AI · 24.2.2023 · θ -3.5"/>
+<circle class="dot" cx="89.8" cy="214.4" r="3.5" data-id="qwen-1-8b" data-name="Qwen-1_8B" data-info="unknown · 30.11.2023 · θ -3.6"/>
+<circle class="dot" cx="105.3" cy="215.1" r="3.5" data-id="gemma-2b" data-name="Gemma 2B" data-info="Google DeepMind · 21.2.2024 · θ -3.6"/>
+<circle class="dot" cx="84.6" cy="215.5" r="3.5" data-id="deepseek-coder-6-7b" data-name="DeepSeek Coder 6.7B" data-info="DeepSeek, Peking University · 2.11.2023 · θ -3.7"/>
+<circle class="dot" cx="105.4" cy="216.0" r="3.5" data-id="starcoder-2-3b" data-name="StarCoder 2 3B" data-info="Hugging Face, ServiceNow, Nvidia, BigCode · 22.2.2024 · θ -3.7"/>
+<circle class="dot" cx="49.0" cy="217.1" r="3.5" data-id="falcon-7b" data-name="Falcon-7B" data-info="Technology Innovation Institute · 24.4.2023 · θ -3.8"/>
+<circle class="dot" cx="60.9" cy="217.3" r="3.5" data-id="xgen-7b" data-name="XGen-7B" data-info="Salesforce · 27.6.2023 · θ -3.8"/>
+<circle class="dot" cx="51.0" cy="217.7" r="3.5" data-id="mpt-7b" data-name="MPT-7B" data-info="MosaicML · 5.5.2023 · θ -3.8"/>
+<circle class="dot" cx="57.2" cy="222.3" r="3.5" data-id="open-llama-7b" data-name="open_llama_7b" data-info="unknown · 7.6.2023 · θ -4.1"/>
+<circle class="dot" cx="56.0" cy="224.3" r="3.5" data-id="baichuan1-7b" data-name="Baichuan1-7B" data-info="Baichuan · 1.6.2023 · θ -4.2"/>
+<circle class="dot" cx="50.8" cy="224.5" r="3.5" data-id="redpajama-incite-7b-base" data-name="RedPajama-INCITE-7B-Base" data-info="unknown · 4.5.2023 · θ -4.2"/>
+<circle class="dot" cx="46.6" cy="225.4" r="3.5" data-id="dolly-2-0-12b" data-name="Dolly 2.0-12b" data-info="Databricks · 11.4.2023 · θ -4.3"/>
+<circle class="dot" cx="75.0" cy="228.7" r="3.5" data-id="phi-1-5" data-name="Phi-1.5" data-info="Microsoft · 11.9.2023 · θ -4.5"/>
+<circle class="dot" cx="42.5" cy="241.6" r="3.5" data-id="cerebras-gpt-13b" data-name="Cerebras-GPT-13B" data-info="Cerebras Systems · 20.3.2023 · θ -5.3"/>
+<circle class="dot" cx="84.6" cy="249.6" r="3.5" data-id="deepseek-coder-1-3b" data-name="DeepSeek Coder 1.3B" data-info="DeepSeek, Peking University · 2.11.2023 · θ -5.8"/>
+<circle class="dot" cx="48.1" cy="299.1" r="3.5" data-id="stablelm-tuned-alpha-7b" data-name="stablelm-tuned-alpha-7b" data-info="unknown · 19.4.2023 · θ -8.8"/>
+<circle class="top" cx="297.3" cy="52.0" r="5" data-id="gpt-ada" data-name="GPT-Ada" data-info="OpenAI · 21.12.2026 · θ 6.4"/>
+<circle class="top" cx="295.4" cy="56.8" r="5" data-id="gpt-6-3-astra" data-name="GPT-6.3 Astra" data-info="OpenAI · 11.12.2026 · θ 6.1"/>
+<circle class="top" cx="289.5" cy="62.2" r="5" data-id="claude-fable-5-2" data-name="Claude Fable 5.2" data-info="Anthropic · 9.11.2026 · θ 5.8"/>
+<circle class="top" cx="277.0" cy="66.1" r="5" data-id="gpt-6-astra" data-name="GPT-6 Astra" data-info="OpenAI · 3.9.2026 · θ 5.6"/>
+<circle class="top" cx="276.7" cy="72.2" r="5" data-id="claude-fable-5-1" data-name="Claude Fable 5.1" data-info="Anthropic · 1.9.2026 · θ 5.2"/>
+<circle class="top" cx="269.4" cy="75.4" r="5" data-id="claude-opus-5" data-name="Claude Opus 5" data-info="Anthropic · 24.7.2026 · θ 5.0"/>
+<circle class="top" cx="261.1" cy="76.0" r="5" data-id="claude-fable-5" data-name="Claude Fable 5" data-info="Anthropic · 9.6.2026 · θ 5.0"/>
+<circle class="top" cx="252.3" cy="78.4" r="5" data-id="gpt-5-5-pro" data-name="GPT-5.5 Pro" data-info="OpenAI · 23.4.2026 · θ 4.8"/>
+<circle class="top" cx="243.2" cy="82.5" r="5" data-id="gpt-5-4-pro" data-name="GPT-5.4 Pro" data-info="OpenAI · 5.3.2026 · θ 4.6"/>
+<circle class="top" cx="227.6" cy="87.6" r="5" data-id="gpt-5-2-pro" data-name="GPT-5.2 Pro" data-info="OpenAI · 11.12.2025 · θ 4.2"/>
+<circle class="top" cx="223.4" cy="96.1" r="5" data-id="gemini-3-pro" data-name="Gemini 3 Pro" data-info="Google DeepMind · 18.11.2025 · θ 3.7"/>
+<circle class="top" cx="215.6" cy="97.8" r="5" data-id="gpt-5-pro" data-name="GPT-5 Pro" data-info="OpenAI · 7.10.2025 · θ 3.6"/>
+<circle class="top" cx="204.2" cy="99.5" r="5" data-id="gpt-5" data-name="GPT-5" data-info="OpenAI · 7.8.2025 · θ 3.5"/>
+<circle class="top" cx="193.5" cy="105.5" r="5" data-id="o3-pro" data-name="o3-pro" data-info="OpenAI · 10.6.2025 · θ 3.1"/>
+<circle class="top" cx="183.3" cy="106.2" r="5" data-id="o3" data-name="o3" data-info="OpenAI · 16.4.2025 · θ 3.1"/>
+<circle class="top" cx="179.2" cy="111.6" r="5" data-id="gemini-2-5-pro-mar-2025" data-name="Gemini 2.5 Pro (Mar 2025)" data-info="Google DeepMind · 25.3.2025 · θ 2.8"/>
+<circle class="top" cx="161.0" cy="114.6" r="5" data-id="o1" data-name="o1" data-info="OpenAI · 17.12.2024 · θ 2.6"/>
+<circle class="top" cx="143.1" cy="126.7" r="5" data-id="o1-mini" data-name="o1-mini" data-info="OpenAI · 12.9.2024 · θ 1.8"/>
+<circle class="top" cx="127.5" cy="138.8" r="5" data-id="claude-3-5-sonnet" data-name="Claude 3.5 Sonnet" data-info="Anthropic · 20.6.2024 · θ 1.1"/>
+<circle class="top" cx="120.5" cy="141.6" r="5" data-id="gpt-4o-may-2024" data-name="GPT-4o (May 2024)" data-info="OpenAI · 13.5.2024 · θ 0.9"/>
+<circle class="top" cx="104.1" cy="142.6" r="5" data-id="gemini-1-5-pro-feb-2024" data-name="Gemini 1.5 Pro (Feb 2024)" data-info="Google DeepMind · 15.2.2024 · θ 0.8"/>
+<circle class="top" cx="85.4" cy="146.8" r="5" data-id="gpt-4-turbo-nov-2023" data-name="GPT-4 Turbo (Nov 2023)" data-info="OpenAI · 6.11.2023 · θ 0.6"/>
+<circle class="top" cx="41.4" cy="149.8" r="5" data-id="gpt-4-mar-2023" data-name="GPT-4 (Mar 2023)" data-info="OpenAI · 14.3.2023 · θ 0.4"/>
+<text class="name" x="287.3" y="43.0" text-anchor="end">GPT-Ada</text>
+<circle class="top" cx="366.0" cy="26.6" r="5"/><text class="name" x="357.0" y="17.6" text-anchor="end">8.0</text>
+<circle class="focus" r="8" style="display:none"/>
+</svg><div class="tip" hidden></div><figcaption>Pystyakselilla kyvykkyys (θ), vaaka-akselilla julkaisupäivä. Valitse piste, niin näet mallin nimen. Ennuste olettaa, että kehitys jatkuu suunnilleen nykyistä vauhtia.</figcaption></figure>
+<h2>Parhaat mallit</h2>
+<div class="scroll"><table><thead><tr><th scope="col">Arvioitu sija</th><th scope="col">Malli</th><th scope="col" class="opt">Valmistaja</th><th scope="col" class="opt">Julkaistu</th><th scope="col" class="n">Hinta: syöte / vastaus</th></tr></thead>
+<tbody>
+<tr><td>1–3</td><td><a href="models/gpt-ada.html">GPT-Ada</a></td><td class="opt">OpenAI</td><td class="opt">21.12.2026</td><td class="n">–</td></tr>
+<tr><td>1–16</td><td><a href="models/claude-opus-5-6.html">Claude Opus 5.6</a></td><td class="opt">Anthropic</td><td class="opt">21.12.2026</td><td class="n">$4.00 / $20.00</td></tr>
+<tr><td>2–4</td><td><a href="models/gpt-6-3-astra.html">GPT-6.3 Astra</a></td><td class="opt">OpenAI</td><td class="opt">11.12.2026</td><td class="n">$8.00 / $40.00</td></tr>
+<tr><td>2–11</td><td><a href="models/claude-fable-5-2.html">Claude Fable 5.2</a></td><td class="opt">Anthropic</td><td class="opt">9.11.2026</td><td class="n">$8.00 / $40.00</td></tr>
+<tr><td>3–8</td><td><a href="models/gemini-4-neon.html">Gemini 4 Neon</a></td><td class="opt">Google DeepMind</td><td class="opt">18.11.2026</td><td class="n">$3.00 / $15.00</td></tr>
+<tr><td>3–7</td><td><a href="models/gpt-6-2-astra.html">GPT-6.2 Astra</a></td><td class="opt">OpenAI</td><td class="opt">17.11.2026</td><td class="n">$8.00 / $40.00</td></tr>
+<tr><td>5–11</td><td><a href="models/gemini-4-carbon.html">Gemini 4 Carbon</a></td><td class="opt">Google DeepMind</td><td class="opt">10.11.2026</td><td class="n">$4.00 / $20.00</td></tr>
+<tr><td>6–10</td><td><a href="models/claude-sonnet-5-6.html">Claude Sonnet 5.6</a></td><td class="opt">Anthropic</td><td class="opt">21.12.2026</td><td class="n">$2.00 / $10.00</td></tr>
+<tr><td>5–12</td><td><a href="models/gpt-6-astra.html">GPT-6 Astra</a></td><td class="opt">OpenAI</td><td class="opt">3.9.2026</td><td class="n">$10.00 / $50.00</td></tr>
+<tr><td>8–12</td><td><a href="models/gpt-6-2-sol.html">GPT-6.2 Sol</a></td><td class="opt">OpenAI</td><td class="opt">17.11.2026</td><td class="n">$2.00 / $10.00</td></tr>
+</tbody></table></div>
+<p class="soft">Sija on väli, koska mallien ero voi olla pienempi kuin mittauksen epävarmuus. Hinta on listahinta miljoonalta tokenilta edullisimmalta kirjaamaltamme tarjoajalta, kun syötettä on kolme kertaa vastausten määrä. Viiva tarkoittaa, ettei meillä ole mallille voimassa olevaa hintaa. <a href="models.html">Kaikki mallit</a></p>
+<h2>Viimeisin viikkokatsaus</h2>
+<p>GPT-6.3 Astra nousi kärkeen (6.11 ± 0.25&nbsp;θ). Edellinen kärki Gemini 4 Neon on nyt 5.80 ± 0.23&nbsp;θ. Ennuste päivälle 21.12.2027 nousi 0.18&nbsp;θ tasolle 7.8&nbsp;θ. Katsauksen jälkeen tulokset ovat päivittyneet, ja kärjessä on nyt GPT-Ada.</p>
+<p><a href="2026-12-21.html">Viikkokatsaus 21.12.2026</a></p>
+<h2>Kuinka hyvin ennusteet osuvat</h2>
+<p>Ennuste lupaa välin, jolle toteuman pitäisi osua kahdeksan kertaa kymmenestä.</p>
+<ul><li><b>Vanhalla datalla testattuna</b> luvatulle välille osui keskimäärin 76 % toteumista (10 mallia). Osuvuus ei poikkea havaittavasti 80 %:n tavoitteesta, mutta epävarmuus on suuri (90 %:n epävarmuusväli 45–100 %). Testi on tehty jälkikäteen, joten se on heikompi näyttö kuin etukäteen tehdyt ennusteet.</li><li><b>Etukäteen tehdyissä ennusteissa</b> osuvuus on toistaiseksi 38 %. Toteumia on vasta 2 mallista, joten osuvuudesta ei voi vielä päätellä mitään (epävarmuusväli lasketaan, kun malleja on 5).</li></ul>
+<p>Ennusteet ovat <a href="https://github.com/tapiotorsti/ai-benchmark-forecaster/tree/forecast-ledger">julkisessa ennustekirjassa</a>, ja tulokset näkyvät <a href="https://ai-capability-forecast.streamlit.app/scorecard?lang=Suomi">pistekirjassa</a>. Ennen 22.12.2026 tehdyt ennusteet on lisätty kirjaan jälkikäteen.</p>
+<h2>Tee enemmän sovelluksessa</h2>
+<div class="buttons"><a class="button" href="https://ai-capability-forecast.streamlit.app/switch?lang=Suomi">Etsi halvempi malli</a><a class="button second" href="https://ai-capability-forecast.streamlit.app/models?lang=Suomi">Vertaa malleja</a><a class="button second" href="https://ai-capability-forecast.streamlit.app/?lang=Suomi">Tutki ennustetta</a></div>
+<p class="soft">Sovellus voi olla lepotilassa, jolloin sen käynnistyminen kestää hetken.</p>
 </main>
-<footer>Tulokset: Epoch AI (CC BY 4.0), muokattu. Arviot ja ennusteet ovat tämän projektin. <a href="https://epoch.ai/benchmarks">epoch.ai</a></footer>
+<footer>Testitulokset: Epoch AI (CC BY 4.0), muokattu. Arviot, ennusteet ja hintakanta ovat tämän projektin. <a href="https://epoch.ai/benchmarks">epoch.ai</a> · <a href="https://github.com/tapiotorsti/ai-benchmark-forecaster">Lähdekoodi ja menetelmä</a></footer>
 </body>
 </html>
