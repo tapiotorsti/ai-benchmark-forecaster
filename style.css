@@ -66,6 +66,13 @@ header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bot
 .buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.25rem 0; }
 .button { background: var(--button); color: #fff; border: 1px solid var(--button); border-radius: .5rem; padding: .5rem 1rem; text-decoration: none; }
 .button.second { background: none; color: var(--link); border-color: var(--line); }
+.button:hover { filter: brightness(1.1); }
+.button.second:hover { filter: none; background: var(--panel); }
+.buttons + .hint { margin: -.6rem 0 0; }
+@media (max-width: 30rem) {
+  .buttons { gap: .5rem; }
+  .button { flex: 1 1 auto; padding: .5rem .75rem; text-align: center; }
+}
 .notice { border: 1px solid var(--line); background: var(--panel); border-radius: .5rem; padding: .7rem 1rem; }
 
 .scroll { overflow-x: auto; }
