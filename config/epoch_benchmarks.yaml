@@ -120,3 +120,4 @@ benchmarks:
   SpireClimb:         {benchmark_id: spireclimb,     domain: agentic,   contamination_risk: low}
   CritPt v2:          {benchmark_id: critpt_v2,      domain: reasoning, contamination_risk: low}  # tutkimustason fysiikka
   MazeBench:          {benchmark_id: mazebench,      domain: agentic,   contamination_risk: medium}  # 3D-pulmapeli, tehtävät julkisia
+  AA-Omniscience:     {benchmark_id: aa_omniscience, domain: general,   contamination_risk: low}  # tietokysymykset, avoin vastaus, joukko pääosin salainen (v1:stä 10 % julkista); tulos = oikeiden osuus

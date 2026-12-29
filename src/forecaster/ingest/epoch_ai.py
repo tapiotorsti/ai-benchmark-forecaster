@@ -170,7 +170,10 @@ def build_models(
                 display_name=g["model_group"],
                 provider=g["provider"] or "unknown",
                 release_date=g["release_date"],
-                is_open_weights=any("open weights" in a.lower() for a in g["access"]),
+                # Tyhjä saatavuustieto = ei tiedossa, ei suljettu
+                is_open_weights=any("open weights" in a.lower() for a in g["access"])
+                if g["access"]
+                else None,
                 estimated_compute_flops=flops if flops and flops > 0 else None,
             )
         )
@@ -187,11 +190,18 @@ def manual_model_rows(
     """Käsin lisätyt mallit (config/manual_models.yaml), joita Epochin datassa ei ole.
 
     Epochin rivi voittaa: kun Epoch lisää saman tunnisteen, käsin lisättyä ei käytetä, ja
-    huomautus kehottaa poistamaan sen tiedostosta."""
-    epoch_ids = {m.model_id for m in epoch_models}
+    huomautus kehottaa poistamaan sen tiedostosta. Poikkeus: jos Epochin riviltä puuttuu
+    saatavuus, tieto avoimista painoista otetaan käsin lisätyltä riviltä."""
+    by_id = {m.model_id: m for m in epoch_models}
     rows, notes = [], []
     for m in manual.models:
-        if m.model_id in epoch_ids:
+        known = by_id.get(m.model_id)
+        if known is not None and known.is_open_weights is None:
+            rows.append(known.model_copy(update={"is_open_weights": m.is_open_weights}))
+            notes.append(f"manual_models.yaml: Epochilta puuttuu mallin {m.model_id} saatavuus, "
+                         "avoimuus käsin lisätyltä riviltä")  # fmt: skip
+            continue
+        if known is not None:
             notes.append(f"manual_models.yaml: Epoch sisältää nyt mallin {m.model_id}, poista rivi")
             continue
         rows.append(
@@ -203,8 +213,9 @@ def manual_model_rows(
                 is_open_weights=m.is_open_weights,
             )
         )
-    if rows:
-        notes.append(f"Käsin lisättyjä malleja {len(rows)} (ei Epochin datassa)")
+    added = sum(m.model_id not in by_id for m in rows)
+    if added:
+        notes.append(f"Käsin lisättyjä malleja {added} (ei Epochin datassa)")
     return rows, notes
 
 
@@ -287,7 +298,8 @@ def ingest(
         # Käsin määritellyt aliakset ohittavat metatietojen vastaavuuden MYÖS tulosriveillä
         # (aiemmin ne päätyivät vain aliastauluun, ja version tulokset jäivät tuomatta).
         # Kohteen on oltava tunnettu malli (tästä ajosta tai jo kannassa).
-        models = models + extra
+        replaced = {m.model_id for m in extra}
+        models = [m for m in models if m.model_id not in replaced] + extra
         known = existing | {m.model_id for m in models}
         manual = manual_aliases(paths, SOURCE)
         bad = sorted({a.model_id for a in manual} - known)

@@ -120,6 +120,15 @@ prices:
     status: verified
     checked: 2026-12-11
     note: "DeepSeek-V4.1-Flash-1017, listahinta; mallisivulla 'promotional pricing, 51% off already applied' (0.098/0.294) ilman päättymispäivää, joten kampanja vain huomautukseen (tarkistettu 2026-12-19); alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash-1017
+    input: 0.098
+    output: 0.294
+    valid_from: 2026-12-29
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-29
+    note: "DeepSeek-V4.1-Flash-1017, listahinta: hinnasto- ja mallisivulla ei enää alennus- tai kampanjamerkintää, joten aiemmin vain huomautuksessa ollut hinta kirjataan; alkupäivä = havaintopäivä"
   - model_id: deepseek-v4-1-flash-1214
     input: 0.20
     output: 0.60
@@ -129,6 +138,15 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "DeepSeek V4.1 Flash 1214, listahinta; mallisivulla '51% off' (0.098/0.294) ilman päättymispäivää ja ilman sanaa 'promotional', mutta sama alennus kuin 1017:llä, jonka sivu kutsuu sitä kampanjaksi, joten vain huomautukseen (tarkistettu 2026-12-19); alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash-1214
+    input: 0.098
+    output: 0.294
+    valid_from: 2026-12-29
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-29
+    note: "DeepSeek-V4.1-Flash-1214, listahinta: hinnasto- ja mallisivulla ei enää alennus- tai kampanjamerkintää, joten aiemmin vain huomautuksessa ollut hinta kirjataan; alkupäivä = havaintopäivä"
   # Varhaishinnat Internet Archiven tilannekuvista: alkupäivä = tilannekuvan päiväys,
   # arvo luettu arkistosivulta (kuvakaappaus), tarkistettavissa archive-linkistä.
   - model_id: mixtral-8x22b
@@ -263,6 +281,15 @@ prices:
     status: verified
     checked: 2026-12-18
     note: "deepseek-ai/DeepSeek-V4.1-Flash (alkuperäinen versio, MIT), listahinta; mallisivulla 'promotional pricing, 30% off already applied' (0.14/0.42) ilman päättymispäivää, joten kampanja vain huomautukseen (tarkistettu 2026-12-19); alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash
+    input: 0.14
+    output: 0.42
+    valid_from: 2026-12-29
+    host: DeepInfra
+    source: https://deepinfra.com/pricing
+    status: verified
+    checked: 2026-12-29
+    note: "DeepSeek-V4.1-Flash, listahinta: hinnasto- ja mallisivulla ei enää alennus- tai kampanjamerkintää, joten aiemmin vain huomautuksessa ollut hinta kirjataan; alkupäivä = havaintopäivä"
   - model_id: mimo-v2-6-flash
     input: 0.14
     output: 0.28

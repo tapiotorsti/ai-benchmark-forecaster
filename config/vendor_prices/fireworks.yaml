@@ -119,7 +119,7 @@ prices:
     host: Fireworks AI
     source: https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash-1017
     status: verified
-    checked: 2026-12-11
+    checked: 2026-12-29
     note: "DeepSeek V4.1 Flash 1017; alkupäivä = havaintopäivä"
   - model_id: gpt-oss-20b
     input: 0.07
@@ -174,7 +174,7 @@ prices:
     host: Fireworks AI
     source: https://fireworks.ai/pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-29
     note: "deepseek-v4p1-flash (alkuperäinen versio), Standard; alkupäivä = havaintopäivä"
   - model_id: deepseek-v4-1-flash-1214
     input: 0.15
@@ -183,5 +183,5 @@ prices:
     host: Fireworks AI
     source: https://fireworks.ai/pricing
     status: verified
-    checked: 2026-12-22
+    checked: 2026-12-29
     note: "DeepSeek V4.1 Flash 1214, Standard (ei Flex-, Spot- eikä Priority-tasoa); alkupäivä = havaintopäivä"

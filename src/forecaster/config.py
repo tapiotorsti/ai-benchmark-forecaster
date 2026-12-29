@@ -201,7 +201,7 @@ class ManualModel(_Strict):
     display_name: str = Field(min_length=1)
     provider: str = Field(min_length=1)
     release_date: date
-    is_open_weights: bool = False
+    is_open_weights: bool | None = None  # None = ei tiedossa
     source: str = Field(pattern=r"^https?://")  # valmistajan julkaisutiedote
     checked: date
     note: str | None = None

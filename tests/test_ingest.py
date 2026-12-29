@@ -8,9 +8,11 @@ from datetime import date
 from pathlib import Path
 
 import httpx
+import polars as pl
 import pytest
+import yaml
 
-from forecaster.config import EpochBenchmarksFile, Paths
+from forecaster.config import EpochBenchmarksFile, ManualModelsFile, Paths
 from forecaster.db.repository import Repository
 from forecaster.ingest import epoch_ai, internal, llm_prices, openrouter
 from forecaster.ingest.base import download, slugify
@@ -131,6 +133,29 @@ def test_epoch_ingest_adds_manual_models(env):
     # Kahdesti ajettu tuonti ei tuota duplikaatteja
     run_epoch(env)
     assert repo._one("SELECT count(*) FROM models WHERE model_id = 'new-model'") == (1,)
+
+
+def test_missing_accessibility_is_unknown_not_closed():
+    """Epochin tyhjä saatavuus = ei tiedossa; käsin lisätty rivi täydentää vain avoimuuden."""
+    meta = pl.DataFrame(
+        {
+            "model_version": ["a", "b", "c"],
+            "model_group": ["Model A", "Model B", "Model C"],
+            "date": ["2026-01-01"] * 3,
+            "organization": ["Acme"] * 3,
+            "accessibility": [None, "API access", "Open weights (unrestricted)"],
+            "training_compute_flop": [None] * 3,
+        },
+        schema_overrides={"accessibility": pl.String, "training_compute_flop": pl.String},
+    )
+    models = epoch_ai.build_models(meta)[0]
+    assert [m.is_open_weights for m in models] == [None, False, True]
+    manual = ManualModelsFile.model_validate(yaml.safe_load(MANUAL_MODELS))
+    rows, notes = epoch_ai.manual_model_rows(models, manual)
+    a = next(m for m in rows if m.model_id == "model-a")
+    assert (a.provider, a.release_date, a.is_open_weights) == ("Acme", date(2026, 1, 1), None)
+    assert any("puuttuu mallin model-a saatavuus" in n for n in notes)
+    assert any("Käsin lisättyjä malleja 1" in n for n in notes)
 
 
 def test_manual_models_validation():

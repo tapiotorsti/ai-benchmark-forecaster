@@ -85,7 +85,7 @@ prices:
     host: Alibaba Cloud
     source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
     status: verified
-    checked: 2026-12-23
+    checked: 2026-12-29
     note: "International (Singapore): deepseek-v4.1-flash, peak; off-peak 0.15/0.60; alkupäivä = havaintopäivä"
   - model_id: deepseek-v4-1-flash-1017
     input: 0.30
@@ -94,7 +94,7 @@ prices:
     host: Alibaba Cloud
     source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
     status: verified
-    checked: 2026-12-23
+    checked: 2026-12-29
     note: "International (Singapore): deepseek-v4.1-flash-1017, peak; off-peak 0.15/0.60; alkupäivä = havaintopäivä"
   - model_id: deepseek-v4-1-flash-1214
     input: 0.30
@@ -103,5 +103,5 @@ prices:
     host: Alibaba Cloud
     source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
     status: verified
-    checked: 2026-12-23
+    checked: 2026-12-29
     note: "International (Singapore): deepseek-v4.1-flash-1214, peak; off-peak 0.15/0.60; alkupäivä = havaintopäivä"

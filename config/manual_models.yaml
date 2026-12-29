@@ -10,7 +10,8 @@
 # lisäämä malli korvaa tämän rivin. OpenRouterin nimi kohdistuu automaattisesti vain, jos sen
 # nimen tai tunnisteen slug on sama kuin model_id; muuten lisää alias model_aliases.yaml:iin.
 # Kun Epoch lisää saman tunnisteen, sen tiedot voittavat ja tuonti huomauttaa, että rivi
-# voidaan poistaa.
+# voidaan poistaa. Poikkeus: jos Epochilta puuttuu saatavuus, tieto avoimista painoista
+# otetaan tältä riviltä, joten säilytä rivi, kunnes tuonti kehottaa poistamaan sen.
 # source = valmistajan julkaisutiedote; checked = milloin julkaisupäivä luettiin lähteestä.
 models:
   - model_id: deepseek-v4-1-flash-1214

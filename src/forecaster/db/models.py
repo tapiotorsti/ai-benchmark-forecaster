@@ -21,7 +21,7 @@ class ModelRow(_Row):
     display_name: str = Field(min_length=1)
     provider: str = Field(min_length=1)
     release_date: date
-    is_open_weights: bool = False
+    is_open_weights: bool | None = None  # None = ei tiedossa
     estimated_compute_flops: float | None = Field(default=None, gt=0)
     is_anchor_model: bool = False
 
