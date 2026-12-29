@@ -200,6 +200,15 @@ def test_weekly_review_before_gate_and_site_only_after_publishing(project):
     assert order == ["r", "w", "g"] and [a.code for a in res.alerts] == ["publish_failed"]
     assert [a.code for a in run(site=broken).alerts] == ["site_failed"]
 
+    def hugging_face(p):
+        return order.append("h") or "x"
+
+    res = run(site=broken, hugging_face=hugging_face)
+    assert order[-1] == "h" and [a.code for a in res.alerts] == ["site_failed"]
+    run(publish=broken, hugging_face=hugging_face)
+    assert "h" not in order
+    assert [a.code for a in run(hugging_face=broken).alerts] == ["hugging_face_failed"]
+
 
 def test_ledger_runs_after_forecasts_and_failure_is_a_warning(project):
     """Ennustekirja ennusteiden jälkeen, myös muun lähteen kriittisen virheen jälkeen."""

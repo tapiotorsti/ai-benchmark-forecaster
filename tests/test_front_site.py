@@ -35,8 +35,12 @@ def test_every_internal_link_works_anywhere(site_data):
             continue
         for link in re.findall(r'(?:href|src|action)="([^"]+)"', text):
             if link.startswith("https://"):
-                # Oma osoite vain kieliversioiden hreflang-tiedoissa
+                # Oma osoite vain pääosoitteessa (canonical) ja kieliversioiden hreflang-tiedoissa
                 own = link.startswith(weekly_site.SITE_URL)
+                if f'rel="canonical" href="{link}"' in text:
+                    path = link.removeprefix(weekly_site.SITE_URL + "/")
+                    assert (path + "index.html" if path in ("", "fi/") else path) == name
+                    continue
                 assert not own or f'hreflang="{"fi" if "/fi/" in link else "en"}"' in text
                 continue
             if link.startswith("#"):

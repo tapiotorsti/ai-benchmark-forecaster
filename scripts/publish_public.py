@@ -1,6 +1,7 @@
 """Julkisen dashboardin julkaisu: haara public-data = main + julkinen kanta.
 
-Streamlit Community Cloud ajaa haaraa public-data (pääskripti app/dashboard.py). Skripti
+Streamlit Community Cloud ajaa haaraa public-data (pääskripti app/dashboard.py), ja
+`forecaster publish-hf` kokoaa Hugging Facen sovelluksen samasta työkansiosta. Skripti
 0. ajaa laatuportin (`forecaster check-release`) ja pysähtyy, jos se estää julkaisun,
 1. vie julkisen kannan (`forecaster export-public`: Epoch AI -data ja vain oman hintakannan hinnat),
 2. asettaa haaran public-data mainin kohdalle erillisessä työkansiossa data/public_site

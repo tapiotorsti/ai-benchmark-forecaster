@@ -103,6 +103,7 @@ def run_update(
     results: Callable[[Paths, date], str] | None = None,
     weekly: Callable[[Paths, date], str] | None = None,
     site: Callable[[Paths], str] | None = None,
+    hugging_face: Callable[[Paths], str] | None = None,
 ) -> UpdateResult:
     """publish: julkisen datan julkaisu viimeisenä vaiheena (esim. publish_public). Ajetaan vain,
     jos kriittisiä virheitä ei ollut, jottei puutteellista dataa julkaista. Epäonnistuminen on
@@ -115,6 +116,10 @@ def run_update(
     weekly: viikkokatsaus (run_weekly_review, A42) ennen laatuporttia, jotta se ehtii
     julkiseen kantaan. site: staattiset sivut ja RSS (publish_weekly_site) vain onnistuneen
     julkaisun jälkeen. Molempien epäonnistuminen on varoitus.
+
+    hugging_face: sivuston ja sovelluksen julkaisu Hugging Faceen (publish_hugging_face, A46)
+    onnistuneen julkaisun jälkeen, myös silloin kun site epäonnistui. Epäonnistuminen on
+    varoitus.
 
     ledger: ennustekirja (update_forecast_ledger). Ajetaan, kun ennustevaihe onnistui, myös
     muun kriittisen virheen jälkeen: kirjaan kuuluvat kaikki tallennetut ennusteet.
@@ -284,8 +289,11 @@ def run_update(
             alert("warning", "publish_skipped", msg)
         elif not step("julkaisu", lambda: publish(paths)):
             alert("warning", "publish_failed", f"Julkista dataa ei päivitetty: {last_msg()}")
-        elif site is not None and not step("viikkokatsaus:sivut", lambda: site(paths)):
-            alert("warning", "site_failed", f"Staattiset sivut ja RSS: {last_msg()}")
+        else:
+            if site is not None and not step("viikkokatsaus:sivut", lambda: site(paths)):
+                alert("warning", "site_failed", f"Staattiset sivut ja RSS: {last_msg()}")
+            if hugging_face is not None and not step("hugging face", lambda: hugging_face(paths)):
+                alert("warning", "hugging_face_failed", f"Hugging Face: {last_msg()}")
 
     res.status = _status(res.alerts)
     res.finished_at = datetime.now()
@@ -347,10 +355,31 @@ def publish_weekly_site(paths: Paths) -> str:
     return update_site(paths, push=True, render=render)
 
 
+def publish_hugging_face(paths: Paths) -> str:
+    """Sivusto ja sovellus Hugging Faceen (`forecaster publish-hf`). Sovellus otetaan
+    publish_publicin työkansiosta. Oma prosessi, jotta jumittunut lähetys voidaan keskeyttää."""
+    import os
+    import subprocess
+    import sys
+
+    cmd = [sys.executable, "-m", "forecaster.cli", "publish-hf", "--root", str(paths.root)]
+    env = os.environ | {"PYTHONIOENCODING": "utf-8"}
+    try:
+        res = subprocess.run(cmd, cwd=paths.root, env=env, capture_output=True, text=True,
+                             encoding="utf-8", errors="replace", check=False,
+                             timeout=PUBLISH_TIMEOUT_S)  # fmt: skip
+    except subprocess.TimeoutExpired as e:
+        raise RuntimeError(f"Julkaisu keskeytettiin {PUBLISH_TIMEOUT_S} s jälkeen.") from e
+    if res.returncode:
+        raise RuntimeError((res.stderr or res.stdout).strip()[-400:] or f"koodi {res.returncode}")
+    return res.stdout.strip().splitlines()[-1].removeprefix("Hugging Face: ")
+
+
 def publish_public(paths: Paths) -> str:
     """Julkaisee julkisen datan: scripts/publish_public.py --push (haara public-data, Streamlit
-    Community Cloud). Skripti vaatii, että main on valittuna eikä seuratuissa tiedostoissa ole
-    commitoimattomia muutoksia; muuten se pysähtyy, ja virhe kirjataan varoitukseksi.
+    Community Cloud; samasta työkansiosta myös publish_hugging_face). Skripti vaatii, että main on
+    valittuna eikä seuratuissa tiedostoissa ole commitoimattomia muutoksia; muuten se pysähtyy,
+    ja virhe kirjataan varoitukseksi.
 
     Julkaisu rakentuu paikallisesta mainista, joten puskemattomatkin commitit julkaistaan."""
     import os

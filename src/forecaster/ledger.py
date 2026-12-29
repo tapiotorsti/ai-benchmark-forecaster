@@ -49,7 +49,7 @@ README = """# Forecast ledger
 
 Append-only record of the overall capability forecasts and test-result forecasts made by
 [AI Benchmark Aggregator & Forecaster](https://github.com/tapiotorsti/ai-benchmark-forecaster)
-([dashboard](https://ai-capability-forecast.streamlit.app/)). Every such
+([dashboard](https://app.capabilityforecast.com/)). Every such
 forecast that the project's `forecast`, `forecast-results` and `update` commands save is added
 here, whether or not it later turns out to be right.
 

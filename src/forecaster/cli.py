@@ -555,6 +555,7 @@ def update(
     from forecaster.power import keep_awake
     from forecaster.release_gate import run_gate
     from forecaster.update import (
+        publish_hugging_face,
         publish_public,
         publish_weekly_site,
         record_forecasts,
@@ -578,6 +579,7 @@ def update(
             results=None if no_vintage else run_result_forecasts,
             weekly=run_weekly_review,
             site=publish_weekly_site if publish else None,
+            hugging_face=publish_hugging_face if publish else None,
         )
     color = {"ok": "green", "warning": "yellow"}.get(res.status, "red")
     typer.secho(res.summary(), fg=color)
@@ -681,6 +683,31 @@ def site(
     files = render(get_paths(root))
     write_site(out, files)
     typer.echo(f"{len(files)} tiedostoa kansioon {out}")
+
+
+@app.command("publish-hf")
+def publish_hf(
+    only: Annotated[
+        str | None, typer.Option("--only", help="Vain toinen: site (sivut) tai app (sovellus)")
+    ] = None,
+    root: RootOption = None,
+) -> None:
+    """Julkaise sivusto ja sovellus Hugging Faceen (A46). Vaatii: hf auth login.
+
+    Sovellus otetaan publish_public.py:n työkansiosta, joten aja ensin publish_public.py --push.
+    """
+    from forecaster import hf_publish
+    from forecaster.release_gate import exit_code, run_gate
+
+    if only not in (None, "site", "app"):
+        raise typer.BadParameter("Sallitut arvot: site, app", param_hint="--only")
+    paths = get_paths(root)
+    if exit_code(run_gate(paths)):
+        typer.secho("Ei julkaistu: laatuportti estää (ks. check-release).",
+                    fg=typer.colors.RED, err=True)  # fmt: skip
+        raise typer.Exit(code=1)
+    done = hf_publish.publish(paths, site=only != "app", app=only != "site")
+    typer.echo(f"Hugging Face: {done}")
 
 
 @app.command("check-release")

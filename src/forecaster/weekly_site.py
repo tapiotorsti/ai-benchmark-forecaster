@@ -1,8 +1,10 @@
-"""Viikkokatsausten (A42) staattiset sivut ja RSS-syötteet GitHub Pagesiin (haara gh-pages).
+"""Viikkokatsausten (A42) staattiset sivut ja RSS-syötteet.
 
 Dashboard ei voi jakaa syötettä, ja staattinen sivu aukeaa heti. Sivut rakennetaan kannan
 katsauksista joka kerta uudelleen, joten osoitteet pysyvät samoina. Haaraan tehdään tavallisia
-committeja työkansiossa data/weekly_site; pääkansion työpuuhun ei kosketa.
+committeja työkansiossa data/weekly_site; pääkansion työpuuhun ei kosketa. Samat tiedostot
+julkaistaan omassa osoitteessa SITE_URL (Hugging Face, hf_publish.py, A46) ja vanhassa osoitteessa
+OLD_SITE_URL (GitHub Pages), jota vanhat linkit ja RSS-tilaukset käyttävät.
 """
 
 from __future__ import annotations
@@ -21,8 +23,10 @@ from forecaster.db.repository import Repository
 from forecaster.ledger import git, open_worktree
 
 BRANCH = "gh-pages"
-SITE_URL = "https://tapiotorsti.github.io/ai-benchmark-forecaster"
-APP_URL = "https://ai-capability-forecast.streamlit.app"
+SITE_URL = "https://www.capabilityforecast.com"
+APP_URL = "https://app.capabilityforecast.com"
+# RSS:n tunnisteet pysyvät vanhassa osoitteessa: muutos näyttäisi vanhat viikot uusina
+OLD_SITE_URL = "https://tapiotorsti.github.io/ai-benchmark-forecaster"
 FOLDER = {"en": "", "fi": "fi/"}
 APP_LANG = {"en": "English", "fi": "Suomi"}
 
@@ -38,6 +42,10 @@ footer { margin-top: 2.5rem; border-top: 1px solid #8886; padding-top: 1rem; }
 
 def page_url(end, lang: str) -> str:
     return f"{SITE_URL}/{FOLDER[lang]}{end}.html"
+
+
+def guid(end, lang: str) -> str:
+    return f"{OLD_SITE_URL}/{FOLDER[lang]}{end}.html"
 
 
 def feed_url(lang: str) -> str:
@@ -111,7 +119,7 @@ def _feed(reviews: list[dict], lang: str) -> str:
         url = page_url(r["end"], lang)
         add(item, "title", wt.title(r, lang))
         add(item, "link", url)
-        add(item, "guid", url, isPermaLink="true")
+        add(item, "guid", guid(r["end"], lang), isPermaLink="true")
         day = datetime.combine(date.fromisoformat(str(r["end"])), time(12), UTC)
         add(item, "pubDate", format_datetime(day))
         add(item, "description", _content(r, lang))

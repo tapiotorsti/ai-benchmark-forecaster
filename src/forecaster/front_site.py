@@ -157,6 +157,7 @@ def shell(path: str, title: str, body: str, lang: str, description: str) -> str:
         f'<link rel="alternate" hreflang="{x}" href="{SITE_URL}/{FOLDER[x]}{e(tail)}">\n'
         for x in FOLDER
     )
+    canonical = e(folder + ("" if tail == "index.html" else tail))
     source = tr(
         lang,
         "Testitulokset: Epoch AI (CC BY 4.0), muokattu. Arviot, ennusteet ja hintakanta ovat "
@@ -171,6 +172,7 @@ def shell(path: str, title: str, body: str, lang: str, description: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(description)}">
+<link rel="canonical" href="{SITE_URL}/{canonical}">
 {alternates}<link rel="alternate" type="application/rss+xml" title="{NAME}" \
 href="{rel(path, folder + "feed.xml")}">
 <link rel="stylesheet" href="{root}style.css">

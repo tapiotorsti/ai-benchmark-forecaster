@@ -1,0 +1,178 @@
+"""Julkaisu Hugging Faceen: staattinen sivusto ja sovellus omina Space-tiloinaan (A46).
+
+- Staattinen sivusto (`capability-forecast`): samat tiedostot kuin haarassa gh-pages.
+- Sovellus (`capability-forecast-app`): Docker-tila, joka ajaa Streamlitiä. Tiedostot otetaan
+  julkaisuhaaran työkansiosta (data/public_site), jonka publish_public.py rakentaa ajettuaan
+  laatuportin (eston voi hyväksyä käsin). `publish-hf` tarkistaa portilla paikallisen kannan, ei
+  kansion sisältöä.
+
+Tunnukset tulevat komennosta `hf auth login`; niitä ei lueta eikä tallenneta täällä. Kirjasto
+huggingface_hub (pip install -e ".[publish]") tuodaan vasta lähetettäessä.
+"""
+
+from __future__ import annotations
+
+import shutil
+import tempfile
+from datetime import date
+from importlib.metadata import version
+from pathlib import Path
+
+from forecaster.config import Paths
+from forecaster.weekly_site import write_site
+
+SITE_SPACE = "capability-forecast"
+APP_SPACE = "capability-forecast-app"
+DOMAIN = "capabilityforecast.com"
+PORT = 8501
+# Kaikki, mitä sovellus tarvitsee. Muuta ei viedä.
+APP_PARTS = ("app", "src/forecaster", "config", "public/benchmark.duckdb",
+             ".streamlit/config.toml", "pyproject.toml", "LICENSE")  # fmt: skip
+CREDIT = (
+    "- Benchmark results: [Epoch AI](https://epoch.ai/data), "
+    "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified: scores were "
+    "normalised, and the capability estimates and forecasts were computed from them.\n"
+    "- Prices: this project's own collection, "
+    "[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).\n"
+    "- Code: MIT, https://github.com/tapiotorsti/ai-benchmark-forecaster\n"
+)
+
+SITE_README = f"""---
+title: AI Capability Forecast
+emoji: 📈
+colorFrom: blue
+colorTo: indigo
+sdk: static
+app_file: index.html
+header: mini
+short_description: AI model forecasts, scored in public
+---
+
+{CREDIT}"""
+
+APP_README = f"""---
+title: AI Capability Forecast – app
+emoji: 📊
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: {PORT}
+header: mini
+short_description: Compare AI models, prices and forecasts
+---
+
+{CREDIT}"""
+
+DOCKERFILE = f"""FROM python:3.12-slim
+RUN useradd -m -u 1000 user
+WORKDIR /home/user/app
+# Riippuvuudet omana kerroksenaan: viikoittainen datapäivitys ei asenna niitä uudelleen
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY --chown=user . .
+USER user
+ENV PYTHONUNBUFFERED=1 POLARS_MAX_THREADS=1
+EXPOSE {PORT}
+CMD ["streamlit", "run", "app/dashboard.py", "--server.port={PORT}", \
+"--server.address=0.0.0.0", "--server.headless=true", "--browser.gatherUsageStats=false"]
+"""
+
+# Välityspalvelimen takana Host-otsake voi poiketa selaimen osoitteesta, jolloin Streamlit
+# hylkäisi websocket-yhteyden omasta verkkotunnuksesta.
+SERVER_CONFIG = f"""
+[server]
+corsAllowedOrigins = ["https://app.{DOMAIN}"]
+"""
+
+
+def pinned(requirements: str) -> str:
+    """Lukitsee riippuvuudet tämän koneen versioihin, joilla testit on ajettu."""
+    rows = []
+    for row in requirements.splitlines():
+        name = row.split(">=")[0].strip()
+        if ">=" in row and not row.startswith(("#", "-")):
+            row = f"{name}=={version(name).split('+')[0]}"
+        if not row.startswith("#"):
+            rows.append(row)
+    return "\n".join(rows) + "\n"
+
+
+def build_app(source: Path, out: Path) -> None:
+    """Kokoaa sovelluksen tilan. source: julkaisuhaaran työkansio."""
+    for part in APP_PARTS:
+        src, target = source / part, out / part
+        if not src.exists():
+            raise FileNotFoundError(f"Julkaisukansiosta puuttuu {part}. Aja publish_public.py.")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if src.is_dir():
+            shutil.copytree(src, target, ignore=shutil.ignore_patterns("__pycache__"))
+        else:
+            shutil.copy2(src, target)
+    theme = out / ".streamlit" / "config.toml"
+    text = theme.read_text(encoding="utf-8")
+    if "[server]" in text:
+        raise ValueError("config.toml: [server] on jo määritelty; yhdistä se SERVER_CONFIGiin.")
+    requirements = (source / "requirements.txt").read_text(encoding="utf-8")
+    write_site(out, {
+        ".streamlit/config.toml": text + SERVER_CONFIG,
+        "requirements.txt": pinned(requirements),
+        "Dockerfile": DOCKERFILE,
+        "README.md": APP_README,
+    })  # fmt: skip
+
+
+def build_site(files: dict[str, str], out: Path) -> None:
+    """Kokoaa staattisen sivuston tilan. files: front_site.render()."""
+    # Yhdellä kutsulla: write_site poistaa mallisivut, joita sen saamassa luettelossa ei ole
+    pages = {k: v for k, v in files.items() if k != ".nojekyll"}
+    write_site(out, pages | {"README.md": SITE_README})
+
+
+def _api():
+    """HfApi, joka käyttää IPv4:ää ja yrittää katkennutta yhteyttä uudelleen.
+
+    Ajokoneen IPv6-yhteys Hugging Faceen katkesi 5 kertaa 12:sta (2026-12-29), IPv4 ei
+    kertaakaan 12:sta. Koskee rajapinnan kutsuja: suuret tiedostot lähettää hf_xet, joka ei käytä
+    tätä asiakasta. Koko vaiheen aikaraja on update.publish_hugging_facessa."""
+    import httpx2
+    from huggingface_hub import HfApi, set_client_factory
+
+    set_client_factory(
+        lambda: httpx2.Client(
+            transport=httpx2.HTTPTransport(local_address="0.0.0.0", retries=3),
+            follow_redirects=True,
+            timeout=120.0,
+        )
+    )
+    return HfApi()
+
+
+def _upload(api, owner: str, space: str, sdk: str, folder: Path, delete: list[str]) -> None:
+    repo = f"{owner}/{space}"
+    api.create_repo(repo, repo_type="space", space_sdk=sdk, exist_ok=True)
+    api.upload_folder(repo_id=repo, repo_type="space", folder_path=folder,
+                      delete_patterns=delete,
+                      commit_message=f"Publish ({date.today():%Y-%m-%d})")  # fmt: skip
+
+
+def publish(paths: Paths, *, site: bool = True, app: bool = True) -> str:
+    """Lähettää tilat. Kutsujan on ajettava laatuportti ensin. Palauttaa yhteenvedon."""
+    from forecaster.front_site import render
+
+    api = _api()
+    owner = api.whoami()["name"]
+    done = []
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        if site:
+            folder = Path(tmp) / "site"
+            build_site(render(paths), folder)
+            # Vanhentuneet mallisivut pois; viikkokatsausten osoitteet säilyvät aina
+            _upload(api, owner, SITE_SPACE, "static", folder,
+                    ["models/*.html", "fi/models/*.html"])  # fmt: skip
+            done.append(f"{owner}/{SITE_SPACE}")
+        if app:
+            folder = Path(tmp) / "app"
+            build_app(paths.data_dir.resolve() / "public_site", folder)
+            _upload(api, owner, APP_SPACE, "docker", folder, ["*"])
+            done.append(f"{owner}/{APP_SPACE}")
+    return ", ".join(done)

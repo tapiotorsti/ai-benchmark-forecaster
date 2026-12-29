@@ -71,7 +71,7 @@ def with_frontier(scores: pl.DataFrame) -> pl.DataFrame:
 CSV_SOURCE = (
     "Data: Epoch AI (https://epoch.ai/data), CC BY 4.0 "
     "(https://creativecommons.org/licenses/by/4.0/), modified. "
-    "Theta and forecasts computed by https://ai-capability-forecast.streamlit.app"
+    "Theta and forecasts computed by https://app.capabilityforecast.com"
 )
 
 

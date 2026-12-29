@@ -223,7 +223,10 @@ def test_site_has_valid_feeds_and_escaped_pages():
     assert "B &lt;1&gt; took the lead" in files["2026-12-21.html"]
     for lang, name in (("en", "feed.xml"), ("fi", "fi/feed.xml")):
         items = ET.fromstring(files[name].split("\n", 1)[1]).findall("channel/item")
-        links = [i.findtext("guid") for i in items]
+        guids = [i.findtext("guid") for i in items]
+        old = "https://tapiotorsti.github.io/ai-benchmark-forecaster/" + weekly_site.FOLDER[lang]
+        assert guids == [f"{old}{d}.html" for d in ("2026-12-21", "2026-12-14")]  # ei saa muuttua
+        links = [i.findtext("link") for i in items]
         assert links == [weekly_site.page_url(d, lang) for d in ("2026-12-21", "2026-12-14")]
         assert all(x.removeprefix(weekly_site.SITE_URL + "/") in files for x in links)
         assert items[0].findtext("pubDate") == "Mon, 21 Dec 2026 12:00:00 +0000"
