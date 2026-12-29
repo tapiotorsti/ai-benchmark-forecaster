@@ -338,6 +338,22 @@ def _reliability(d: SiteData, lang: str) -> str:
     return "<ul>" + "".join(f"<li>{x}</li>" for x in rows) + "</ul>"
 
 
+def _app_buttons(lang: str) -> str:
+    """Etusivun yläosan napit sovelluksen tärkeimpiin toimintoihin."""
+    items = [
+        ("switch", tr(lang, "Etsi halvempi malli", "Find a cheaper model")),
+        ("models", tr(lang, "Vertaa malleja", "Compare models")),
+        ("", tr(lang, "Tutki ennustetta", "Explore the forecast")),
+    ]
+    links = "".join(
+        f'<a class="button{" second" if i else ""}" href="{escape(app_url(page, lang))}">{t}</a>'
+        for i, (page, t) in enumerate(items)
+    )
+    note = tr(lang, "Avautuu sovelluksessa, jonka käynnistyminen voi kestää hetken.",
+              "Opens in the app, which may take a moment to start.")  # fmt: skip
+    return f'<div class="buttons">{links}</div>\n<p class="soft hint">{note}</p>'
+
+
 def front_page(d: SiteData, lang: str) -> str:
     path = f"{FOLDER[lang]}index.html"
     fc = d.forecast
@@ -411,6 +427,7 @@ def front_page(d: SiteData, lang: str) -> str:
     )  # fmt: skip
     parts = [
         f"<h1>{escape(title)}</h1>\n<p class='lead'>{escape(near)}{lead}</p>",
+        _app_buttons(lang),
         tiles,
         figure,
         f"<h2>{tr(lang, 'Parhaat mallit', 'Leading models')}</h2>",
@@ -456,20 +473,6 @@ def front_page(d: SiteData, lang: str) -> str:
              f'The forecasts are in a <a href="{LEDGER_URL}">public ledger</a>, and the results '
              f'are on the <a href="{escape(app_url("scorecard", lang))}">scorecard</a>. '
              "Forecasts made before 22 Dec 2026 were added to the ledger afterwards.")
-        + "</p>"
-    )  # fmt: skip
-    parts.append(
-        f"<h2>{tr(lang, 'Tee enemmän sovelluksessa', 'Do more in the app')}</h2>\n"
-        '<div class="buttons">'
-        f'<a class="button" href="{escape(app_url("switch", lang))}">'
-        + tr(lang, "Etsi halvempi malli", "Find a cheaper model")
-        + f'</a><a class="button second" href="{escape(app_url("models", lang))}">'
-        + tr(lang, "Vertaa malleja", "Compare models")
-        + f'</a><a class="button second" href="{escape(app_url("", lang))}">'
-        + tr(lang, "Tutki ennustetta", "Explore the forecast")
-        + '</a></div>\n<p class="soft">'
-        + tr(lang, "Sovellus voi olla lepotilassa, jolloin sen käynnistyminen kestää hetken.",
-             "The app may be asleep, in which case it takes a moment to start.")
         + "</p>"
     )  # fmt: skip
     return shell(path, f"{NAME} – {title}", "\n".join(parts), lang, f"{title}. {lead}")
