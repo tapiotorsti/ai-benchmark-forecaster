@@ -2,13 +2,13 @@
 <rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
   <channel>
     <title>AI Capability Forecast – weekly reviews</title>
-    <link>https://tapiotorsti.github.io/ai-benchmark-forecaster/</link>
+    <link>https://www.capabilityforecast.com/</link>
     <description>What changed in AI model capability and the forecast.</description>
     <language>en</language>
-    <atom:link href="https://tapiotorsti.github.io/ai-benchmark-forecaster/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://www.capabilityforecast.com/feed.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Weekly review, 29 Dec 2026</title>
-      <link>https://tapiotorsti.github.io/ai-benchmark-forecaster/2026-12-29.html</link>
+      <link>https://www.capabilityforecast.com/2026-12-29.html</link>
       <guid isPermaLink="true">https://tapiotorsti.github.io/ai-benchmark-forecaster/2026-12-29.html</guid>
       <pubDate>Tue, 29 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;p class="lead"&gt;GPT-Ada took the lead (6.44 ± 0.36 θ). The previous leader, GPT-6.3 Astra, is now at 6.13 ± 0.30 θ. The forecast for 29 Dec 2027 rose by 0.18 θ to 8.0 θ.&lt;/p&gt;
@@ -24,7 +24,7 @@
     </item>
     <item>
       <title>Weekly review, 21 Dec 2026</title>
-      <link>https://tapiotorsti.github.io/ai-benchmark-forecaster/2026-12-21.html</link>
+      <link>https://www.capabilityforecast.com/2026-12-21.html</link>
       <guid isPermaLink="true">https://tapiotorsti.github.io/ai-benchmark-forecaster/2026-12-21.html</guid>
       <pubDate>Mon, 21 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;p class="lead"&gt;GPT-6.3 Astra took the lead (6.11 ± 0.25 θ). The previous leader, Gemini 4 Neon, is now at 5.80 ± 0.23 θ. The forecast for 21 Dec 2027 rose by 0.18 θ to 7.8 θ.&lt;/p&gt;
@@ -40,7 +40,7 @@
     </item>
     <item>
       <title>Weekly review, 14 Dec 2026</title>
-      <link>https://tapiotorsti.github.io/ai-benchmark-forecaster/2026-12-14.html</link>
+      <link>https://www.capabilityforecast.com/2026-12-14.html</link>
       <guid isPermaLink="true">https://tapiotorsti.github.io/ai-benchmark-forecaster/2026-12-14.html</guid>
       <pubDate>Mon, 14 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;p class="lead"&gt;Gemini 4 Neon is still in the lead (5.78 ± 0.24 θ). The forecast for 14 Dec 2027 stayed practically the same (7.6 θ).&lt;/p&gt;
@@ -54,7 +54,7 @@
     </item>
     <item>
       <title>Weekly review, 7 Dec 2026</title>
-      <link>https://tapiotorsti.github.io/ai-benchmark-forecaster/2026-12-07.html</link>
+      <link>https://www.capabilityforecast.com/2026-12-07.html</link>
       <guid isPermaLink="true">https://tapiotorsti.github.io/ai-benchmark-forecaster/2026-12-07.html</guid>
       <pubDate>Mon, 07 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;p class="lead"&gt;Gemini 4 Neon is still in the lead (5.83 ± 0.27 θ). The forecast for 7 Dec 2027 stayed practically the same (7.6 θ).&lt;/p&gt;
@@ -70,7 +70,7 @@
     </item>
     <item>
       <title>Weekly review, 30 Nov 2026</title>
-      <link>https://tapiotorsti.github.io/ai-benchmark-forecaster/2026-11-30.html</link>
+      <link>https://www.capabilityforecast.com/2026-11-30.html</link>
       <guid isPermaLink="true">https://tapiotorsti.github.io/ai-benchmark-forecaster/2026-11-30.html</guid>
       <pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate>
       <description>&lt;p class="lead"&gt;Gemini 4 Neon is still in the lead (5.87 ± 0.27 θ). The forecast for 30 Nov 2027 stayed practically the same (7.6 θ).&lt;/p&gt;

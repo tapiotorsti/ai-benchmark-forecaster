@@ -2,13 +2,13 @@
 <rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
   <channel>
     <title>AI Capability Forecast – viikkokatsaukset</title>
-    <link>https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/</link>
+    <link>https://www.capabilityforecast.com/fi/</link>
     <description>Mikä muuttui tekoälymallien kyvykkyydessä ja ennusteessa.</description>
     <language>fi</language>
-    <atom:link href="https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://www.capabilityforecast.com/fi/feed.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Viikkokatsaus 29.12.2026</title>
-      <link>https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-12-29.html</link>
+      <link>https://www.capabilityforecast.com/fi/2026-12-29.html</link>
       <guid isPermaLink="true">https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-12-29.html</guid>
       <pubDate>Tue, 29 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;p class="lead"&gt;GPT-Ada nousi kärkeen (6.44 ± 0.36 θ). Edellinen kärki GPT-6.3 Astra on nyt 6.13 ± 0.30 θ. Ennuste päivälle 29.12.2027 nousi 0.18 θ tasolle 8.0 θ.&lt;/p&gt;
@@ -24,7 +24,7 @@
     </item>
     <item>
       <title>Viikkokatsaus 21.12.2026</title>
-      <link>https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-12-21.html</link>
+      <link>https://www.capabilityforecast.com/fi/2026-12-21.html</link>
       <guid isPermaLink="true">https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-12-21.html</guid>
       <pubDate>Mon, 21 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;p class="lead"&gt;GPT-6.3 Astra nousi kärkeen (6.11 ± 0.25 θ). Edellinen kärki Gemini 4 Neon on nyt 5.80 ± 0.23 θ. Ennuste päivälle 21.12.2027 nousi 0.18 θ tasolle 7.8 θ.&lt;/p&gt;
@@ -40,7 +40,7 @@
     </item>
     <item>
       <title>Viikkokatsaus 14.12.2026</title>
-      <link>https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-12-14.html</link>
+      <link>https://www.capabilityforecast.com/fi/2026-12-14.html</link>
       <guid isPermaLink="true">https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-12-14.html</guid>
       <pubDate>Mon, 14 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;p class="lead"&gt;Gemini 4 Neon on edelleen kärjessä (5.78 ± 0.24 θ). Ennuste päivälle 14.12.2027 pysyi käytännössä ennallaan (7.6 θ).&lt;/p&gt;
@@ -54,7 +54,7 @@
     </item>
     <item>
       <title>Viikkokatsaus 7.12.2026</title>
-      <link>https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-12-07.html</link>
+      <link>https://www.capabilityforecast.com/fi/2026-12-07.html</link>
       <guid isPermaLink="true">https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-12-07.html</guid>
       <pubDate>Mon, 07 Dec 2026 12:00:00 +0000</pubDate>
       <description>&lt;p class="lead"&gt;Gemini 4 Neon on edelleen kärjessä (5.83 ± 0.27 θ). Ennuste päivälle 7.12.2027 pysyi käytännössä ennallaan (7.6 θ).&lt;/p&gt;
@@ -70,7 +70,7 @@
     </item>
     <item>
       <title>Viikkokatsaus 30.11.2026</title>
-      <link>https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-11-30.html</link>
+      <link>https://www.capabilityforecast.com/fi/2026-11-30.html</link>
       <guid isPermaLink="true">https://tapiotorsti.github.io/ai-benchmark-forecaster/fi/2026-11-30.html</guid>
       <pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate>
       <description>&lt;p class="lead"&gt;Gemini 4 Neon on edelleen kärjessä (5.87 ± 0.27 θ). Ennuste päivälle 30.11.2027 pysyi käytännössä ennallaan (7.6 θ).&lt;/p&gt;
