@@ -22,7 +22,7 @@ gap_checks:
     max_ratio: 6
     checked: 2026-12-18
     source: https://openrouter.ai/z-ai/glm-5.3/providers
-    note: "Useita kirjattuja isäntiä halvempia tarjoajia; DeepInfran alennushinta (ks. deepinfra.yaml)"
+    note: "Useita kirjattuja isäntiä halvempia tarjoajia; DeepInfran aiempi alennushinta on kirjattu hinnaksi 2026-12-29 (ks. deepinfra.yaml)"
   - model_id: qwen4-35b-a3b
     max_ratio: 4
     checked: 2026-12-18
@@ -44,6 +44,18 @@ gap_checks:
     source: https://openrouter.ai/deepseek/deepseek-v4.1-flash/providers
     note: "Kirjattuja isäntiä halvempi tarjoaja"
 mismatch_checks:
+  - model_id: glm-5-2
+    valid_from: 2026-12-29
+    own_lower: true
+    checked: 2026-12-29
+    source: https://deepinfra.com/pricing
+    note: "Oma hinta on luettu DeepInfran sivulta samana päivänä"
+  - model_id: mimo-v2-6-pro
+    valid_from: 2026-12-29
+    own_lower: true
+    checked: 2026-12-29
+    source: https://deepinfra.com/XiaomiMiMo/MiMo-V2.6-Pro
+    note: "Oma hinta on luettu DeepInfran sivulta samana päivänä"
   - model_id: mistral-large
     valid_from: 2024-02-26
     own_lower: false

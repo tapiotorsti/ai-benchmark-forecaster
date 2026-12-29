@@ -10,7 +10,7 @@ prices:
     host: Together AI
     source: https://docs.together.ai/docs/serverless-models
     status: verified
-    checked: 2026-12-10
+    checked: 2026-12-30
     note: "zai-org/GLM-5.3-Flash, perushinta (ei US-only-tasoa); alkupäivä = havaintopäivä"
   - model_id: inkling-2-small
     input: 0.3
@@ -19,7 +19,7 @@ prices:
     host: Together AI
     source: https://www.together.ai/pricing
     status: verified
-    checked: 2026-12-11
+    checked: 2026-12-30
     note: "Inkling 2 Small; alkupäivä = havaintopäivä"
   - model_id: deepseek-v4-1-flash-1017
     input: 0.3
@@ -28,7 +28,7 @@ prices:
     host: Together AI
     source: https://www.together.ai/pricing
     status: verified
-    checked: 2026-12-29
+    checked: 2026-12-30
     note: "DeepSeek V4.1 Flash 1017 (ei Fast- eikä US geo-pinned -tasoa); alkupäivä = havaintopäivä"
   - model_id: deepseek-v4-1-flash-1214
     input: 0.24
@@ -37,7 +37,7 @@ prices:
     host: Together AI
     source: https://docs.together.ai/docs/serverless-models
     status: verified
-    checked: 2026-12-29
+    checked: 2026-12-30
     note: "deepseek-ai/DeepSeek-V4.1-Flash-1214, perushinta (ei Fast-, Spot- eikä US-only-tasoa); sama hinnastosivulla; alkupäivä = havaintopäivä"
   - model_id: gpt-oss-20b
     input: 0.05
@@ -47,8 +47,9 @@ prices:
     source: https://www.together.ai/pricing
     archive: http://web.archive.org/web/20250816045157/https://www.together.ai/pricing
     status: verified
-    checked: 2026-12-17
-    note: "gpt-oss-20B; luettu arkistosivun kuvakaappauksesta"
+    checked: 2026-12-29
+    ended: 2026-12-29
+    note: "gpt-oss-20B; luettu arkistosivun kuvakaappauksesta; ei enää hinnaston eikä dokumentaation serverless-malleissa, vain hienosäätöhinta; päättymispäivä = havaintopäivä"
   - model_id: tencent-hy4
     input: 0.834
     output: 2.501
@@ -56,7 +57,7 @@ prices:
     host: Together AI
     source: https://docs.together.ai/docs/serverless-models
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Hy4 (mallisivulla pyöristettynä 0.83/2.50); alkupäivä = havaintopäivä"
   - model_id: glm-5-2
     input: 1.40
@@ -65,7 +66,7 @@ prices:
     host: Together AI
     source: https://docs.together.ai/docs/serverless-models
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "zai-org/GLM-5.2 (MIT); alkupäivä = havaintopäivä"
   - model_id: glm-5-3
     input: 1.26
@@ -74,7 +75,7 @@ prices:
     host: Together AI
     source: https://docs.together.ai/docs/serverless-models
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "zai-org/GLM-5.3, perushinta (ei US-only-tasoa); alkupäivä = havaintopäivä"
   - model_id: muse-spark-open
     input: 1.25
@@ -83,7 +84,7 @@ prices:
     host: Together AI
     source: https://docs.together.ai/docs/serverless-models
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "meta-models/Muse-Spark-Open-816B-A42B (avoimet painot, pääsypyyntö; Muse Model License); alkupäivä = havaintopäivä"
   - model_id: kimi-k3
     input: 3.00
@@ -92,7 +93,7 @@ prices:
     host: Together AI
     source: https://docs.together.ai/docs/serverless-models
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "moonshotai/Kimi-K3, perushinta (ei US-only-tasoa); alkupäivä = havaintopäivä"
   - model_id: kimi-k3-1-pro
     input: 2.00
@@ -101,7 +102,7 @@ prices:
     host: Together AI
     source: https://docs.together.ai/docs/serverless-models
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "moonshotai/Kimi-K3.1-Pro (avoimet painot Hugging Facessa), perushinta (ei US-only-tasoa); alkupäivä = havaintopäivä"
   - model_id: deepseek-v4-1-flash
     input: 0.30
@@ -110,5 +111,5 @@ prices:
     host: Together AI
     source: https://docs.together.ai/docs/serverless-models
     status: verified
-    checked: 2026-12-29
+    checked: 2026-12-30
     note: "deepseek-ai/DeepSeek-V4.1-Flash (alkuperäinen versio), perushinta (ei US-only-tasoa); alkupäivä = havaintopäivä"

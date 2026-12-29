@@ -710,6 +710,42 @@ def publish_hf(
     typer.echo(f"Hugging Face: {done}")
 
 
+@app.command("check-prices")
+def check_prices(
+    write: Annotated[
+        bool, typer.Option("--write", help="Päivitä ennallaan olevien rivien checked-päivä")
+    ] = False,
+    root: RootOption = None,
+) -> None:
+    """Vertaa oman hintakannan voimassa olevia hintoja tarjoajien hinnastosivuihin (A47).
+
+    Hintoja ei muuteta: muutokset, kadonneet hinnat ja käsin tarkistettavat rivit listataan
+    linkkeineen. Kesto noin puoli minuuttia.
+    """
+    from datetime import date
+
+    from forecaster import price_check as pc
+
+    paths, today = get_paths(root), date.today()
+    results = pc.run(paths, today)
+    for status, heading, color in (
+        (pc.CHANGED, "MUUTTUNUT", typer.colors.RED),
+        (pc.GONE, "HINTA POISTUNUT SIVULTA", typer.colors.YELLOW),
+        (pc.MANUAL, "TARKISTA KÄSIN", typer.colors.YELLOW),
+    ):
+        found = [r for r in results if r.status == status]
+        if not found:
+            continue
+        typer.secho(f"\n{heading} ({len(found)})", fg=color, bold=True)
+        for r in sorted(found, key=lambda r: (r.row.seller, r.row.price.model_id)):
+            typer.echo(f"  {r.row.price.model_id} ({r.row.seller}): {r.detail}\n    {r.url}")
+    n_ok = sum(r.status == pc.OK for r in results)
+    typer.secho(f"\nEnnallaan {n_ok}/{len(results)}", fg=typer.colors.GREEN)
+    if write:
+        n = pc.update_checked(paths.config_dir / "vendor_prices", results, today)
+        typer.echo(f"Tarkistuspäivä päivitetty {n} riville. Katso muutokset: git diff")
+
+
 @app.command("check-release")
 def check_release(root: RootOption = None) -> None:
     """Laatuportti: vertaa kantaa viimeksi julkaistuun (haara public-data).

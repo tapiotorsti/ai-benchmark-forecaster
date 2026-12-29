@@ -292,7 +292,9 @@ class VendorPrice(_Strict):
     archive: str | None = Field(default=None, pattern=r"^https?://")  # esim. Wayback-tilannekuva
     host: str | None = None  # isännän nimi; None = valmistajan oma rajapinta
     status: Literal["verified", "unverified"] = "unverified"
-    checked: date | None = None  # milloin luku luettiin lähteestä
+    # Milloin luku luettiin lähteestä tai saman tarjoajan elävästä hinnastosta (check-prices);
+    # päättyneellä rivillä (ended) milloin päättyminen todettiin
+    checked: date | None = None
     # Tämä tarjoaja ei enää myy mallia tästä päivästä alkaen (muut voivat myydä). Mallin
     # poistuminen kaikilta tarjoajilta kirjataan retirements-listaan.
     ended: date | None = None
@@ -377,6 +379,55 @@ class VendorPricesFile(_Strict):
     gap_checks: list[VendorGapCheck] = Field(default_factory=list)
     mismatch_checks: list[VendorMismatchCheck] = Field(default_factory=list)
     host_checks: list[VendorHostCheck] = Field(default_factory=list)
+
+
+class PricePage(_Strict):
+    """Hinnastosivu, jolta check-prices lukee hinnat. Kentät: ks. config/price_pages.yaml."""
+
+    table: str | None = Field(default=None, pattern=r"^https://")
+    model: str | None = Field(default=None, pattern=r"^(source$|https://.*\{name\})")
+    cached_first: bool = False
+    window: int | None = Field(default=None, gt=0)
+    gone_text: str | None = None
+
+    @model_validator(mode="after")
+    def _one_kind(self) -> PricePage:
+        if (self.table is None) == (self.model is None):
+            raise ValueError("Hinnastosivu: anna joko table tai model")
+        return self
+
+
+class PricePageModel(_Strict):
+    """Mallikohtainen poikkeus hinnastosivun lukemiseen."""
+
+    model_id: str = Field(min_length=1)
+    host: str | None = None
+    name: str | None = None
+    url: str | None = Field(default=None, pattern=r"^https://")
+    text: list[str] = Field(default_factory=list)
+    promo: bool = False
+    manual: str | None = None  # syy, miksi hinta tarkistetaan käsin
+
+    @model_validator(mode="after")
+    def _url_needs_text(self) -> PricePageModel:
+        if (self.url is None) != (not self.text):
+            raise ValueError(f"{self.model_id}: url ja text annetaan yhdessä")
+        if not (self.name or self.url or self.manual):
+            raise ValueError(f"{self.model_id}: anna name, url + text tai manual")
+        return self
+
+
+class PricePagesFile(_Strict):
+    pages: dict[str, list[PricePage]] = Field(default_factory=dict)
+    models: list[PricePageModel] = Field(default_factory=list)
+
+
+def load_price_pages(paths: Paths | None = None) -> PricePagesFile:
+    paths = paths or get_paths()
+    path = paths.config_dir / "price_pages.yaml"
+    if not path.is_file():
+        return PricePagesFile()
+    return PricePagesFile.model_validate(_read_yaml(path))
 
 
 def load_vendor_prices(paths: Paths | None = None) -> list[VendorPricesFile]:

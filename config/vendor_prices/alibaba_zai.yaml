@@ -9,7 +9,7 @@ prices:
     valid_from: 2026-12-10
     source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
     status: verified
-    checked: 2026-12-10
+    checked: 2026-12-30
     note: "Alibaba Cloud Model Studio, kansainvälinen (Singapore), taso 0 < tokenit <= 32K; alkupäivä = havaintopäivä"
   - model_id: glm-5-3-flash
     input: 0.15
@@ -17,7 +17,7 @@ prices:
     valid_from: 2026-12-10
     source: https://docs.z.ai/guides/overview/pricing
     status: verified
-    checked: 2026-12-10
+    checked: 2026-12-30
     note: "Alkupäivä = havaintopäivä"
   # Julkaisukampanja Internet Archiven tilannekuvasta (luettu arkistosivun kuvakaappauksesta)
   - model_id: glm-5-3-flash
@@ -44,7 +44,7 @@ prices:
     valid_from: 2026-12-18
     source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Alibaba Cloud Model Studio, kansainvälinen (Singapore), taso 0 < tokenit <= 1M; alkupäivä = havaintopäivä"
   - model_id: qwen4-35b-a3b
     input: 0.06
@@ -52,7 +52,7 @@ prices:
     valid_from: 2026-12-18
     source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Kansainvälinen (Singapore), taso 0 < tokenit <= 1M, otsikon 'Qwen-Open Source Edition' alla; avoimet painot (Hugging Face Qwen/Qwen4-35B-A3B, Apache 2.0); alkupäivä = havaintopäivä"
   - model_id: glm-5-4
     input: 1.4
@@ -60,7 +60,7 @@ prices:
     valid_from: 2026-12-18
     source: https://docs.z.ai/guides/overview/pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "glm-5.4 (ei avoimia painoja Hugging Facessa 2026-12-18); alkupäivä = havaintopäivä"
   - model_id: glm-5-2
     input: 1.4
@@ -68,7 +68,7 @@ prices:
     valid_from: 2026-12-18
     source: https://docs.z.ai/guides/overview/pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "GLM-5.2 (avoimet painot, MIT); alkupäivä = havaintopäivä"
   - model_id: glm-5-3
     input: 1.4
@@ -76,7 +76,7 @@ prices:
     valid_from: 2026-12-18
     source: https://docs.z.ai/guides/overview/pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "GLM-5.3 (avoimet painot, oma lisenssi glm-5.3); alkupäivä = havaintopäivä"
   - model_id: qwen-3-8-max
     input: 2
@@ -84,7 +84,7 @@ prices:
     valid_from: 2026-12-18
     source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "qwen3.8-max, kansainvälinen (Singapore), taso 0 < tokenit <= 1M, sama hinta thinking- ja non-thinking-tilassa; alkupäivä = havaintopäivä"
   - model_id: qwen3-8-max-0902
     input: 2
@@ -92,7 +92,7 @@ prices:
     valid_from: 2026-12-18
     source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "qwen3.8-max-0902, kansainvälinen (Singapore), taso 0 < tokenit <= 1M; alkupäivä = havaintopäivä"
   - model_id: qwen3-7-plus
     input: 0.4
@@ -100,5 +100,5 @@ prices:
     valid_from: 2026-12-18
     source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "qwen3.7-plus, kansainvälinen (Singapore), taso 0 < tokenit <= 256K; 'limited-time 20% discount' ilman päättymispäivää vain tässä huomautuksessa; alkupäivä = havaintopäivä"

@@ -9,7 +9,7 @@ prices:
     valid_from: 2026-12-18
     source: https://thinkingmachines.ai/tinker/pricing/
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Tinker Serving (Beta), thinkingmachines/Inkling-2-Mini; alkupäivä = havaintopäivä"
 # Inkling-Small on avoimen painon malli (Epochin metatiedot), joten sille kirjataan hinta vasta,
 # kun isäntähinta (DeepInfra, Together AI, Fireworks AI, Alibaba Cloud) löytyy tai on kuitattu, ettei

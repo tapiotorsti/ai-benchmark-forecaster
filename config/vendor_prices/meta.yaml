@@ -9,7 +9,7 @@ prices:
     valid_from: 2026-12-18
     source: https://dev.meta.ai/models/muse-ember-1-0
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "muse-ember-1.0, taso < 200k konteksti; alkupäivä = havaintopäivä"
   - model_id: muse-ember-1-1
     input: 0.07
@@ -17,7 +17,7 @@ prices:
     valid_from: 2026-12-16
     source: https://dev.meta.ai/resources/blog/build-with-muse-ember-1-1
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "'Regular pricing ... $0.07 for input, $0.35 for output'. Esittelyhinta $0 2026-12-08–15 jätetty kirjaamatta (nollahinta), joten oma hinta alkaa normaalihinnasta"
   - model_id: muse-spark-1-2
     input: 1.25
@@ -26,7 +26,7 @@ prices:
     source: https://dev.meta.ai/models/muse-spark-1-2
     archive: http://web.archive.org/web/20261009/https://dev.meta.ai/models/muse-spark-1-2
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "muse-spark-1.2 ('Not used to improve our products') $1.25 / $4.25 tallenteessa 2026-10-09 ja 2026-12-18; muse-spark-1.2-contributor 0.10/0.20 käyttää dataa tuotekehitykseen, joten ei vakiotaso. Alkupäivä = tilannekuvan päiväys (julkaisu 2026-08-05). Luettu arkistosivun kuvakaappauksesta"
   - model_id: muse-spark-1-3
     input: 1.25
@@ -35,7 +35,7 @@ prices:
     source: https://dev.meta.ai/models/muse-spark
     archive: http://web.archive.org/web/20261009/https://dev.meta.ai/models/muse-spark-1-2
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "muse-spark-1.3 ('Not used to improve our products') $1.25 / $4.25 Muse Spark 1.2 -sivun taulukossa 2026-10-09 ja mallisivulla 2026-12-18; contributor-taso 0.10/0.20 ei vakiotaso. Alkupäivä = tilannekuvan päiväys (julkaisu 2026-09-02). Luettu arkistosivun kuvakaappauksesta"
   - model_id: muse-wonder
     input: 4.00
@@ -44,7 +44,7 @@ prices:
     source: https://dev.meta.ai/models/muse-wonder
     archive: http://web.archive.org/web/20261014/https://dev.meta.ai/models/muse-wonder
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "muse-wonder-1.0 (Model API) $4.00 / $20.00 tallenteessa 2026-10-14 (julkaisu 2026-10-12) ja 2026-12-18. Luettu arkistosivun kuvakaappauksesta"
   - model_id: muse-spark-1-1
     input: 1.25
@@ -52,5 +52,5 @@ prices:
     valid_from: 2026-12-23
     source: https://dev.meta.ai/docs/pricing
     status: verified
-    checked: 2026-12-23
+    checked: 2026-12-30
     note: "muse-spark-1.1, Standard mode (per 1M tokens): Input $1.25, Output $4.25; alkupäivä = havaintopäivä"

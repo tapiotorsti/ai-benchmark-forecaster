@@ -9,21 +9,21 @@ prices:
     launch: true
     source: https://www.anthropic.com/news/claude-fable-5-mythos-5
     status: verified
-    checked: 2026-12-10
+    checked: 2026-12-30
   - model_id: claude-opus-5
     input: 5
     output: 25
     launch: true
     source: https://www.anthropic.com/news/claude-opus-5
     status: verified
-    checked: 2026-12-10
+    checked: 2026-12-30
   - model_id: claude-sonnet-5-5
     input: 2
     output: 10
     launch: true
     source: https://www.anthropic.com/news/claude-sonnet-5-5
     status: verified
-    checked: 2026-12-11
+    checked: 2026-12-30
     note: "'priced the same as Sonnet 5 at $2 per million input tokens and $10 per million output tokens'"
   - model_id: claude-3-haiku
     input: 0.25
@@ -38,7 +38,7 @@ prices:
     launch: true
     source: https://www.anthropic.com/claude-fable-and-mythos-5-2
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "'$8 per million input tokens and $40 per million output tokens'; sama API-hinnastossa (platform.claude.com)"
   - model_id: claude-fable-5-2-claude-mythos-5-2
     input: 8
@@ -46,7 +46,7 @@ prices:
     launch: true
     source: https://www.anthropic.com/claude-fable-and-mythos-5-2
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Epochin yhdistetty rivi (Fable 5.2 ja Mythos 5.2); molemmat 8/40 API-hinnastossa (platform.claude.com), Mythos 5.2 rajoitetusti saatavilla"
   - model_id: claude-opus-5-5
     input: 4
@@ -54,7 +54,7 @@ prices:
     launch: true
     source: https://www.anthropic.com/news/claude-opus-5-5
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Tiedote 2026-09-22: 'Input and output tokens are $4 and $20 per million'; sama API-hinnastossa 2026-12-18"
   - model_id: claude-haiku-5-5
     input: 0.10
@@ -62,7 +62,7 @@ prices:
     launch: true
     source: https://www.anthropic.com/news/claude-haiku-5-5
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Tiedote 2026-10-07, hintataulukko: prompts up to 100k 0.10/0.50 (yli 100k: 0.50/2.50); sama API-hinnastossa 2026-12-18"
   - model_id: claude-fable-5-1
     input: 10
@@ -71,7 +71,7 @@ prices:
     source: https://platform.claude.com/docs/en/about-claude/pricing
     archive: http://web.archive.org/web/20260904/https://platform.claude.com/docs/en/about-claude/pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Hinnasto 2026-09-04 (julkaisu 2026-09-01): Claude Fable 5.1 '$10 / MTok' base input, '$50 / MTok' output; sama 2026-12-18. Luettu arkistosivun kuvakaappauksesta"
   - model_id: claude-sonnet-5
     input: 2
@@ -79,7 +79,7 @@ prices:
     launch: true
     source: https://platform.claude.com/docs/en/about-claude/pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Alaviite: 2/10 oli esittelyhinta 31.8.2026 asti ja 'is now the standard price'; suunniteltu nosto 3/15 1.9.2026 'will not occur', joten hinta on ollut 2/10 julkaisusta asti"
   - model_id: claude-opus-5-6
     input: 4
@@ -87,7 +87,7 @@ prices:
     launch: true
     source: https://platform.claude.com/docs/en/about-claude/pricing
     status: verified
-    checked: 2026-12-23
+    checked: 2026-12-30
     note: "Hinnasto: Claude Opus 5.6 '$4 / MTok' base input, '$20 / MTok' output, 1M konteksti samaan hintaan. Tiedote 2026-12-21: 'available at the same price' kuin Opus 5.5"
   - model_id: claude-sonnet-5-6
     input: 2
@@ -95,7 +95,7 @@ prices:
     launch: true
     source: https://platform.claude.com/docs/en/about-claude/pricing
     status: verified
-    checked: 2026-12-23
+    checked: 2026-12-30
     note: "Hinnasto: Claude Sonnet 5.6 '$2 / MTok' base input, '$10 / MTok' output, 1M konteksti samaan hintaan; julkaistu 2026-12-21, joten hinta on julkaisuhinta"
   - model_id: claude-opus-4-8
     input: 5
@@ -103,7 +103,7 @@ prices:
     valid_from: 2026-12-23
     source: https://platform.claude.com/docs/en/about-claude/pricing
     status: verified
-    checked: 2026-12-23
+    checked: 2026-12-30
     note: "Hinnasto: Claude Opus 4.8 '$5 / MTok' base input, '$25 / MTok' output; alkupäivä = havaintopäivä"
 retirements:
   - model_id: claude-3-haiku

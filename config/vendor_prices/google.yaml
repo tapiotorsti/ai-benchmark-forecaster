@@ -25,7 +25,7 @@ prices:
     launch: true
     source: https://blog.google/technology/developers/build-with-gemini-3-flash/
     status: verified
-    checked: 2026-12-10
+    checked: 2026-12-30
     note: "Teksti-input; audio $1"
   - model_id: gemini-2-0-flash-feb-2025
     input: 0.10
@@ -42,7 +42,7 @@ prices:
     valid_from: 2026-12-18
     source: https://aistudio.google.com/docs/pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Paid Tier, Standard; julkaisutiedotetta ei löytynyt; alkupäivä = havaintopäivä"
   - model_id: gemini-4-hydrogen
     input: 1.50
@@ -50,7 +50,7 @@ prices:
     valid_from: 2026-12-18
     source: https://aistudio.google.com/docs/pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Paid Tier, Standard; julkaisutiedotetta ei löytynyt; alkupäivä = havaintopäivä"
   - model_id: gemini-4-neon
     input: 3.00
@@ -58,7 +58,7 @@ prices:
     valid_from: 2026-12-18
     source: https://aistudio.google.com/docs/pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Paid Tier, Standard; julkaisutiedotetta ei löytynyt; alkupäivä = havaintopäivä"
   - model_id: gemini-3-8-flash
     input: 0.75
@@ -66,7 +66,7 @@ prices:
     valid_from: 2026-12-18
     source: https://aistudio.google.com/docs/pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Paid Tier, Standard: '$0.75 through December 31, 2026'; alkupäivä = havaintopäivä"
   - model_id: gemini-3-8-flash
     input: 1.50
@@ -82,7 +82,7 @@ prices:
     valid_from: 2026-12-18
     source: https://aistudio.google.com/docs/pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Paid Tier, Standard: '$0.75 through December 31, 2026'; alkupäivä = havaintopäivä"
   - model_id: gemini-3-6-flash
     input: 1.50
@@ -98,7 +98,7 @@ prices:
     valid_from: 2026-12-18
     source: https://aistudio.google.com/docs/pricing
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "Paid Tier, Standard, tekstisyöte; alkupäivä = havaintopäivä"
 retirements:
   - model_id: gemini-1-5-flash-sep-2024

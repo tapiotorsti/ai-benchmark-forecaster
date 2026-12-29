@@ -1,0 +1,125 @@
+# Hinnastosivut, joilta `forecaster check-prices` tarkistaa oman hintakannan (config/vendor_prices).
+# Julkaisutiedotteet eivät muutu, joten hintaa verrataan aina elävään hinnastoon.
+#
+# pages: tarjoaja (rivin isäntä tai tiedoston provider) → sivut kokeilujärjestyksessä.
+#   table  = monta mallia samalla sivulla; hinnan on oltava mallin nimen jälkeen
+#   model  = yhden mallin sivu; {name} = mallin nimi, source = rivin oma lähdesivu
+#   cached_first = sivu näyttää välimuistihinnan ennen syötehintaa
+#   window = montako merkkiä nimen jälkeen hintaa etsitään
+#   gone_text = teksti, joka kertoo, ettei mallia myydä enää tokenihinnalla
+# models: poikkeukset, avain model_id + host (valmistajan omalla hinnalla host puuttuu)
+#   name = nimi sivulla, kun se ei vastaa tunnistetta
+#   url + text = sivu ja tekstinpätkät, joiden kaikkien on löydyttävä (muu taulukkorakenne).
+#     Rivin hintojen on oltava teksteissä, paitsi kun promo: true (kampanja ilman
+#     päättymispäivää: sivu näyttää alennetun hinnan, kantaan on kirjattu listahinta).
+pages:
+  "Alibaba Cloud":
+    - table: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+  "Alibaba, Z.ai":
+    - table: https://docs.z.ai/guides/overview/pricing
+    - table: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+  "Anthropic":
+    - table: https://platform.claude.com/docs/en/about-claude/pricing
+  "DeepInfra":
+    - table: https://deepinfra.com/pricing
+    - model: source
+  "Fireworks AI":
+    - table: https://fireworks.ai/pricing
+    - model: source
+      gone_text: "Serverless Not Supported"
+  "Google":
+    - table: https://aistudio.google.com/docs/pricing
+      window: 1500
+  "Meta":
+    - table: https://dev.meta.ai/docs/pricing
+      cached_first: true
+  "MiniMax":
+    - table: https://platform.minimax.io/docs/guides/pricing
+  "Mistral AI":
+    - table: https://docs.mistral.ai/inference/pricing
+  "OpenAI":
+    - model: "https://developers.openai.com/api/docs/models/{name}"
+  "Thinking Machines":
+    - table: https://thinkingmachines.ai/tinker/pricing/
+  "Together AI":
+    - table: https://www.together.ai/pricing
+    - table: https://docs.together.ai/docs/serverless-models
+  "xAI":
+    - model: "https://docs.grok.com/docs/models/{name}"
+models:
+  - model_id: claude-fable-5-2-claude-mythos-5-2
+    name: Fable 5.2
+  - model_id: mistral-5-flash-preview
+    name: Mistral 5 Flash
+  - model_id: mistral-5-nano-preview
+    name: Mistral 5 Nano
+  - model_id: nemotron-3-ultra
+    host: DeepInfra
+    name: Nemotron-3-Ultra-550B-A55B
+  - model_id: mistral-small-3
+    host: DeepInfra
+    url: https://deepinfra.com/mistralai/Mistral-Small-24B-Instruct-2501
+    text: ["Mistral-Small-24B-Instruct-2501 $0.05 in $0.08 out"]
+  - model_id: mimo-v2-6-flash
+    host: DeepInfra
+    url: https://deepinfra.com/XiaomiMiMo/MiMo-V2.6-Flash
+    text: ["MiMo-V2.6-Flash $0.14 in $0.28 out"]
+  - model_id: deepseek-v4-1-flash-1214
+    url: https://api-docs.deepseek.com/quick_start/pricing
+    text: &deepseek
+      - "MODEL VERSION DeepSeek-V4.1-Flash-1214 DeepSeek-V4-Pro-0813"
+      - "(CACHE MISS) OFF-PEAK $0.15 $0.66 PEAK $0.3 $1.32"
+      - "1M OUTPUT TOKENS OFF-PEAK $0.6 $1.98 PEAK $1.2 $3.96"
+  - model_id: deepseek-v4-pro-0813
+    url: https://api-docs.deepseek.com/quick_start/pricing
+    text: *deepseek
+  - model_id: muse-spark-1-3
+    url: https://dev.meta.ai/docs/pricing
+    text: &spark
+      - "Models: muse-spark-1.3 , muse-spark-1.2 , and muse-spark-1.1 , in Standard mode. Usage Standard mode (per 1M tokens) Cached input $0.15 Input $1.25 Output $4.25"
+  - model_id: muse-spark-1-2
+    url: https://dev.meta.ai/docs/pricing
+    text: *spark
+  - model_id: muse-ember
+    url: https://dev.meta.ai/docs/pricing
+    text: ["Up to 200K input tokens (per 1M tokens) Over 200K input tokens (per 1M tokens) Cached input $0.004 $0.012 Input $0.10 $0.30 Output $0.50 $1.50"]
+  # Sivu näyttää ensin toisen alueen, hintatason tai ilmaisversion
+  - model_id: kimi-k2-7-code
+    host: Alibaba Cloud
+    url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    text: ["kimi-k2.7-code International $0.95 $4 "]
+  - model_id: kimi-k3
+    host: Alibaba Cloud
+    url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    text: ["kimi-k3 International $3 $15 "]
+  - model_id: kimi-k3-1-pro
+    host: Alibaba Cloud
+    url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    text: ["kimi-k3.1-pro International $2 Cache hit input: $0.2 $10 "]
+  - model_id: deepseek-v4-pro-0813
+    host: Alibaba Cloud
+    url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+    text: ["deepseek-v4-pro-0813 Context cache enjoys discounts International Peak $1.32 Off-peak $0.66 Peak $3.96 Off-peak $1.98 "]
+  - model_id: deepseek-v4-1-flash-1214
+    host: Fireworks AI
+    url: https://fireworks.ai/pricing
+    text: ["DeepSeek V4.1 Flash 1214 Standard $0.15 $0.003 $0.60 "]
+  - model_id: inkling-2-mini
+    url: https://thinkingmachines.ai/tinker/pricing/
+    text: ["Inkling 2 Mini 256K 256K $0.15 $0.015 $0.50 "]
+  - model_id: tencent-hy4
+    host: Together AI
+    url: https://docs.together.ai/docs/serverless-models
+    text: ["tencent/Hy4 1048576 $0.834 $0.042 $2.501 "]
+  # Alennus ilman päättymispäivää; rivi palaa tarkistettavaksi, kun merkintä poistuu
+  - model_id: qwen4-35b-a3b
+    host: DeepInfra
+    url: https://deepinfra.com/Qwen/Qwen4-35B-A3B
+    text: ["$0.06 in $0.36 out", "20% off"]
+    promo: true
+  - model_id: amazon-ergo
+    manual: "robots.txt ei vastaa, joten sivua ei haeta"
+  - model_id: kimi-k3
+    manual: "hinnat näkyvät vain selaimessa: https://platform.kimi.ai/docs/pricing/chat-k3"
+  - model_id: kimi-k3-1-pro
+    manual: "hinnat näkyvät vain selaimessa"

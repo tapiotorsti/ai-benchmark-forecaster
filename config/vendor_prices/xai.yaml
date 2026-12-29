@@ -9,7 +9,7 @@ prices:
     valid_from: 2026-12-18
     source: https://docs.grok.com/docs/models
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "grok-4.7, taso '< 200k prompt tokens' (>= 200k: 4/12); alkupäivä = havaintopäivä"
   - model_id: grok-4-6
     input: 2
@@ -17,7 +17,7 @@ prices:
     valid_from: 2026-12-18
     source: https://docs.grok.com/docs/models
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "grok-4.6, taso '< 200k prompt tokens' (>= 200k: 4/12); alkupäivä = havaintopäivä"
   - model_id: grok-4-5
     input: 2
@@ -25,5 +25,5 @@ prices:
     valid_from: 2026-12-18
     source: https://docs.grok.com/docs/models
     status: verified
-    checked: 2026-12-18
+    checked: 2026-12-30
     note: "grok-4.5, taso '< 200k prompt tokens' (>= 200k: 4/12); alkupäivä = havaintopäivä"

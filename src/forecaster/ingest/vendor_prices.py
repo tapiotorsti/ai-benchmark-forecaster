@@ -229,8 +229,8 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
     )
     if stale:
         out.append(("warning", "stale_price",
-                    f"{len(stale)} hintaa tarkistamatta yli {STALE_DAYS} päivään: "
-                    f"{listed(stale)}"))  # fmt: skip
+                    f"{len(stale)} hintaa tarkistamatta yli {STALE_DAYS} päivään "
+                    f"(aja forecaster check-prices): {listed(stale)}"))  # fmt: skip
     acks = {c.model_id: c for f in files for c in f.gap_checks}
 
     def acknowledged(g: dict) -> bool:

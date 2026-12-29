@@ -29,7 +29,7 @@ prices:
     valid_from: 2026-12-23
     source: https://docs.mistral.ai/inference/pricing
     status: verified
-    checked: 2026-12-23
+    checked: 2026-12-30
     note: "Mistral 5 Flash (Public Preview, avoimet painot) '$0.21 | $0.025 | $0.6'; EU-päätepiste +10 %; alkupäivä = havaintopäivä"
   - model_id: mistral-5-nano-preview
     input: 0.105
@@ -37,7 +37,7 @@ prices:
     valid_from: 2026-12-23
     source: https://docs.mistral.ai/inference/pricing
     status: verified
-    checked: 2026-12-23
+    checked: 2026-12-30
     note: "Mistral 5 Nano (Public Preview, avoimet painot) '$0.105 | $0.0125 | $0.3'; EU-päätepiste +10 %; alkupäivä = havaintopäivä"
   - model_id: mistral-large-4
     input: 0.7
@@ -45,7 +45,7 @@ prices:
     valid_from: 2026-12-23
     source: https://docs.mistral.ai/models/mistral-large-4-0
     status: verified
-    checked: 2026-12-23
+    checked: 2026-12-30
     note: "Mistral Large 4 (GA, avoimet painot) input $0.7, output $2.1; sama hinnastossa; alkupäivä = havaintopäivä"
 retirements:
   - model_id: mistral-large
