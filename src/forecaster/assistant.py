@@ -247,8 +247,9 @@ def model_details(d: Data, model: str) -> dict:
     else:
         caveats.append("No test results in our data, so the capability cannot be estimated.")
     if results.height:
-        caveats.append("One or two tests say little about an area. The tests include different "
-                       "models, also old ones, so the shares are not fully comparable. Outliers "
+        caveats.append("The area shares often rest on few tests (see 'tests'), and the tests "
+                       "include different models, also old ones, so the shares are not fully "
+                       "comparable. Do not name a strongest or weakest area from them. Outliers "
                        "are excluded from the areas.")  # fmt: skip
     prices = _prices(d, mid)
     if prices:

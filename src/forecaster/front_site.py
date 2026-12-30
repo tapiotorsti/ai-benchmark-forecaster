@@ -473,6 +473,20 @@ def front_page(d: SiteData, lang: str) -> str:
             f'<p><a href="{link}">{escape(wt.title(r, lang))}</a></p>'
         )
     parts.append(
+        f"<h2>{tr(lang, 'Kysy omalta tekoälyavustajaltasi', 'Ask your own AI assistant')}</h2>\n"
+        "<p>"
+        + tr(lang, "Voit liittää nämä tiedot esimerkiksi Claudeen. Sen jälkeen voit kysyä siltä "
+             "vaikkapa, mikä halvempi malli on julkisten testien perusteella todennäköisesti "
+             "vähintään yhtä kyvykäs kuin nykyinen mallisi.",
+             "You can connect this data to an assistant such as Claude, and then ask it, for "
+             "example, which cheaper model is, judging by public tests, probably at least as "
+             "capable as your current one.")
+        + f' <a href="{escape(app_url("help", lang))}">'
+        + tr(lang, "Liittämisohje on sovelluksen Ohje-sivun välilehdellä Tekoälyavustaja",
+             "The instructions are on the AI assistant tab of the app's Guide page")
+        + "</a>.</p>"
+    )  # fmt: skip
+    parts.append(
         f"<h2>{tr(lang, 'Kuinka hyvin ennusteet osuvat', 'How well the forecasts hold up')}</h2>\n"
         + "<p>"
         + tr(lang, "Ennuste lupaa välin, jolle toteuman pitäisi osua kahdeksan kertaa kymmenestä.",

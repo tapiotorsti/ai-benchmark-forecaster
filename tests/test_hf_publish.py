@@ -50,6 +50,37 @@ def test_app_space_has_only_what_the_app_needs(source, tmp_path):
     ]
 
 
+def test_assistant_space_runs_the_public_server(source, tmp_path):
+    """Vain palvelimen tarvitsemat osat, ei käyttöliittymän kirjastoja; käynnistyskomento on
+    olemassa oleva CLI-komento valitsimineen."""
+    import json
+    import re
+    from importlib.metadata import version
+
+    from typer.testing import CliRunner
+
+    from forecaster.cli import app
+
+    with (source / "requirements.txt").open("a", encoding="utf-8") as f:
+        f.write("streamlit>=1.38\nplotly>=5.24\n")
+    out = tmp_path / "out"
+    hf_publish.build_assistant(source, out)
+    assert names(out) == {
+        "src/forecaster/a.py", "src/forecaster/models/b.py", "config/a.yaml",
+        "public/benchmark.duckdb", "pyproject.toml", "LICENSE", "requirements.txt", "Dockerfile",
+        "README.md",
+    }  # fmt: skip
+    rows = (out / "requirements.txt").read_text(encoding="utf-8").splitlines()
+    assert rows == ["--extra-index-url https://x", f"pyyaml=={yaml.__version__}",
+                    f"mcp=={version('mcp')}"]  # fmt: skip
+    docker = (out / "Dockerfile").read_text(encoding="utf-8")
+    assert "POLARS_MAX_THREADS=1" in docker and "PYTHONPATH=src" in docker
+    cmd = json.loads(re.search(r"^CMD (.+)$", docker.replace("\\\n", ""), re.M)[1])
+    assert cmd[:4] == ["python", "-m", "forecaster.cli", "assistant"]
+    result = CliRunner().invoke(app, [*cmd[3:-1], f"--root={tmp_path}"])
+    assert result.exit_code == 1 and "export-public" in result.output  # vain kanta puuttuu
+
+
 def test_missing_public_database_stops_the_build(source, tmp_path):
     (source / "public/benchmark.duckdb").unlink()
     with pytest.raises(FileNotFoundError, match="benchmark.duckdb"):
@@ -61,7 +92,8 @@ def test_site_space_keeps_model_pages(tmp_path):
     assert names(tmp_path) == set(FILES) - {".nojekyll"} | {"README.md"}
 
 
-@pytest.mark.parametrize("readme", [hf_publish.SITE_README, hf_publish.APP_README])
+@pytest.mark.parametrize("readme", [hf_publish.SITE_README, hf_publish.APP_README,
+                                    hf_publish.ASSISTANT_README])  # fmt: skip
 def test_space_metadata_is_valid(readme):
     meta = yaml.safe_load(readme.split("---")[1])
     assert meta["sdk"] in ("static", "docker") and len(meta["short_description"]) <= 60
@@ -87,7 +119,7 @@ def test_upload_never_deletes_weekly_reviews(source, tmp_path, monkeypatch):
     tables = {"models": pl.DataFrame({"model_id": ["a"]})}
     monkeypatch.setattr(open_data, "build", lambda paths, d: tables)
     done = hf_publish.publish(get_paths(tmp_path))
-    assert done == ", ".join(calls) and len(calls) == 3
+    assert done == ", ".join(calls) and len(calls) == 4
     data, delete = calls["owner/capability-forecast-data"]
     assert data == {"data/models.parquet", "README.md", "LICENSE"} and delete is None
     files, delete = calls["owner/capability-forecast"]

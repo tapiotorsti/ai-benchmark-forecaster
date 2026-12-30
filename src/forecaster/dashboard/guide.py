@@ -8,6 +8,8 @@ sopimuksiksi (CLAUDE.md).
 
 from __future__ import annotations
 
+from forecaster.weekly_site import ASSISTANT_URL
+
 # --- Termit: mittareiden ja taulukon sarakkeiden help=-tekstit --------------------------
 
 TERMS: dict[str, str] = {
@@ -992,6 +994,66 @@ Ennusteet jatkavat viime vuosien kehitysvauhtia. Ne eivät ennakoi läpimurtoja 
             "",
         ),
     },
+    "assistant": {
+        "what": (
+            "Mitä voit kysyä",
+            """
+Voit liittää tämän palvelun omaan tekoälyavustajaasi, esimerkiksi Claudeen. Silloin avustaja voi
+hakea vastauksen täältä sen sijaan, että luottaisi muistiinsa. Jos se ei tee niin, pyydä sitä
+käyttämään AI Capability Forecast -liitintä. Kysy vaikkapa:
+
+- Mikä on halvin malli, joka on todennäköisesti vähintään yhtä hyvä kuin Claude Opus 5?
+- Paljonko Claude Opus 5.6 maksaa, ja kuinka hyvä se on?
+- Miten Claude Opus 5.6 pärjäisi MazeBenchissä?
+""",
+            "",
+        ),
+        "connect": (
+            "Liittäminen Claudeen",
+            """
+1. Avaa Clauden selainversiossa [liittimet](https://claude.ai/customize/connectors).
+2. Valitse **Add** ja **Add custom connector**.
+3. Liitä yllä oleva osoite ja valitse **Continue**. Valitse kirjautumistavaksi **No sign-in** ja
+   lopuksi **Add**.
+4. Ota liitin käyttöön keskustelussa **+**-painikkeesta.
+""",
+            f"""
+Ohje on Pro- ja Max-tilauksille. Ilmaisessa Claudessa voi olla yksi oma liitin. Team- ja
+Enterprise-tilauksissa liittimen lisää organisaation omistaja.
+
+**Claude Code:** aja komento
+
+```
+claude mcp add --transport http ai-capability-forecast {ASSISTANT_URL}
+```
+
+**VS Code:** aja komentopaletista **MCP: Add Server** ja anna osoite.
+
+**ChatGPT:** valitse selainversion **Plugins**-sivulla plus-painike ja **Add custom MCP server**.
+OpenAI:n ohjeen mukaan toiminto on Business-, Enterprise- ja Edu-tilauksissa.
+
+Olemme kokeilleet työkalua vain Claude Codessa. Muut ohjeet perustuvat palvelujen omiin ohjeisiin
+(luettu 30.12.2026).
+""",
+        ),
+        "good_to_know": (
+            "Hyvä tietää",
+            """
+- Luvut lasketaan samalla tavalla kuin sovelluksessa, ja samat rajoitukset koskevat niitä.
+- Hinnat ja säästöt koskevat rajapintakäyttöä, josta maksetaan tokenien mukaan, eivät
+  kuukausitilauksia, kuten Claude Prota.
+- Avustaja kirjoittaa vastauksen itse ja voi tulkita lukuja väärin. Tarkista tärkeä asia
+  sovelluksesta.
+- Jos palvelua ei ole käytetty pariin päivään, käynnistyminen kestää hetken. Yritä silloin
+  uudelleen.
+""",
+            """
+Palvelu on ilmainen eikä vaadi kirjautumista. Avustaja lähettää sille mallin nimen ja muut
+haun ehdot, kuten kuukausilaskun, jos kerrot sen. Palvelin ei tallenna niitä. Se toimii Hugging
+Facessa, jolla on omat käytäntönsä.
+""",
+        ),
+    },
 }
 
 HELP_EN: dict[str, HelpTopics] = {
@@ -1158,6 +1220,66 @@ The forecasts extend the pace of progress of recent years. They do not anticipat
 or slowdowns.
 """,
             "",
+        ),
+    },
+    "assistant": {
+        "what": (
+            "What you can ask",
+            """
+You can connect this service to your own AI assistant, such as Claude. The assistant can then look
+the answer up here instead of relying on its memory. If it does not, ask it to use the AI
+Capability Forecast connector. Try asking:
+
+- What is the cheapest model that is probably at least as good as Claude Opus 5?
+- How much does Claude Opus 5.6 cost, and how good is it?
+- How would Claude Opus 5.6 do on MazeBench?
+""",
+            "",
+        ),
+        "connect": (
+            "Connecting it to Claude",
+            """
+1. Open [connectors](https://claude.ai/customize/connectors) in Claude on the web.
+2. Select **Add** and **Add custom connector**.
+3. Paste the address above and select **Continue**. Choose **No sign-in** as the sign-in method,
+   and then select **Add**.
+4. Turn the connector on in a conversation from the **+** button.
+""",
+            f"""
+These steps are for the Pro and Max plans. Free Claude accounts can have one custom connector. On
+the Team and Enterprise plans, an organization owner adds the connector.
+
+**Claude Code:** run the command
+
+```
+claude mcp add --transport http ai-capability-forecast {ASSISTANT_URL}
+```
+
+**VS Code:** run **MCP: Add Server** from the command palette and enter the address.
+
+**ChatGPT:** on the **Plugins** page of the web version, select the plus button and **Add custom
+MCP server**. According to OpenAI's instructions, this is available on the Business, Enterprise and
+Edu plans.
+
+We have tried the tool only in Claude Code. The other steps are based on the services' own
+instructions (read on 30 Dec 2026).
+""",
+        ),
+        "good_to_know": (
+            "Good to know",
+            """
+- The figures are computed in the same way as in the app, and the same limits apply to them.
+- Prices and savings are for API use billed by the token, not for monthly subscriptions such as
+  Claude Pro.
+- The assistant writes the answer itself and can misread the figures. Check anything important in
+  the app.
+- If the service has not been used for a couple of days, it takes a moment to start. Try again then.
+""",
+            """
+The service is free and needs no sign-in. The assistant sends it the model name and the other
+search conditions, such as your monthly bill if you mention it. The server does not store them. It
+runs on Hugging Face, which has its own practices.
+""",
         ),
     },
 }

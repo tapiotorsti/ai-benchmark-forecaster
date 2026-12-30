@@ -30,6 +30,7 @@ ui = [
 ]
 publish = [
     "huggingface_hub>=2.0",
+    "mcp>=2.4",  # avustajatyökalun tila lukitaan tämän koneen versioon
 ]
 assistant = [
     "mcp>=2.4",

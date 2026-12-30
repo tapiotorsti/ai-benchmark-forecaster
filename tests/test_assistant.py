@@ -200,3 +200,46 @@ def test_data_is_reloaded_when_the_database_changes(tmp_path, monkeypatch):
     assert (get(), get()) == (1, 1)
     os.utime(db, (1, 1))
     assert get() == 2
+
+
+def test_public_server_over_http(loaded):
+    """Julkinen palvelin hyväksyy oman verkkotunnuksen, vastaa ilman istuntoa ja ohjaa selaimen."""
+    from starlette.testclient import TestClient
+
+    from forecaster.mcp_server import MAX_BODY, build
+    from forecaster.weekly_site import ASSISTANT_URL
+
+    d, (_, second, *_), _ = loaded
+    http = build(lambda: d).streamable_http_app(
+        host="0.0.0.0", stateless_http=True, json_response=True, max_request_body_size=MAX_BODY
+    )
+    call = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": {"name": "get_model", "arguments": {"model": second}}}  # fmt: skip
+    headers = {"Accept": "application/json, text/event-stream"}
+    with TestClient(http, base_url=ASSISTANT_URL.removesuffix("/mcp")) as c:
+        page = c.get("/")
+        assert page.status_code == 200 and ASSISTANT_URL in page.text
+        got = c.post("/mcp", json=call, headers=headers)
+        assert got.status_code == 200 and not got.json()["result"].get("isError")
+        assert c.post("/mcp", content=b"x" * (MAX_BODY + 1), headers=headers).status_code == 413
+
+
+def test_simultaneous_questions_load_the_data_once(tmp_path, monkeypatch):
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    from forecaster import mcp_server
+
+    db = tmp_path / "x.duckdb"
+    db.touch()
+    calls = []
+
+    def load(*a):
+        calls.append(a)
+        time.sleep(0.05)
+        return len(calls)
+
+    monkeypatch.setattr(assistant, "load", load)
+    get = mcp_server.cached(None, db)
+    with ThreadPoolExecutor(8) as pool:
+        assert set(pool.map(lambda _: get(), range(16))) == {1}

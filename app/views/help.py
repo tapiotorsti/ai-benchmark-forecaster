@@ -7,6 +7,7 @@ import streamlit as st
 
 from forecaster.dashboard import charts, data, guide, ui
 from forecaster.models.forecaster import add_months
+from forecaster.weekly_site import ASSISTANT_URL
 
 tr = ui.tr
 lang = ui.lang()
@@ -85,11 +86,12 @@ with st.grid(3, min_column_width=240, gap="small"):
             ui.page_link(file, goal, icon)
             st.caption(f"**{name}:** {what}")
 
-basics, reading, limits, words = st.tabs(
+basics, reading, limits, assistant, words = st.tabs(
     [
         tr("Perusteet", "Basics"),
         tr("Kaaviot", "Charts"),
         tr("Rajoitukset", "Limits"),
+        tr("Tekoälyavustaja", "AI assistant"),
         tr("Sanasto", "Glossary"),
     ]
 )
@@ -105,6 +107,12 @@ for tab, name in ((reading, "charts"), (limits, "limits")):
     with tab, st.grid(2, min_column_width=300):
         for key in topics[name]:
             topic(name, key)
+with assistant:
+    st.markdown(tr("Palvelun osoite avustajalle:", "The address for your assistant:"))
+    st.code(ASSISTANT_URL, language=None)
+    with st.grid(2, min_column_width=300):
+        for key in topics["assistant"]:
+            topic("assistant", key)
 with words:
     url = guide.METHOD_URL_EN if en else guide.METHOD_URL
     st.caption(

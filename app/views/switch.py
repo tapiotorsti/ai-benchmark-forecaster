@@ -565,6 +565,12 @@ with st.expander(tr("Mitä tämä ei kerro", "What this does not tell you")):
 """,
         )
     )
+ui.page_link(
+    "help.py",
+    tr("Voit kysyä tätä myös omalta tekoälyavustajaltasi (ohjeen välilehti Tekoälyavustaja)",
+       "You can also ask your own AI assistant this (the AI assistant tab of the guide)"),
+    ":material/chat:",
+)  # fmt: skip
 priced = sum(m in price_of for m in cmp.model_ids)
 st.caption(
     tr(f"{priced} vertailtavalla mallilla on hinta omassa hintakannassamme ({today:%d.%m.%Y}). "

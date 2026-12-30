@@ -1,8 +1,8 @@
 """MCP-palvelin tekoälyavustajille (A52): kolme lukevaa työkalua moduulin assistant.py päälle.
 
-Käynnistys: `forecaster assistant` (stdio, avustaja käynnistää itse) tai `--http`. Työkalujen ja
-niiden parametrien nimet ovat julkinen rajapinta, kun palvelin on julkaistu: lisää uusia, älä
-nimeä uudelleen. Kuvaukset ovat englanniksi, koska ne lukee avustaja.
+Käynnistys: `forecaster assistant` (stdio, avustaja käynnistää itse) tai `--http`. Julkinen palvelin
+on osoitteessa ASSISTANT_URL (hf_publish.py). Työkalujen ja niiden parametrien nimet ovat julkinen
+rajapinta: lisää uusia, älä nimeä uudelleen. Kuvaukset ovat englanniksi, koska ne lukee avustaja.
 """
 
 from __future__ import annotations
@@ -10,16 +10,19 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
+from threading import Lock
 from typing import Annotated, Any, Literal
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
+from starlette.requests import Request
+from starlette.responses import HTMLResponse
 
 from forecaster import __version__, assistant
 from forecaster.config import Paths
-from forecaster.weekly_site import SITE_URL
+from forecaster.weekly_site import APP_URL, ASSISTANT_URL, SITE_URL
 
 INSTRUCTIONS = (
     "AI model prices, capability estimates and test score forecasts. Prices are recorded by hand "
@@ -28,6 +31,18 @@ INSTRUCTIONS = (
     "probabilities and the relevant caveats, and give the 'more' link. If a tool says something is "
     "missing, say so instead of guessing."
 )
+# Selaimella avattu osoite ei ole MCP-kutsu: ohjataan ohjeeseen
+PAGE = f"""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Capability Forecast for AI assistants</title>
+<body style="font-family:system-ui;max-width:36rem;margin:3rem auto;padding:0 1rem">
+<h1>AI Capability Forecast for AI assistants</h1>
+<p>This is an MCP server. Add this address to your AI assistant:</p>
+<p><code>{ASSISTANT_URL}</code></p>
+<p><a href="{APP_URL}/help?lang=en" target="_blank" rel="noopener">How to connect</a> (see the AI
+assistant tab)</p>
+"""
+MAX_BODY = 64 * 1024  # kysymykset ovat lyhyitä
 READ_ONLY = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=False)
 ModelName = Annotated[str, Field(description="Model name, e.g. 'Claude Opus 5' or 'GPT-5'.",
                                  max_length=200)]  # fmt: skip
@@ -36,22 +51,30 @@ ModelName = Annotated[str, Field(description="Model name, e.g. 'Claude Opus 5' o
 def cached(paths: Paths, db: Path) -> Callable[[], assistant.Data]:
     """Lataa datan kerran ja uudelleen, kun kanta tai päivä vaihtuu (hinnat ovat päiväkohtaisia)."""
     state: dict[str, Any] = {}
+    lock = Lock()  # työkalut ajetaan säikeissä: samanaikaiset kysymykset lataavat datan kerran
 
     def get() -> assistant.Data:
         key = (db.stat().st_mtime, date.today())
-        if state.get("key") != key:
-            state["data"] = assistant.load(paths, db, key[1])
-            state["key"] = key
-        return state["data"]
+        with lock:
+            if state.get("key") != key:
+                state["data"] = assistant.load(paths, db, key[1])
+                state["key"] = key
+            return state["data"]
 
     return get
 
 
 def build(get: Callable[[], assistant.Data]) -> MCPServer:
+    # WARNING: alemmalla lokitasolla kyselyt päätyisivät lokiin, ja ohje lupaa, ettei niitä
+    # tallenneta
     server = MCPServer(
         "ai-capability-forecast", title="AI Capability Forecast", instructions=INSTRUCTIONS,
         website_url=SITE_URL, version=__version__, log_level="WARNING",
     )  # fmt: skip
+
+    @server.custom_route("/", methods=["GET"])
+    async def front(request: Request) -> HTMLResponse:
+        return HTMLResponse(PAGE)
 
     def answer(fn: Callable[..., dict], *args: Any, **kwargs: Any) -> dict[str, Any]:
         try:
@@ -61,7 +84,7 @@ def build(get: Callable[[], assistant.Data]) -> MCPServer:
 
     @server.tool(title="Model details", annotations=READ_ONLY)
     def get_model(model: ModelName) -> dict[str, Any]:
-        """Capability, plausible rank, strengths by area and current API prices of one AI model."""
+        """Capability, plausible rank, results by area and current API prices of one AI model."""
         return answer(assistant.model_details, model)
 
     @server.tool(title="Find cheaper models", annotations=READ_ONLY)

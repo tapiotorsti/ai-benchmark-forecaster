@@ -353,7 +353,7 @@ def publish_weekly_site(paths: Paths) -> str:
 
 
 def publish_hugging_face(paths: Paths) -> str:
-    """Sivusto ja sovellus Hugging Faceen (`forecaster publish-hf`). Sovellus otetaan
+    """Kaikki kohteet Hugging Faceen (`forecaster publish-hf`). Sovellus ja avustajatyökalu otetaan
     publish_publicin työkansiosta. Oma prosessi, jotta jumittunut lähetys voidaan keskeyttää."""
     import os
     import subprocess

@@ -635,13 +635,16 @@ def open_data_(
 @app.command("publish-hf")
 def publish_hf(
     only: Annotated[
-        str | None, typer.Option("--only", help="Vain yksi: site (sivut), app (sovellus) tai data")
+        str | None,
+        typer.Option("--only", help="Vain yksi: site (sivut), app (sovellus), data tai assistant"),
     ] = None,
     root: RootOption = None,
 ) -> None:
-    """Julkaise sivusto, sovellus ja avoin data Hugging Faceen (A46, A48). Vaatii: hf auth login.
+    """Julkaise sivusto, sovellus, avoin data ja avustajatyökalu Hugging Faceen (A46, A48, A52).
+    Vaatii: hf auth login.
 
-    Sovellus otetaan publish_public.py:n työkansiosta, joten aja ensin publish_public.py --push.
+    Sovellus ja avustajatyökalu otetaan publish_public.py:n työkansiosta, joten aja ensin
+    publish_public.py --push.
     """
     from forecaster import hf_publish
     from forecaster.release_gate import exit_code, run_gate
@@ -755,10 +758,15 @@ def export_public(
 
 @app.command()
 def assistant(
-    http: Annotated[
-        bool, typer.Option("--http", help="HTTP-palvelin (vain tämä kone) stdion sijaan")
-    ] = False,
+    http: Annotated[bool, typer.Option("--http", help="HTTP-palvelin stdion sijaan")] = False,
     port: Annotated[int, typer.Option(help="Portti, kun --http")] = 8600,
+    address: Annotated[
+        str,
+        typer.Option(
+            help="Kuunneltava osoite, kun --http. Oletus: vain tämä kone. 0.0.0.0 on "
+            "julkista palvelinta varten."
+        ),
+    ] = "127.0.0.1",  # fmt: skip
     db: Annotated[
         Path | None, typer.Option(help="Julkinen kanta (oletus: public/benchmark.duckdb)")
     ] = None,
@@ -779,15 +787,20 @@ def assistant(
                     fg=typer.colors.RED, err=True)  # fmt: skip
         raise typer.Exit(code=1)
     try:
-        from forecaster.mcp_server import build, cached
+        from forecaster.mcp_server import MAX_BODY, build, cached
     except ModuleNotFoundError as exc:
         typer.secho(f'Puuttuu {exc.name}: pip install -e ".[assistant]"',
                     fg=typer.colors.RED, err=True)  # fmt: skip
         raise typer.Exit(code=1) from exc
-    server = build(cached(paths, source))
+    get = cached(paths, source)
+    server = build(get)
     if http:
-        typer.echo(f"Avustajan osoite: http://127.0.0.1:{port}/mcp", err=True)
-        server.run("streamable-http", host="127.0.0.1", port=port, stateless_http=True)
+        get()  # lataus ennen kuin palvelin vastaa, jotta ensimmäinen kysymys ei odota sitä
+        typer.echo(f"Avustajan osoite: http://{address}:{port}/mcp", err=True)
+        # SDK tarkistaa Host- ja Origin-otsakkeet vain paikallisessa osoitteessa. Julkisella
+        # palvelimella niitä ei tarvita: ei kirjautumista, ja kaikki data on jo julkista.
+        server.run("streamable-http", host=address, port=port, stateless_http=True,
+                   json_response=True, max_request_body_size=MAX_BODY)  # fmt: skip
     else:
         server.run("stdio")
 

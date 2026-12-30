@@ -587,6 +587,24 @@ def test_help_texts_match():
     assert sorted(keys) == sorted(guide.TERM_LABELS) == sorted(guide.TERMS)
 
 
+def test_assistant_examples_have_a_price():
+    """Ohjeen esimerkkikysymyksiin saa vastauksen: hintakysymyksen mallilla on voimassa hinta."""
+    import re
+    from datetime import date
+
+    from forecaster.config import get_paths, load_vendor_prices
+    from forecaster.dashboard import guide, switch
+
+    files = load_vendor_prices(get_paths(PROJECT_ROOT))
+    # Julkaisuhinta alkaa mallin julkaisupäivästä; tässä riittää mikä tahansa mennyt päivä
+    released = {p.model_id: date(2020, 1, 1) for f in files for p in f.prices}
+    priced = {m for m, _ in switch.current_offers(files, released, date.today())}
+    for texts, pattern in ((guide.HELP, r"Paljonko (.+?) maksaa"),
+                           (guide.HELP_EN, r"does (.+?) cost")):  # fmt: skip
+        name = re.search(pattern, texts["assistant"]["what"][1])[1]
+        assert name.lower().replace(" ", "-").replace(".", "-") in priced
+
+
 def test_glossary_search():
     from forecaster.dashboard import guide
 
@@ -602,6 +620,7 @@ def test_help_page(app_env):
     from streamlit.testing.v1 import AppTest
 
     from forecaster.dashboard import guide
+    from forecaster.weekly_site import ASSISTANT_URL
 
     for lng, title in (("fi", "Ohje"), ("en", "Guide")):
         at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "help.py"), default_timeout=120)
@@ -609,8 +628,9 @@ def test_help_page(app_env):
         at.run()
         assert not at.exception, (lng, at.exception)
         assert [t.value for t in at.title] == [title]
-        assert len(at.tabs) == 4
+        assert len(at.tabs) == 5
         assert len(at.get("plotly_chart")) == 2
+        assert [c.value for c in at.code] == [ASSISTANT_URL]
         labels = [e.label for e in at.expander]
         assert set(labels) >= {t for _, items in guide.glossary(lng) for t, _ in items}
     texts = [s.value for s in at.subheader] + [c.value for c in at.caption]
@@ -630,7 +650,7 @@ def test_help_page_without_db(tmp_path, monkeypatch):
     at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "help.py"), default_timeout=120)
     at.run()
     assert not at.exception, at.exception
-    assert len(at.tabs) == 4
+    assert len(at.tabs) == 5
     assert not at.get("plotly_chart")
 
 
