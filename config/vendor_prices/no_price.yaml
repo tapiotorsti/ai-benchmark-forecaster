@@ -1,0 +1,26 @@
+# Kuittaukset: uudet mallit, joilla on testituloksia mutta joille ei löytynyt julkista tokenihintaa
+# tai joiden hintaa ei kirjata ehtojen takia (varoitus new_without_price). Kuittaus vanhenee 90 päivässä. Kun hinta löytyy, poista kuittaus
+# ja kirjaa hinta valmistajan tai isännän tiedostoon.
+provider: Ei kirjattavaa hintaa
+no_price:
+  - model_id: gpt-ada
+    checked: 2026-12-30
+    note: "OpenAI: julkaisutiedote (openai.com/index/voyager) ei kerro tokenihintaa, eikä mallia ole hinnastossa; pääsy vain valituille kumppaneille"
+  - model_id: swe-2
+    checked: 2026-12-30
+    note: "Cognition: julkaisutiedote (cognition.com/blog/swe-2) ei kerro tokenihintaa; käytettävissä Devin-tuotteissa"
+  - model_id: mistral-large-4-preview
+    checked: 2026-12-30
+    note: "Esiversio; hinnastossa on vain julkaistu versio, jonka hinta on mallilla mistral-large-4"
+  - model_id: muse-glimmer-1-5-int4
+    checked: 2026-12-30
+    note: "Pakattu GGUF-versio paikalliseen ajoon; perusmallin hinta on mallilla muse-glimmer-1-5"
+  - model_id: flint
+    checked: 2026-12-30
+    note: "Recursive: tokenihintaa ei löytynyt valmistajan etusivulta eikä mallikortista, eikä mallia ole DeepInfran, Together AI:n, Fireworks AI:n tai Waferin hinnastossa"
+  - model_id: flint-q4-1-gguf
+    checked: 2026-12-30
+    note: "Pakattu GGUF-versio paikalliseen ajoon"
+  - model_id: step-5-preview
+    checked: 2026-12-30
+    note: "StepFun: hintaa ei kirjata, koska valmistajan ehdot kieltävät tietojen keräämisen palvelusta; DeepInfra lopetti myynnin 2026-10-29, eikä Together AI:n hinnastossa ole esiversiota"

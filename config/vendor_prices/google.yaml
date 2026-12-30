@@ -100,6 +100,14 @@ prices:
     status: verified
     checked: 2026-12-30
     note: "Paid Tier, Standard, tekstisyöte; alkupäivä = havaintopäivä"
+  - model_id: gemini-helium
+    input: 1.50
+    output: 7.50
+    valid_from: 2026-12-30
+    source: https://aistudio.google.com/docs/pricing
+    status: verified
+    checked: 2026-12-30
+    note: "gemini-helium, Paid Tier, Standard; alkupäivä = havaintopäivä"
 retirements:
   - model_id: gemini-1-5-flash-sep-2024
     retired: 2025-09-24

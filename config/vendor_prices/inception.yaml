@@ -1,0 +1,11 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+provider: Inception Labs
+retirements:
+  - model_id: mercury-2-5
+    retired: 2026-12-29
+    source: https://docs.inceptionlabs.ai/support/wind-down
+    status: verified
+    checked: 2026-12-30
+    note: "Mercury API käytettävissä 2026-12-28 asti, sen jälkeen pyyntöihin ei enää vastata; hintaa ei ehditty kirjata"
