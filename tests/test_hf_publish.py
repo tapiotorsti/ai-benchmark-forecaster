@@ -2,10 +2,11 @@
 
 import tomllib
 
+import polars as pl
 import pytest
 import yaml
 
-from forecaster import front_site, hf_publish, release_gate
+from forecaster import front_site, hf_publish, open_data, release_gate
 from forecaster.config import get_paths
 
 FILES = {".nojekyll": "", "index.html": "a", "models/a.html": "a", "fi/models/a.html": "a",
@@ -76,13 +77,19 @@ def test_upload_never_deletes_weekly_reviews(source, tmp_path, monkeypatch):
         def create_repo(self, repo, **kw):
             assert kw["exist_ok"]
 
-        def upload_folder(self, *, repo_id, folder_path, delete_patterns, **kw):
+        def upload_folder(self, *, repo_id, repo_type, folder_path, delete_patterns, **kw):
             calls[repo_id] = (names(folder_path), delete_patterns)
+            assert repo_type == ("dataset" if repo_id.endswith("-data") else "space")
 
     monkeypatch.setattr(hf_publish, "_api", Api)
-    monkeypatch.setattr(front_site, "render", lambda paths: FILES)
+    monkeypatch.setattr(front_site, "load_public", lambda paths: None)
+    monkeypatch.setattr(front_site, "build", lambda d: FILES)
+    tables = {"models": pl.DataFrame({"model_id": ["a"]})}
+    monkeypatch.setattr(open_data, "build", lambda paths, d: tables)
     done = hf_publish.publish(get_paths(tmp_path))
-    assert done == "owner/capability-forecast, owner/capability-forecast-app"
+    assert done == ", ".join(calls) and len(calls) == 3
+    data, delete = calls["owner/capability-forecast-data"]
+    assert data == {"data/models.parquet", "README.md", "LICENSE"} and delete is None
     files, delete = calls["owner/capability-forecast"]
     assert "models/a.html" in files
     assert delete == ["models/*.html", "fi/models/*.html"]
@@ -94,14 +101,14 @@ def test_blocked_data_is_not_published(tmp_path, monkeypatch):
     from forecaster.cli import app
 
     sent = []
-    monkeypatch.setattr(hf_publish, "publish", lambda paths, **kw: sent.append(kw) or "ok")
+    monkeypatch.setattr(hf_publish, "publish", lambda paths, only: sent.append(only) or "ok")
     monkeypatch.setattr(release_gate, "run_gate", lambda paths: [])
     monkeypatch.setattr(release_gate, "exit_code", lambda found: 3)
     args = ["publish-hf", "--only", "site", "--root", str(tmp_path)]
     assert CliRunner().invoke(app, args).exit_code == 1 and not sent
     monkeypatch.setattr(release_gate, "exit_code", lambda found: 0)
     assert CliRunner().invoke(app, args).exit_code == 0
-    assert sent == [{"site": True, "app": False}]
+    assert sent == ["site"]
 
 
 def test_update_step_runs_in_its_own_process_with_a_time_limit(tmp_path, monkeypatch):

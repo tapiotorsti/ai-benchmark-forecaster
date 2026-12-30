@@ -685,28 +685,48 @@ def site(
     typer.echo(f"{len(files)} tiedostoa kansioon {out}")
 
 
+@app.command("open-data")
+def open_data_(
+    out: Annotated[Path, typer.Option("--out", help="Kansio, johon tiedostot kirjoitetaan")],
+    root: RootOption = None,
+) -> None:
+    """Kokoa avoimen datan taulut (Parquet) ja datakortti kansioon esikatselua varten (A48).
+
+    Ei julkaise mitään: julkaisu on publish-hf tai update --publish.
+    """
+    from forecaster import open_data
+    from forecaster.front_site import load_public
+
+    paths = get_paths(root)
+    tables = open_data.build(paths, load_public(paths))
+    open_data.write(tables, out)
+    for name, df in tables.items():
+        typer.echo(f"{name}: {df.height} riviä, {df.width} saraketta")
+
+
 @app.command("publish-hf")
 def publish_hf(
     only: Annotated[
-        str | None, typer.Option("--only", help="Vain toinen: site (sivut) tai app (sovellus)")
+        str | None, typer.Option("--only", help="Vain yksi: site (sivut), app (sovellus) tai data")
     ] = None,
     root: RootOption = None,
 ) -> None:
-    """Julkaise sivusto ja sovellus Hugging Faceen (A46). Vaatii: hf auth login.
+    """Julkaise sivusto, sovellus ja avoin data Hugging Faceen (A46, A48). Vaatii: hf auth login.
 
     Sovellus otetaan publish_public.py:n työkansiosta, joten aja ensin publish_public.py --push.
     """
     from forecaster import hf_publish
     from forecaster.release_gate import exit_code, run_gate
 
-    if only not in (None, "site", "app"):
-        raise typer.BadParameter("Sallitut arvot: site, app", param_hint="--only")
+    if only not in (None, *hf_publish.TARGETS):
+        allowed = ", ".join(hf_publish.TARGETS)
+        raise typer.BadParameter(f"Sallitut arvot: {allowed}", param_hint="--only")
     paths = get_paths(root)
     if exit_code(run_gate(paths)):
         typer.secho("Ei julkaistu: laatuportti estää (ks. check-release).",
                     fg=typer.colors.RED, err=True)  # fmt: skip
         raise typer.Exit(code=1)
-    done = hf_publish.publish(paths, site=only != "app", app=only != "site")
+    done = hf_publish.publish(paths, only)
     typer.echo(f"Hugging Face: {done}")
 
 

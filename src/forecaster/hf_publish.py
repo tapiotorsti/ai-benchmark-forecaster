@@ -1,10 +1,11 @@
-"""Julkaisu Hugging Faceen: staattinen sivusto ja sovellus omina Space-tiloinaan (A46).
+"""Julkaisu Hugging Faceen: sivusto ja sovellus omina Space-tiloinaan (A46) ja avoin data (A48).
 
 - Staattinen sivusto (`capability-forecast`): samat tiedostot kuin haarassa gh-pages.
 - Sovellus (`capability-forecast-app`): Docker-tila, joka ajaa Streamlitiä. Tiedostot otetaan
   julkaisuhaaran työkansiosta (data/public_site), jonka publish_public.py rakentaa ajettuaan
   laatuportin (eston voi hyväksyä käsin). `publish-hf` tarkistaa portilla paikallisen kannan, ei
   kansion sisältöä.
+- Avoin data (`capability-forecast-data`): datajoukko, jonka taulut kokoaa open_data.py.
 
 Tunnukset tulevat komennosta `hf auth login`; niitä ei lueta eikä tallenneta täällä. Kirjasto
 huggingface_hub (pip install -e ".[publish]") tuodaan vasta lähetettäessä.
@@ -23,8 +24,10 @@ from forecaster.weekly_site import write_site
 
 SITE_SPACE = "capability-forecast"
 APP_SPACE = "capability-forecast-app"
+DATASET = "capability-forecast-data"
 DOMAIN = "capabilityforecast.com"
 PORT = 8501
+TARGETS = ("site", "app", "data")
 # Kaikki, mitä sovellus tarvitsee. Muuta ei viedä.
 APP_PARTS = ("app", "src/forecaster", "config", "public/benchmark.duckdb",
              ".streamlit/config.toml", "pyproject.toml", "LICENSE")  # fmt: skip
@@ -147,32 +150,41 @@ def _api():
     return HfApi()
 
 
-def _upload(api, owner: str, space: str, sdk: str, folder: Path, delete: list[str]) -> None:
-    repo = f"{owner}/{space}"
-    api.create_repo(repo, repo_type="space", space_sdk=sdk, exist_ok=True)
-    api.upload_folder(repo_id=repo, repo_type="space", folder_path=folder,
+def _upload(
+    api, owner: str, name: str, sdk: str | None, folder: Path, delete: list[str] | None
+) -> str:
+    """sdk: tilan tyyppi, None = datajoukko. Palauttaa repon nimen."""
+    repo, kind = f"{owner}/{name}", "space" if sdk else "dataset"
+    api.create_repo(repo, repo_type=kind, space_sdk=sdk, exist_ok=True)
+    api.upload_folder(repo_id=repo, repo_type=kind, folder_path=folder,
                       delete_patterns=delete,
                       commit_message=f"Publish ({date.today():%Y-%m-%d})")  # fmt: skip
+    return repo
 
 
-def publish(paths: Paths, *, site: bool = True, app: bool = True) -> str:
-    """Lähettää tilat. Kutsujan on ajettava laatuportti ensin. Palauttaa yhteenvedon."""
-    from forecaster.front_site import render
+def publish(paths: Paths, only: str | None = None) -> str:
+    """Lähettää sivuston, sovelluksen ja avoimen datan tai vain yhden niistä (TARGETS).
+    Kutsujan on ajettava laatuportti ensin. Palauttaa yhteenvedon."""
+    from forecaster import front_site, open_data
 
+    todo = TARGETS if only is None else (only,)
     api = _api()
     owner = api.whoami()["name"]
     done = []
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        if site:
+        public = front_site.load_public(paths) if {"site", "data"} & set(todo) else None
+        if "site" in todo:
             folder = Path(tmp) / "site"
-            build_site(render(paths), folder)
+            build_site(front_site.build(public), folder)
             # Vanhentuneet mallisivut pois; viikkokatsausten osoitteet säilyvät aina
-            _upload(api, owner, SITE_SPACE, "static", folder,
-                    ["models/*.html", "fi/models/*.html"])  # fmt: skip
-            done.append(f"{owner}/{SITE_SPACE}")
-        if app:
+            stale = ["models/*.html", "fi/models/*.html"]
+            done.append(_upload(api, owner, SITE_SPACE, "static", folder, stale))
+        if "app" in todo:
             folder = Path(tmp) / "app"
             build_app(paths.data_dir.resolve() / "public_site", folder)
-            _upload(api, owner, APP_SPACE, "docker", folder, ["*"])
-            done.append(f"{owner}/{APP_SPACE}")
+            done.append(_upload(api, owner, APP_SPACE, "docker", folder, ["*"]))
+        if "data" in todo:
+            folder = Path(tmp) / "data"
+            open_data.write(open_data.build(paths, public), folder)
+            done.append(_upload(api, owner, DATASET, None, folder, None))
     return ", ".join(done)

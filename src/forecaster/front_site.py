@@ -26,8 +26,8 @@ from forecaster.dashboard.i18n import tr
 from forecaster.db.repository import Repository
 from forecaster.ledger import LEDGER_URL
 from forecaster.models.forecaster import add_months, prospective_calibration
-from forecaster.models.scorecard import accuracy, frontier_rows, vintage_rows
-from forecaster.weekly_site import APP_LANG, APP_URL, FOLDER, SITE_URL, site_files
+from forecaster.models.scorecard import accuracy, frame, frontier_rows, vintage_rows
+from forecaster.weekly_site import APP_LANG, APP_URL, DATA_URL, FOLDER, SITE_URL, site_files
 
 ASSETS = Path(__file__).parent / "site_assets"
 REPO_URL = "https://github.com/tapiotorsti/ai-benchmark-forecaster"
@@ -57,6 +57,11 @@ class SiteData:
     live: dict | None
     vintage: dict | None
     reviews: list[dict]
+    # Vain avoimeen dataan (open_data.py)
+    irt_run_id: str
+    params: pl.DataFrame
+    live_rows: pl.DataFrame  # toteutuneet rintamaennusteet
+    resolved_rows: pl.DataFrame  # toteutuneet testitulosennusteet
 
 
 def load(paths: Paths, today: date, db: Path) -> SiteData:
@@ -111,6 +116,10 @@ def load(paths: Paths, today: date, db: Path) -> SiteData:
         live=accuracy(live, group="model_id"),
         vintage=accuracy(old, group="date", cross="date"),
         reviews=reviews,
+        irt_run_id=run,
+        params=params,
+        live_rows=live,
+        resolved_rows=frame((res or {}).get("result", {}).get("resolved") or []),
     )  # fmt: skip
 
 
@@ -201,7 +210,8 @@ data-none="{tr(lang, "Ei osumia", "No matches")}">
 {body}
 </main>
 <footer>{source} <a href="https://epoch.ai/benchmarks">epoch.ai</a> · \
-<a href="{REPO_URL}">{tr(lang, "Lähdekoodi ja menetelmä", "Source code and method")}</a></footer>
+<a href="{REPO_URL}">{tr(lang, "Lähdekoodi ja menetelmä", "Source code and method")}</a> · \
+<a href="{DATA_URL}">{tr(lang, "Avoin data", "Open data")}</a></footer>
 </body>
 </html>
 """
@@ -740,11 +750,15 @@ def build(d: SiteData) -> dict[str, str]:
     return files
 
 
-def render(paths: Paths) -> dict[str, str]:
-    """Sivusto paikallisen kannan julkaistavasta osasta. Vienti menee väliaikaiseen kantaan,
-    joten sivuille ei pääse muuta kuin export-public sallii."""
+def load_public(paths: Paths) -> SiteData:
+    """Tiedot paikallisen kannan julkaistavasta osasta. Vienti menee väliaikaiseen kantaan,
+    joten sivuille ja avoimeen dataan ei pääse muuta kuin export-public sallii."""
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         db = Path(tmp) / "public.duckdb"
         with Repository.connect(db) as repo:
             repo.export_public(paths.db_path)
-        return build(load(paths, date.today(), db))
+        return load(paths, date.today(), db)
+
+
+def render(paths: Paths) -> dict[str, str]:
+    return build(load_public(paths))

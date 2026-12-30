@@ -25,6 +25,7 @@ from forecaster.ledger import git, open_worktree
 BRANCH = "gh-pages"
 SITE_URL = "https://www.capabilityforecast.com"
 APP_URL = "https://app.capabilityforecast.com"
+DATA_URL = "https://huggingface.co/datasets/torget/capability-forecast-data"
 # RSS:n tunnisteet pysyvät vanhassa osoitteessa: muutos näyttäisi vanhat viikot uusina
 OLD_SITE_URL = "https://tapiotorsti.github.io/ai-benchmark-forecaster"
 FOLDER = {"en": "", "fi": "fi/"}
