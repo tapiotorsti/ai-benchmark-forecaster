@@ -194,3 +194,22 @@ def test_exceptions_match_the_recorded_prices():
             shown = pc.prices_in(" ".join(m.text))
             assert p.input in shown and p.output in shown, m.model_id
     assert set(cfg.pages) <= sellers
+
+
+def test_pages_that_forbid_automated_access_are_not_fetched():
+    """Alibaba Cloudin ja Qwen Cloudin sivuja ei haeta (perustelu: price_pages.yaml)."""
+    from forecaster.config import get_paths
+
+    urls: list[str] = []
+
+    def fetch(url: str) -> tuple[int, str]:
+        urls.append(url)
+        return 404, ""
+
+    pc.PAUSE_S, pause = 0, pc.PAUSE_S
+    try:
+        pc.check(pc.current_rows(get_paths(), date.max), load_price_pages(), fetch)
+    finally:
+        pc.PAUSE_S = pause
+    assert urls
+    assert not [u for u in urls if "alibabacloud" in u or "qwencloud" in u or "aliyun" in u]

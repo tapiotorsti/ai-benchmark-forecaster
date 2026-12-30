@@ -1,0 +1,117 @@
+# Oma hintakanta (CC0 1.0). USD / 1M tokenia, vakiotaso, lyhin kontekstitaso, ei välimuisti-
+# eikä erähintaa. verified = luku luettu lähde-URL:sta (checked). launch: true = julkaisuhinta,
+# voimassa mallin julkaisupäivästä. Ks. README, osio Data ja lisenssit.
+# Isäntä: Wafer, serverless on-demand -listahinta. Sarakkeet tarkistettu Waferin rajapinnasta
+# (/v1/models: input ja cache_read erikseen): syöte on lähellä välimuistihintaa mm. GLM-5.2:lla,
+# GLM-5.3:lla ja Kimi K3:lla. Pois jätetty: DeepSeek-V4-Pro (versiota ei
+# mainita, joten ei tiedetä, onko se 0813) ja DeepSeek-V4-Flash-0731-Fast (nopea taso).
+provider: Wafer (avoimet mallit)
+prices:
+  - model_id: glm-5-2
+    input: 0.19
+    output: 4.4
+    valid_from: 2026-12-30
+    host: Wafer
+    source: https://www.wafer.ai/pricing
+    status: verified
+    checked: 2026-12-30
+    note: "GLM-5.2; alkupäivä = havaintopäivä"
+  - model_id: glm-5-3
+    input: 0.179
+    output: 1.4
+    valid_from: 2026-12-30
+    host: Wafer
+    source: https://www.wafer.ai/pricing
+    status: verified
+    checked: 2026-12-30
+    note: "GLM-5.3; alkupäivä = havaintopäivä"
+  - model_id: glm-5-3-flash
+    input: 0.05
+    output: 0.2
+    valid_from: 2026-12-30
+    host: Wafer
+    source: https://www.wafer.ai/pricing
+    status: verified
+    checked: 2026-12-30
+    note: "GLM-5.3-Flash; alkupäivä = havaintopäivä"
+  - model_id: glm-5-4
+    input: 1.2
+    output: 4.0
+    valid_from: 2026-12-30
+    host: Wafer
+    source: https://www.wafer.ai/pricing
+    status: verified
+    checked: 2026-12-30
+    note: "GLM-5.4 (avoimet painot: Hugging Face zai-org/GLM-5.4, todettu 2026-12-30); alkupäivä = havaintopäivä"
+  - model_id: kimi-k3
+    input: 0.192
+    output: 15.0
+    valid_from: 2026-12-30
+    host: Wafer
+    source: https://www.wafer.ai/pricing
+    status: verified
+    checked: 2026-12-30
+    note: "Kimi-K3; alkupäivä = havaintopäivä"
+  - model_id: kimi-k3-1-pro
+    input: 1.8
+    output: 9.0
+    valid_from: 2026-12-30
+    host: Wafer
+    source: https://www.wafer.ai/pricing
+    status: verified
+    checked: 2026-12-30
+    note: "Kimi-K3.1-Pro (ei US-tasoa); alkupäivä = havaintopäivä"
+  - model_id: qwen-3-8-27b
+    input: 0.06
+    output: 1.96
+    valid_from: 2026-12-30
+    host: Wafer
+    source: https://www.wafer.ai/pricing
+    status: verified
+    checked: 2026-12-30
+    note: "Qwen3.8-27B; alkupäivä = havaintopäivä"
+  - model_id: qwen4-35b-a3b
+    input: 0.03
+    output: 0.18
+    valid_from: 2026-12-30
+    host: Wafer
+    source: https://www.wafer.ai/pricing
+    status: verified
+    checked: 2026-12-30
+    note: "Qwen4-35B-A3B; alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash
+    input: 0.19
+    output: 0.65
+    valid_from: 2026-12-30
+    host: Wafer
+    source: https://www.wafer.ai/pricing
+    status: verified
+    checked: 2026-12-30
+    note: "DeepSeek-V4.1-Flash (alkuperäinen versio; 1017 ja 1214 omina riveinään); alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash-1017
+    input: 0.066
+    output: 0.5
+    valid_from: 2026-12-30
+    host: Wafer
+    source: https://www.wafer.ai/pricing
+    status: verified
+    checked: 2026-12-30
+    note: "DeepSeek-V4.1-Flash-1017; alkupäivä = havaintopäivä"
+  - model_id: deepseek-v4-1-flash-1214
+    input: 0.066
+    output: 0.5
+    valid_from: 2026-12-30
+    host: Wafer
+    source: https://www.wafer.ai/pricing
+    status: verified
+    checked: 2026-12-30
+    note: "DeepSeek-V4.1-Flash-1214; alkupäivä = havaintopäivä"
+  - model_id: amazon-ergo
+    input: 1
+    output: 3
+    valid_from: 2026-12-30
+    host: Wafer
+    source: https://www.wafer.ai/pricing
+    status: verified
+    checked: 2026-12-30
+    note: "Ergo; alkupäivä = havaintopäivä"

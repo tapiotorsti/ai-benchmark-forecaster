@@ -12,12 +12,13 @@
 #   url + text = sivu ja tekstinpätkät, joiden kaikkien on löydyttävä (muu taulukkorakenne).
 #     Rivin hintojen on oltava teksteissä, paitsi kun promo: true (kampanja ilman
 #     päättymispäivää: sivu näyttää alennetun hinnan, kantaan on kirjattu listahinta).
+#
+# Alibaba Cloudin ja Qwen Cloudin sivuja ei haeta: Alibaba Cloudin sivuston ehdot ja Qwen Cloudin
+# asiakassopimus kieltävät automaattisen läpikäynnin ja tietojen kokoamisen (luettu 2026-12-30;
+# Qwen Cloudin sivuston omia ehtoja ei saatu luettua). Älä lisää niitä tähän.
 pages:
-  "Alibaba Cloud":
-    - table: https://www.alibabacloud.com/help/en/model-studio/model-pricing
   "Alibaba, Z.ai":
     - table: https://docs.z.ai/guides/overview/pricing
-    - table: https://www.alibabacloud.com/help/en/model-studio/model-pricing
   "Anthropic":
     - table: https://platform.claude.com/docs/en/about-claude/pricing
   "DeepInfra":
@@ -44,6 +45,8 @@ pages:
   "Together AI":
     - table: https://www.together.ai/pricing
     - table: https://docs.together.ai/docs/serverless-models
+  "Wafer":
+    - table: https://www.wafer.ai/pricing
   "xAI":
     - model: "https://docs.grok.com/docs/models/{name}"
 models:
@@ -83,23 +86,7 @@ models:
   - model_id: muse-ember
     url: https://dev.meta.ai/docs/pricing
     text: ["Up to 200K input tokens (per 1M tokens) Over 200K input tokens (per 1M tokens) Cached input $0.004 $0.012 Input $0.10 $0.30 Output $0.50 $1.50"]
-  # Sivu näyttää ensin toisen alueen, hintatason tai ilmaisversion
-  - model_id: kimi-k2-7-code
-    host: Alibaba Cloud
-    url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-    text: ["kimi-k2.7-code International $0.95 $4 "]
-  - model_id: kimi-k3
-    host: Alibaba Cloud
-    url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-    text: ["kimi-k3 International $3 $15 "]
-  - model_id: kimi-k3-1-pro
-    host: Alibaba Cloud
-    url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-    text: ["kimi-k3.1-pro International $2 Cache hit input: $0.2 $10 "]
-  - model_id: deepseek-v4-pro-0813
-    host: Alibaba Cloud
-    url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-    text: ["deepseek-v4-pro-0813 Context cache enjoys discounts International Peak $1.32 Off-peak $0.66 Peak $3.96 Off-peak $1.98 "]
+  # Sivu näyttää ensin toisen hintatason tai ilmaisversion
   - model_id: deepseek-v4-1-flash-1214
     host: Fireworks AI
     url: https://fireworks.ai/pricing
@@ -111,6 +98,13 @@ models:
     host: Together AI
     url: https://docs.together.ai/docs/serverless-models
     text: ["tencent/Hy4 1048576 $0.834 $0.042 $2.501 "]
+  - model_id: glm-5-3
+    host: Wafer
+    url: https://www.wafer.ai/pricing
+    text: ["GLM-5.3 $0.179 $0.178 $1.40 "]
+  - model_id: amazon-ergo
+    host: Wafer
+    name: Ergo
   # Alennus ilman päättymispäivää; rivi palaa tarkistettavaksi, kun merkintä poistuu
   - model_id: qwen4-35b-a3b
     host: DeepInfra
@@ -123,3 +117,15 @@ models:
     manual: "hinnat näkyvät vain selaimessa: https://platform.kimi.ai/docs/pricing/chat-k3"
   - model_id: kimi-k3-1-pro
     manual: "hinnat näkyvät vain selaimessa"
+  - model_id: qwen3-7-flash
+    manual: &alibaba "Alibaba Cloudin ehdot kieltävät automaattisen haun"
+  - model_id: qwen3-7-plus
+    manual: *alibaba
+  - model_id: qwen-3-8-max
+    manual: *alibaba
+  - model_id: qwen3-8-max-0902
+    manual: *alibaba
+  - model_id: qwen4-35b-a3b
+    manual: *alibaba
+  - model_id: qwen4-max
+    manual: *alibaba

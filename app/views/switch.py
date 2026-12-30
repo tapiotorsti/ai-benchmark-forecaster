@@ -497,7 +497,8 @@ with st.expander(tr("Mitkä palveluntarjoajat ovat mukana?", "Which providers ar
             """
 - **Suljetut mallit** (esim. Claude, GPT, Gemini): valmistajan oman rajapinnan listahinta.
 - **Avoimet mallit** (esim. DeepSeek, Kimi, GLM): halvin hinta, jonka olemme kirjanneet
-  valmistajalta, DeepInfralta, Together AI:lta, Fireworks AI:lta tai Alibaba Cloudilta.
+  valmistajalta, DeepInfralta, Together AI:lta, Fireworks AI:lta, Waferilta tai
+  Alibaba Cloudilta.
   Kaikkien hintaa ei ole kirjattu jokaiselle mallille.
 - **Eivät mukana:** muiden valmistajien mallien hinnat Amazon Bedrockissa, Google Vertex AI:ssa ja
   Microsoft Azuressa, välittäjät kuten OpenRouter ja oma palvelin. Jos ostat niiltä, syötä oma
@@ -506,8 +507,8 @@ with st.expander(tr("Mitkä palveluntarjoajat ovat mukana?", "Which providers ar
             """
 - **Closed models** (e.g. Claude, GPT, Gemini): the list price of the maker's own API.
 - **Open models** (e.g. DeepSeek, Kimi, GLM): the lowest price we have recorded from the maker,
-  DeepInfra, Together AI, Fireworks AI or Alibaba Cloud. Not every provider's price is recorded
-  for every model.
+  DeepInfra, Together AI, Fireworks AI, Wafer or Alibaba Cloud. Not every provider's price is
+  recorded for every model.
 - **Not included:** prices of other makers' models on Amazon Bedrock, Google Vertex AI and Microsoft
   Azure, resellers such as OpenRouter, and your own server. If you buy from them, enter your own
   price.

@@ -57,10 +57,10 @@ retirements:
 host_checks:
   - model_id: mistral-5-flash-preview
     checked: 2026-12-23
-    note: "Ei hintaa DeepInfran, Together AI:n, Fireworks AI:n eikä Alibaba Cloudin hinnastossa"
+    note: "Ei hintaa DeepInfran, Together AI:n, Fireworks AI:n eikä Alibaba Cloudin hinnastossa; ei myöskään Waferilla (2026-12-30)"
   - model_id: mistral-5-nano-preview
     checked: 2026-12-23
-    note: "Ei hintaa DeepInfran, Together AI:n, Fireworks AI:n eikä Alibaba Cloudin hinnastossa"
+    note: "Ei hintaa DeepInfran, Together AI:n, Fireworks AI:n eikä Alibaba Cloudin hinnastossa; ei myöskään Waferilla (2026-12-30)"
   - model_id: mistral-large-4
     checked: 2026-12-23
-    note: "Ei hintaa DeepInfran, Together AI:n, Fireworks AI:n eikä Alibaba Cloudin hinnastossa"
+    note: "Ei hintaa DeepInfran, Together AI:n, Fireworks AI:n eikä Alibaba Cloudin hinnastossa; ei myöskään Waferilla (2026-12-30)"
