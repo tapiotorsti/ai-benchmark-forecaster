@@ -571,28 +571,67 @@ def test_costs_models_view(app_env, synth):
     assert any("cost frontier" in c.value for c in at.caption)
 
 
+def test_help_texts_match():
+    """Ohjeen kieliversiot vastaavat toisiaan, tehtäväkortit kattavat kaikki julkiset sivut ja
+    sanaston ryhmät kaikki termit täsmälleen kerran."""
+    from forecaster.dashboard import guide, ui
+
+    assert list(guide.HELP_TASKS) == list(guide.HELP_TASKS_EN)
+    assert set(guide.HELP_TASKS) == set(ui.page_files(public=True)) - {"help.py"}
+    assert list(guide.HELP) == list(guide.HELP_EN)
+    for tab, topics in guide.HELP.items():
+        assert list(topics) == list(guide.HELP_EN[tab])
+        for key, (_, _, more) in topics.items():
+            assert bool(more) == bool(guide.HELP_EN[tab][key][2]), key
+    keys = [k for _, _, ks in guide.TERM_GROUPS for k in ks]
+    assert sorted(keys) == sorted(guide.TERM_LABELS) == sorted(guide.TERMS)
+
+
+def test_glossary_search():
+    from forecaster.dashboard import guide
+
+    assert sum(len(items) for _, items in guide.glossary("en")) == len(guide.TERM_LABELS)
+    found = guide.glossary("fi", " PUOLIINTUMIS ")
+    assert [g for g, _ in found] == ["Hinnat"]
+    assert guide.glossary("fi", "olematontermi") == []
+
+
 def test_help_page(app_env):
-    """Ohjesivu: osiot molemmilla kielillä samassa järjestyksessä, sanasto kattaa kaikki termit,
-    eikä englanninkielisessä näkymässä ole suomenkielisiä tekstejä."""
+    """Ohjesivu: kortit, välilehdet, molemmat kuvat ja sanasto molemmilla kielillä; haku rajaa
+    sanaston, eikä englanninkielisessä näkymässä ole suomenkielisiä tekstejä."""
     from streamlit.testing.v1 import AppTest
 
     from forecaster.dashboard import guide
 
-    assert len(guide.HELP) == len(guide.HELP_EN)
-    assert set(guide.TERM_LABELS) == set(guide.TERMS)
     for lng, title in (("fi", "Ohje"), ("en", "Guide")):
         at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "help.py"), default_timeout=120)
         at.session_state["lang"] = lng
         at.run()
         assert not at.exception, (lng, at.exception)
         assert [t.value for t in at.title] == [title]
-        heads = [s.value for s in at.subheader]
-        assert heads[:-1] == [h for h, _ in guide.help_sections(lng)]
-        assert len(at.expander) == len(guide.TERM_LABELS)
+        assert len(at.tabs) == 4
+        assert len(at.get("plotly_chart")) == 2
+        labels = [e.label for e in at.expander]
+        assert set(labels) >= {t for _, items in guide.glossary(lng) for t, _ in items}
     texts = [s.value for s in at.subheader] + [c.value for c in at.caption]
     texts += [e.label for e in at.expander] + [m.value for m in at.markdown]
     leaks = [t for t in texts for w in FINNISH_MARKERS if w in t]
     assert not leaks, leaks
+    at.text_input[0].set_value("halving").run()
+    assert "Halving time" in [e.label for e in at.expander]
+    assert "Residual" not in [e.label for e in at.expander]
+
+
+def test_help_page_without_db(tmp_path, monkeypatch):
+    """Ilman kantaa ohje näkyy ilman kuvia."""
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setenv("FORECASTER_ROOT", str(tmp_path))
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "help.py"), default_timeout=120)
+    at.run()
+    assert not at.exception, at.exception
+    assert len(at.tabs) == 4
+    assert not at.get("plotly_chart")
 
 
 @pytest.mark.parametrize("page", PAGES)

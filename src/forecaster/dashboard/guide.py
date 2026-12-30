@@ -773,209 +773,400 @@ PAGE_GUIDES_EN: dict[str, str] = {
 
 
 # --- Ohjesivu: johdanto lukijalle, jolle aihe ei ole tuttu ---------------------------------
-# (otsikko, markdown). Tekniset määritelmät tulevat sivun loppuun TERMS-sanakirjasta.
+# Sivu (app/views/help.py): johdanto, tehtäväkortit (linkit sivuille) ja välilehdet. Tekniset
+# määritelmät ovat Sanasto-välilehdellä TERMS-sanakirjasta.
 
-HELP: list[tuple[str, str]] = [
-    (
-        "Mikä tämä on?",
-        """
+HELP_INTRO = """
 Sovellus seuraa, kuinka kyvykkäitä tekoälyn kielimallit ovat, kuinka nopeasti parhaat mallit
-kehittyvät ja kuinka nopeasti tietyn tasoinen kyvykkyys halpenee. Mallien testitulokset
-tulevat Epoch AI:lta. Mallit on testattu eri testeillä, joten ne sijoitetaan tilastollisella
-mallilla yhteiselle asteikolle, jolla niitä voi verrata. Data päivitetään kerran viikossa.
-Epoch testaa uudet mallit viiveellä, joten aivan uusimmat mallit puuttuvat usein.
-""",
-    ),
-    (
-        "Tärkeimmät käsitteet",
-        """
-- **Benchmark** on testi, jolla mallin kykyjä mitataan, esimerkiksi matematiikan tai
-  ohjelmoinnin tehtäviä. Tulos on yleensä oikein ratkaistujen tehtävien osuus.
-- **Kyvykkyys θ** (theta) on mallin paikka yhteisellä asteikolla. Vertailukohdat on sovittu:
-  kokonaiskyvykkyydessä GPT-4 (kesäkuu 2023) = 0 ja GPT-5 = 3.5. Asteikko on suhteellinen,
-  vähän kuten celsiusasteet: nollakohta on sovittu, ja olennaista on mallien välinen ero
-  (θ 4 ei ole kaksi kertaa niin kyvykäs kuin θ 2). θ ei ole prosentti eikä pistemäärä. Mitä
-  suurempi θ, sitä vaikeampia tehtäviä malli todennäköisesti ratkaisee.
-- **Keskivirhe (SE)** kertoo, kuinka tarkasti θ tunnetaan. Se on usein suuri mallilla, jolla
-  on vähän testituloksia tai tuloksia vain heikosti erottelevista testeistä. Pieni ero kahden
-  mallin välillä voi siksi olla sattumaa; Mallit-sivu kertoo, erottuvatko mallit toisistaan.
-- **Rintama** on joukko malleja, joiden θ-arvio on korkeampi kuin yhdenkään aiemmin julkaistun
-  mallin. Arviot tarkentuvat datan karttuessa, joten rintama voi muuttua. Rintamaan päätyy myös
-  malleja, joiden tulokset sattuivat olemaan onnekkaita, joten havaitut ennätykset ovat
-  keskimäärin hieman todellista kyvykkyyttä korkeampia (Yleiskuva näyttää myös korjatun
-  arvion).
-- **Ennuste ja väli:** P50 on ennusteen keskikohta. P10–P90 on väli, johon tulevan
-  rintamamallin pitäisi osua 8 kertaa 10:stä. Tämä on tavoitetaso: toteutunutta osuvuutta
-  seurataan Yleiskuva-sivulla, mutta sitä ei ole vielä voitu todentaa. Kustannusennusteessa
-  väli koskee tason halvinta hintaa. Ennuste olettaa, että viime vuosien kehitysvauhti jatkuu
-  samana (vauhti arvioidaan vuoden 2023 jälkeisistä rintamamalleista, viimeisimpiä vuosia
-  painottaen).
-- **Tokenit ja hinta:** kielimallit käsittelevät tekstiä tokeneina, jotka ovat sanoja tai
-  sanojen osia (OpenAI:n nyrkkisäännön mukaan englanniksi noin ¾ sanaa tokenia kohden).
-  Hinnat ovat dollareita miljoonaa tokenia kohden. Valmistajat hinnoittelevat syötteen (input)
-  ja mallin vastauksen (output) erikseen. Sovellus yhdistää ne yhdeksi luvuksi (blended)
-  kaavalla (3 × input + output) / 4. Kaava olettaa syötettä olevan kolme kertaa enemmän kuin
-  vastausta. Tämä on sopimus: todellinen suhde vaihtelee käytön mukaan, ja esimerkiksi
-  päättelevät mallit tuottavat paljon vastaustokeneita.
-- **Kustannusrintama** (Kustannukset-sivu): mallit, joille ei löydy toista mallia, joka olisi
-  vähintään yhtä kyvykäs ja enintään yhtä kallis. Rintama lasketaan θ:n piste-estimaateista,
-  joten moni rintaman ulkopuolinen malli on epävarmuuden rajoissa yhtä hyvä.
-- **Puoliintumisaika:** aika, jossa tietyn kyvykkyystason halvin hinta puolittuu, jos hinta
-  laskee jatkossakin nykyvauhtia.
-""",
-    ),
-    (
-        "Kuvaajien lukeminen",
-        """
-- **Vie hiiri pisteen päälle tai napauta sitä**, niin näet mallin nimen ja luvut.
-- **Logaritminen asteikko:** hintakuvaajissa jokainen kymmenkertainen hinta (0.1 → 1 → 10)
-  on yhtä pitkän matkan päässä. Näin halvat ja kalliit mallit mahtuvat samaan kuvaan, ja
-  suora laskeva viiva tarkoittaa, että hinta laskee joka vuosi samassa suhteessa.
-- **Varjostetut kaistat** kuvaavat epävarmuutta. Yleiskuvassa vaaleampi kaista on väli, jolle
-  yksittäisen tulevan rintamamallin odotetaan osuvan (P10–P90). Tummempi kaista kuvaa vain
-  trendiviivan epävarmuutta. Kustannusennuste on rajattu nykyisen halvimman hinnan ja markkinan
-  lattian väliin, joten kapea kaista voi johtua rajauksesta eikä varmuudesta.
-- **Ohjeet sivuilla:** jokaisella muulla sivulla on yläosassa osio "Miten tätä luetaan", ja
-  lukujen vieressä oleva ?-kuvake selittää luvun.
-""",
-    ),
-    (
-        "Sivut",
-        """
-- **Yleiskuva:** rintaman kehitys ja ennuste sekä se, miten aiemmat ennusteet ovat osuneet.
-- **Mallit:** mallien kyvykkyys ja sen epävarmuus, kahden mallin vertailu ja yksittäisen
-  mallin tulokset testeittäin.
-- **Mallin tiedot:** hae malli ja näe sen taso, testitulokset, ennusteet ja hinnat yhdellä sivulla.
-- **Mallin vaihto:** halvemmat vaihtoehdot käyttämällesi mallille, säästö ja arvio siitä, ovatko
-  ne vähintään yhtä kyvykkäitä.
-- **Benchmarkit:** testit, niiden vaikeus ja erottelukyky sekä testit, joissa kärkimallit ovat
-  jo lähellä kattoa.
-- **Kustannukset:** kuinka nopeasti tietyn tason kyvykkyys halpenee, sekä mallien nykyhinta
-  kyvykkyyden rinnalla.
-- **Simulaattori:** kokeile, miten mallien kyvykkyysarviot muuttuvat, kun testien painoja tai
-  rajauksia muutetaan.
-""",
-    ),
-    (
-        "Mitä luvut eivät kerro",
-        """
-- θ mittaa kykyä niissä testeissä, jotka aineistossa ovat. Se ei ole yleinen "älykkyys", ja
-  mallin hyöty omassa käytössäsi voi poiketa.
-- Testitulos voi olla liian hyvä, jos testin tehtävät ovat päätyneet mallin koulutusdataan.
-  Tuloksia, jotka ovat selvästi parempia kuin mallin muut tulokset antavat odottaa, poistetaan
-  (enintään yksi mallia kohden). Syy voi olla tämä, mutta sitä ei ole todennettu. Jos malli on
-  nähnyt monen testin tehtäviä tasaisesti, suodatin ei huomaa sitä.
-- Hinnat ovat halvimpia julkaistuja listahintoja, avoimilla malleilla usein jonkin
-  palveluntarjoajan hinta. Maksettu hinta voi olla moninkertainen, ja tehtäväkohtainen
-  kustannus riippuu lisäksi siitä, kuinka monta tokenia malli käyttää.
-- Ennusteet jatkavat viime vuosien kehitysvauhtia. Ne eivät ennakoi läpimurtoja tai
-  hidastumista.
-""",
-    ),
-]
+kehittyvät ja kuinka nopeasti tietyn tasoinen kyvykkyys halpenee. Testitulokset tulevat
+Epoch AI:lta, ja data päivitetään kerran viikossa. Epoch testaa uudet mallit viiveellä, joten
+aivan uusimmat mallit puuttuvat usein.
+"""
 
-HELP_EN: list[tuple[str, str]] = [
-    (
-        "What is this?",
-        """
+HELP_INTRO_EN = """
 This app tracks how capable AI language models are, how quickly the best models improve and
-how quickly a given level of capability gets cheaper. The benchmark results come from Epoch
-AI. The models have been tested on different benchmarks, so a statistical model places them on
-a common scale where they can be compared. The data is updated once a week. Epoch tests new
-models with a delay, so the very newest models are often missing.
-""",
-    ),
-    (
-        "Key concepts",
-        """
-- A **benchmark** is a test that measures a model's abilities, for example maths or
-  programming tasks. The result is usually the share of tasks solved correctly.
-- **Capability θ** (theta) is a model's position on the common scale. The reference points are
-  fixed by convention: in overall capability, GPT-4 (June 2023) = 0 and GPT-5 = 3.5. The scale
-  is relative, a bit like degrees Celsius: the zero point is agreed, and what matters is the
-  difference between models (θ 4 is not twice as capable as θ 2). θ is neither a percentage
-  nor a score. The higher θ is, the harder the tasks a model is likely to solve.
-- **Standard error (SE)** tells how precisely θ is known. It is often large for a model with
-  few test results or with results only from weakly discriminating benchmarks. A small
-  difference between two models can therefore be chance; the Models page shows whether two
-  models can be told apart.
-- The **frontier** is the set of models whose θ estimate is higher than that of any earlier
-  released model. The estimates become more precise as data accumulates, so the frontier can
-  change. Models whose results happened to be lucky also end up on the frontier, so the
-  observed records are on average slightly above the true capability (the Overview page also
-  shows a corrected estimate).
-- **Forecast and interval:** P50 is the middle of the forecast. P10–P90 is the range that a
-  future frontier model should fall into 8 times out of 10. This is the target level: the
-  actual hit rate is tracked on the Overview page, but it cannot be verified yet. In the cost
-  forecast, the interval refers to the cheapest price at the level. The forecast assumes that
-  the pace of progress of recent years continues (the pace is estimated from frontier models
-  since 2023, weighting the most recent years).
-- **Tokens and price:** language models process text as tokens, which are words or parts of
-  words (OpenAI's rule of thumb is about ¾ of an English word per token). Prices are in dollars
-  per million tokens. Vendors price the input and the model's response (output) separately.
-  The app combines them into one figure (blended) with the formula (3 × input + output) / 4.
-  The formula assumes three times as much input as output. This is a convention: the actual
-  ratio depends on usage, and reasoning models, for example, produce many output tokens.
-- **Cost frontier** (Costs page): models for which there is no other model that is at least as
-  capable and at most as expensive. The frontier is computed from point estimates of θ, so
-  many models off the frontier are equally good within the uncertainty.
-- **Halving time:** the time it takes for the cheapest price at a given capability level to
-  halve, if the price keeps falling at its current rate.
-""",
-    ),
-    (
-        "Reading the charts",
-        """
-- **Hover over or tap a point** to see the model's name and figures.
-- **Logarithmic scale:** in the price charts, each tenfold step in price (0.1 → 1 → 10) is the
-  same distance apart. This fits cheap and expensive models in one chart, and a straight
-  falling line means the price falls by the same proportion every year.
-- **Shaded bands** show uncertainty. On the Overview page, the lighter band is the range a
-  single future frontier model is expected to fall into (P10–P90). The darker band shows only
-  the uncertainty of the trend line. The cost forecast is bounded between the current cheapest
-  price and the market floor, so a narrow band can come from the bounds rather than certainty.
-- **Help on the pages:** every other page has a "How to read this" section at the top, and
-  the ? icon next to a figure explains it.
-""",
-    ),
-    (
-        "Pages",
-        """
-- **Overview:** how the frontier has developed, the forecast, and how earlier forecasts have
-  turned out.
-- **Models:** each model's capability and its uncertainty, a comparison of two models, and a
-  single model's results per benchmark.
-- **Model details:** search for a model and see its level, test results, forecasts and prices on one
-  page.
-- **Switch models:** cheaper alternatives to the model you use, the saving, and an estimate of
-  whether they are at least as capable.
-- **Benchmarks:** the tests, how difficult and how discriminating they are, and which tests
-  the top models are already close to maxing out.
-- **Costs:** how quickly a given level of capability gets cheaper, and models' current prices
-  next to their capability.
-- **Simulator:** try how the models' capability estimates change when you change the weights
-  of the benchmarks or exclude some of them.
-""",
-    ),
-    (
-        "What the figures do not tell",
-        """
-- θ measures ability on the benchmarks in the data. It is not general "intelligence", and a
-  model's usefulness for your own work may differ.
-- A result can be too good if the benchmark's tasks have ended up in the model's training
-  data. Results that are clearly better than the model's other results would suggest are
-  removed (at most one per model). This may be the reason, but it has not been verified. If a
-  model has seen the tasks of many benchmarks evenly, the filter does not notice it.
-- Prices are the cheapest published list prices, for open models often the price of a hosting
-  provider. The price actually paid can be several times higher, and the cost per task also
-  depends on how many tokens the model uses.
-- The forecasts extend the pace of progress of recent years. They do not anticipate
-  breakthroughs or slowdowns.
-""",
-    ),
-]
+how quickly a given level of capability gets cheaper. The test results come from Epoch AI, and
+the data is updated once a week. Epoch tests new models with a delay, so the very newest models
+are often missing.
+"""
 
-# Sanaston otsikot TERMS-avaimille (suomi, englanti); järjestys = näyttöjärjestys
+# Tehtäväkortit: sivu → (lukijan tavoite, mitä sivu näyttää). Jokainen julkinen sivu on mukana
+# (testi valvoo), jotta uusi sivu ei unohdu ohjeesta.
+HELP_TASKS: dict[str, tuple[str, str]] = {
+    "model.py": ("Tutustu yhteen malliin", "Taso, testitulokset, ennusteet ja hinnat."),
+    "models.py": ("Vertaa malleja", "Kaikki mallit järjestyksessä ja kahden mallin ero."),
+    "switch.py": ("Löydä halvempi malli", "Vaihtoehdot nykyiselle mallillesi ja säästö."),
+    "overview.py": ("Katso ennuste", "Mihin parhaiden mallien kyvykkyys on menossa."),
+    "weekly.py": ("Mitä muuttui viikossa?", "Uudet mallit, testitulokset ja ennusteen muutos."),
+    "scorecard.py": ("Ovatko ennusteet osuneet?", "Ennusteet verrattuna toteutuneeseen."),
+    "costs.py": ("Seuraa hintoja", "Kuinka nopeasti sama kyvykkyys halpenee."),
+    "benchmarks.py": ("Tutki testejä", "Vaikeus, erottelukyky ja lähes ratkaistut testit."),
+    "simulator.py": (
+        "Kokeile omia painotuksia",
+        "Miten arviot muuttuvat, jos testejä painotetaan toisin.",
+    ),
+}
+HELP_TASKS_EN: dict[str, tuple[str, str]] = {
+    "model.py": ("Look up one model", "Level, test results, forecasts and prices."),
+    "models.py": ("Compare models", "All models in order, and the gap between two models."),
+    "switch.py": ("Find a cheaper model", "Alternatives to your current model and the saving."),
+    "overview.py": ("See the forecast", "Where the capability of the best models is heading."),
+    "weekly.py": (
+        "What changed this week?",
+        "New models, test results and the change in the forecast.",
+    ),
+    "scorecard.py": ("Have the forecasts held up?", "Forecasts compared with what happened."),
+    "costs.py": ("Follow prices", "How quickly the same capability gets cheaper."),
+    "benchmarks.py": ("Explore the tests", "Difficulty, discrimination and nearly solved tests."),
+    "simulator.py": (
+        "Try your own weights",
+        "How the estimates change if tests are weighted differently.",
+    ),
+}
+
+# Aiheet välilehdittäin: avain → (otsikko, lyhyt selitys, tarkennus "Lue lisää" -osioon tai "").
+# Aiheiden theta ja forecast yläpuolella on kuva oikeilla luvuilla; forecast-tekstin numerot
+# 1–4 vastaavat kuvan merkkejä (charts.help_forecast).
+HelpTopics = dict[str, tuple[str, str, str]]
+HELP: dict[str, HelpTopics] = {
+    "basics": {
+        "theta": (
+            "Kyvykkyys θ",
+            """
+θ (theta) on mallin paikka yhteisellä asteikolla. **Mitä suurempi θ, sitä vaikeampia tehtäviä
+malli todennäköisesti ratkaisee.** Se ei ole prosentti eikä pistemäärä.
+""",
+            """
+Mallit on testattu eri testeillä, joten tilastollinen malli sijoittaa ne samalle asteikolle.
+Kokonaiskyvykkyydelle on sovittu kaksi vertailukohtaa: GPT-4 (kesäkuu 2023) = 0 ja GPT-5 = 3.5.
+Asteikko toimii vähän kuten celsiusasteet: nollakohta on sovittu, ja olennaista on mallien
+välinen ero. θ 4 ei ole kaksi kertaa niin kyvykäs kuin θ 2.
+""",
+        ),
+        "forecast": (
+            "Ennuste",
+            """
+1. **Siniset pisteet** ovat rintama: malleja, joiden θ-arvio on korkeampi kuin yhdenkään
+   aiemmin julkaistun mallin.
+2. **Pystyviiva** on tämä päivä.
+3. **Katkoviiva** on arvioitu kehityssuunta.
+4. **Sininen alue** on väli, jolle uuden ennätysmallin pitäisi osua 8 kertaa 10:stä.
+   Tämä on tavoite, jota ei ole vielä voitu todentaa.
+""",
+            """
+Väliä merkitään P10–P90. P50 on ennusteen keskikohta: puolet ennustejakaumasta on sen alla.
+Välin toteutumista seurataan Yleiskuvassa ja Pistekirjassa. Yleiskuvan
+kaaviossa on lisäksi tummempi alue, joka kuvaa vain kehityssuunnan epävarmuutta.
+
+Ennuste olettaa, että viime vuosien kehitysvauhti jatkuu. Vauhti arvioidaan vuoden 2023
+jälkeisistä rintamamalleista, viimeisimpiä vuosia painottaen.
+
+Arviot tarkentuvat datan karttuessa, joten rintama voi muuttua. Rintamaan päätyy myös malleja,
+joiden tulokset sattuivat olemaan onnekkaita, joten havaitut ennätykset ovat keskimäärin hieman
+todellista kyvykkyyttä korkeampia. Yleiskuva näyttää myös korjatun arvion.
+""",
+        ),
+        "benchmark": (
+            "Testi eli benchmark",
+            """
+Malli ratkaisee esimerkiksi matematiikan tai ohjelmoinnin tehtäviä. Tulos on yleensä oikein
+ratkaistujen tehtävien osuus.
+""",
+            "",
+        ),
+        "se": (
+            "Epävarmuus (SE)",
+            """
+Keskivirhe kertoo, kuinka tarkasti θ tunnetaan. Pieni ero kahden mallin välillä voi olla
+sattumaa.
+""",
+            """
+Keskivirhe on usein suuri mallilla, jolla on vähän testituloksia tai tuloksia vain heikosti
+erottelevista testeistä. Mallit-sivu kertoo, erottuvatko kaksi mallia toisistaan.
+""",
+        ),
+        "price": (
+            "Tokenit ja hinta",
+            """
+Mallit käsittelevät tekstiä tokeneina eli sanoina tai sanojen osina. Hinnat ovat dollareita
+miljoonaa tokenia kohden.
+""",
+            """
+OpenAI:n nyrkkisäännön mukaan yksi token on englanniksi noin ¾ sanaa. Syöte (input) ja
+mallin vastaus (output) hinnoitellaan erikseen. Sovellus yhdistää ne yhdeksi luvuksi (blended)
+kaavalla (3 × input + output) / 4.
+
+**Esimerkki:** jos input maksaa 2 USD ja output 10 USD, yhdistetty hinta on
+(3 × 2 + 10) / 4 = 4 USD.
+
+Kaava olettaa syötettä olevan kolme kertaa enemmän kuin vastausta. Tämä on sopimus: todellinen
+suhde vaihtelee käytön mukaan, ja esimerkiksi päättelevät mallit tuottavat paljon
+vastaustokeneita.
+""",
+        ),
+    },
+    "charts": {
+        "hover": (
+            "Pisteen tiedot",
+            "Vie hiiri pisteen päälle tai napauta sitä, niin näet mallin nimen ja luvut.",
+            "",
+        ),
+        "page_help": (
+            "Apua sivuilla",
+            """
+Jokaisella muulla sivulla on yläosassa osio "Miten tätä luetaan". Lukujen vieressä oleva
+?-kuvake selittää luvun.
+""",
+            "",
+        ),
+        "log": (
+            "Logaritminen hinta-asteikko",
+            """
+Hintakuvaajissa 0.1 → 1 → 10 USD ovat yhtä pitkän matkan päässä toisistaan. Näin halvat ja
+kalliit mallit mahtuvat samaan kuvaan. Suora laskeva viiva tarkoittaa, että hinta laskee joka
+vuosi samassa suhteessa.
+""",
+            "",
+        ),
+        "cost_band": (
+            "Kustannusennusteen kaista",
+            """
+Väli koskee tason halvinta hintaa. Ennuste on rajattu nykyisen halvimman hinnan ja markkinan
+lattian väliin, joten kapea kaista voi johtua rajauksesta eikä varmuudesta.
+""",
+            "",
+        ),
+        "cost_frontier": (
+            "Kustannusrintama",
+            """
+Mallit, joille ei löydy toista mallia, joka olisi vähintään yhtä kyvykäs ja enintään yhtä
+kallis. Rintama lasketaan θ:n piste-estimaateista, joten moni rintaman ulkopuolinen malli on
+epävarmuuden rajoissa yhtä hyvä.
+""",
+            "",
+        ),
+        "halving": (
+            "Puoliintumisaika",
+            """
+Aika, jossa tietyn kyvykkyystason halvin hinta puolittuu, jos hinta laskee jatkossakin
+nykyvauhtia.
+""",
+            "",
+        ),
+    },
+    "limits": {
+        "own_use": (
+            "θ ei kerro sopivuudesta omaan käyttöösi",
+            """
+θ mittaa kykyä niissä testeissä, jotka aineistossa ovat. Se ei ole yleinen "älykkyys", ja
+mallin hyöty omassa käytössäsi voi poiketa.
+""",
+            "",
+        ),
+        "contamination": (
+            "Testitulos voi olla liian hyvä",
+            """
+Näin voi käydä, jos testin tehtävät ovat päätyneet mallin koulutusdataan. Tuloksia, jotka ovat
+selvästi parempia kuin mallin muut tulokset antavat odottaa, poistetaan (enintään yksi mallia
+kohden).
+""",
+            """
+Syy poikkeavaan tulokseen voi olla koulutusdata, mutta sitä ei ole todennettu. Jos malli on
+nähnyt monen testin tehtäviä tasaisesti, suodatin ei huomaa sitä.
+""",
+        ),
+        "list_price": (
+            "Hinta on listahinta",
+            """
+Hinnat ovat halvimpia julkaistuja listahintoja, avoimilla malleilla usein jonkin
+palveluntarjoajan hinta. Maksettu hinta voi olla moninkertainen, ja tehtäväkohtainen kustannus
+riippuu lisäksi siitä, kuinka monta tokenia malli käyttää.
+""",
+            "",
+        ),
+        "trend": (
+            "Ennuste jatkaa nykyistä kehitystä",
+            """
+Ennusteet jatkavat viime vuosien kehitysvauhtia. Ne eivät ennakoi läpimurtoja tai hidastumista.
+""",
+            "",
+        ),
+    },
+}
+
+HELP_EN: dict[str, HelpTopics] = {
+    "basics": {
+        "theta": (
+            "Capability θ",
+            """
+θ (theta) is a model's position on a common scale. **The higher θ is, the harder the tasks the
+model is likely to solve.** It is neither a percentage nor a score.
+""",
+            """
+The models have been tested on different benchmarks, so a statistical model places them on the
+same scale. For overall capability, two reference points are fixed by convention: GPT-4 (June
+2023) = 0 and GPT-5 = 3.5. The scale works a bit like degrees Celsius: the zero point is agreed,
+and what matters is the difference between models. θ 4 is not twice as capable as θ 2.
+""",
+        ),
+        "forecast": (
+            "The forecast",
+            """
+1. **Blue points** are the frontier: models whose θ estimate is higher than that of any earlier
+   released model.
+2. **The vertical line** is today.
+3. **The dashed line** is the estimated direction of progress.
+4. **The blue area** is the range a new record-setting model should fall into 8 times out of 10.
+   This is a target that cannot be verified yet.
+""",
+            """
+The range is written P10–P90. P50 is the middle of the forecast: half of the forecast distribution
+lies below it. How often the range is hit is tracked on the Overview and Scorecard pages. The
+chart on the Overview page also has a darker area, which shows only the uncertainty of the
+direction of progress.
+
+The forecast assumes that the pace of progress of recent years continues. The pace is estimated
+from frontier models since 2023, weighting the most recent years.
+
+The estimates become more precise as data accumulates, so the frontier can change. Models whose
+results happened to be lucky also end up on the frontier, so the observed records are on average
+slightly above the true capability. The Overview page also shows a corrected estimate.
+""",
+        ),
+        "benchmark": (
+            "Test, or benchmark",
+            """
+The model solves, for example, maths or programming tasks. The result is usually the share of
+tasks solved correctly.
+""",
+            "",
+        ),
+        "se": (
+            "Uncertainty (SE)",
+            """
+The standard error tells how precisely θ is known. A small difference between two models can be
+chance.
+""",
+            """
+The standard error is often large for a model with few test results or with results only from
+weakly discriminating benchmarks. The Models page shows whether two models can be told apart.
+""",
+        ),
+        "price": (
+            "Tokens and price",
+            """
+Models process text as tokens, which are words or parts of words. Prices are in dollars per
+million tokens.
+""",
+            """
+OpenAI's rule of thumb is about ¾ of an English word per token. The input and the model's
+response (output) are priced separately. The app combines them into one figure (blended) with the
+formula (3 × input + output) / 4.
+
+**Example:** if input costs 2 USD and output 10 USD, the blended price is
+(3 × 2 + 10) / 4 = 4 USD.
+
+The formula assumes three times as much input as output. This is a convention: the actual ratio
+depends on usage, and reasoning models, for example, produce many output tokens.
+""",
+        ),
+    },
+    "charts": {
+        "hover": (
+            "Details of a point",
+            "Hover over or tap a point to see the model's name and figures.",
+            "",
+        ),
+        "page_help": (
+            "Help on the pages",
+            """
+Every other page has a "How to read this" section at the top. The ? icon next to a figure
+explains it.
+""",
+            "",
+        ),
+        "log": (
+            "Logarithmic price scale",
+            """
+In the price charts, 0.1 → 1 → 10 USD are the same distance apart. This fits cheap and expensive
+models in one chart. A straight falling line means the price falls by the same proportion every
+year.
+""",
+            "",
+        ),
+        "cost_band": (
+            "Band of the cost forecast",
+            """
+The interval refers to the cheapest price at the level. The forecast is bounded between the
+current cheapest price and the market floor, so a narrow band can come from the bounds rather
+than certainty.
+""",
+            "",
+        ),
+        "cost_frontier": (
+            "Cost frontier",
+            """
+Models for which there is no other model that is at least as capable and at most as expensive.
+The frontier is computed from point estimates of θ, so many models off the frontier are equally
+good within the uncertainty.
+""",
+            "",
+        ),
+        "halving": (
+            "Halving time",
+            """
+The time it takes for the cheapest price at a given capability level to halve, if the price
+keeps falling at its current rate.
+""",
+            "",
+        ),
+    },
+    "limits": {
+        "own_use": (
+            "θ does not tell how well a model suits your work",
+            """
+θ measures ability on the benchmarks in the data. It is not general "intelligence", and a
+model's usefulness for your own work may differ.
+""",
+            "",
+        ),
+        "contamination": (
+            "A test result can be too good",
+            """
+This can happen if the benchmark's tasks have ended up in the model's training data. Results
+that are clearly better than the model's other results would suggest are removed (at most one
+per model).
+""",
+            """
+Training data may be the reason for an unusual result, but this has not been verified. If a
+model has seen the tasks of many benchmarks evenly, the filter does not notice it.
+""",
+        ),
+        "list_price": (
+            "Prices are list prices",
+            """
+Prices are the cheapest published list prices, for open models often the price of a hosting
+provider. The price actually paid can be several times higher, and the cost per task also
+depends on how many tokens the model uses.
+""",
+            "",
+        ),
+        "trend": (
+            "The forecast extends current progress",
+            """
+The forecasts extend the pace of progress of recent years. They do not anticipate breakthroughs
+or slowdowns.
+""",
+            "",
+        ),
+    },
+}
+
+_DOCS = "https://github.com/tapiotorsti/ai-benchmark-forecaster/blob/main/docs/"
+METHOD_URL = _DOCS + "metodologia.md"
+METHOD_URL_EN = _DOCS + "metodologia.en.md"
+
+# Sanaston otsikot TERMS-avaimille (suomi, englanti)
 TERM_LABELS: dict[str, tuple[str, str]] = {
     "theta": ("Kyvykkyys θ", "Capability θ"),
     "theta_se": ("Keskivirhe (SE)", "Standard error (SE)"),
@@ -1008,15 +1199,33 @@ TERM_LABELS: dict[str, tuple[str, str]] = {
 }
 
 
-def help_sections(lang: str = "fi") -> list[tuple[str, str]]:
-    """Ohjesivun osiot (otsikko, markdown)."""
-    return HELP_EN if lang == "en" else HELP
+# Sanaston ryhmät: (suomi, englanti, TERM_LABELS-avaimet). Jokainen termi on yhdessä ryhmässä.
+TERM_GROUPS: list[tuple[str, str, tuple[str, ...]]] = [
+    ("Kyvykkyys ja vertailu", "Capability and comparison",
+     ("theta", "theta_se", "cautious_se", "uncertain", "tier", "pairwise", "rank_interval",
+      "n_domains")),
+    ("Ennuste", "Forecast",
+     ("frontier", "slope", "p50_interval", "n_frontier", "selection_bias", "ceiling",
+      "reference_score", "prospective", "vintage_backtest")),
+    ("Testit", "Benchmarks",
+     ("b", "a", "c", "saturation", "outliers", "residual", "rmse")),
+    ("Hinnat", "Prices", ("cheapest", "halving", "historical_halving", "cost_status")),
+]  # fmt: skip
 
 
-def glossary(lang: str = "fi") -> list[tuple[str, str]]:
-    """Sanasto: (otsikko, tekninen selite) TERM_LABELS-järjestyksessä."""
-    terms = TERMS_EN if lang == "en" else TERMS
-    return [(labels[1 if lang == "en" else 0], terms[k]) for k, labels in TERM_LABELS.items()]
+def glossary(lang: str = "fi", query: str = "") -> list[tuple[str, list[tuple[str, str]]]]:
+    """Sanasto ryhmittäin: (ryhmä, [(otsikko, tekninen selite)]). query rajaa termit, joiden
+    otsikossa tai selitteessä se on (kirjainkoolla ei ole väliä); tyhjät ryhmät jäävät pois."""
+    en = lang == "en"
+    terms = TERMS_EN if en else TERMS
+    q = query.strip().casefold()
+    out = []
+    for fi_name, en_name, keys in TERM_GROUPS:
+        items = [(TERM_LABELS[k][1 if en else 0], terms[k]) for k in keys]
+        items = [(t, d) for t, d in items if q in t.casefold() or q in d.casefold()]
+        if items:
+            out.append((en_name if en else fi_name, items))
+    return out
 
 
 def term(key: str, lang: str = "fi") -> str:

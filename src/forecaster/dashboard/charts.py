@@ -17,6 +17,7 @@ BLUE = "#2a78d6"
 ORANGE = "#eb6834"
 MUTED = "#898781"
 CRITICAL = "#d03b3b"
+ORANGE_DARK = "#b3470f"  # numeromerkin tausta: valkoinen teksti erottuu (kontrasti > 4.5)
 # Kaistat: sisempi (trendi) täyteläisempi, ulompi (ennuste) vaaleampi + katkoviivareunat, jotta
 # se erottuu myös tummasta taustasta (alfa yksin katoaa tummassa teemassa).
 BAND_TREND = "rgba(42,120,214,0.45)"
@@ -271,6 +272,98 @@ def overview(
             vis.append(ceiling)  # raja näkyviin, kun se on kaistan lähellä
         if vis:
             fig.update_yaxes(range=[min(vis) - 0.5, max(vis) + 0.5])
+    return _static(fig)
+
+
+def help_scale(scores: pl.DataFrame, best_id: str, lang: str = "fi") -> go.Figure:
+    """Ohjesivu: θ-asteikko janana. Kaikki mallit harmaina pisteinä, sovitut vertailukohdat
+    (GPT-4 = 0, GPT-5 = 3.5) ja korkein θ-arvio nimettyinä."""
+    best = scores.row(by_predicate=pl.col("model_id") == best_id, named=True)
+    rest = scores.filter(pl.col("model_id") != best_id)
+    fig = go.Figure(go.Scatter(
+        x=rest["theta"], y=[0] * rest.height, mode="markers",
+        marker=dict(color=MUTED, size=8, opacity=0.35), customdata=rest["display_name"],
+        hovertemplate="%{customdata}: θ %{x:.2f}<extra></extra>",
+    ))  # fmt: skip
+    named = [
+        (0.0, "GPT-4", MUTED, -1),
+        (3.5, "GPT-5", MUTED, -1),
+        (best["theta"], tr(lang, "Korkein arvio: ", "Highest estimate: ")
+         + best["display_name"],
+         BLUE, 1),
+    ]  # fmt: skip
+    for x, name, color, side in named:
+        fig.add_trace(go.Scatter(
+            x=[x], y=[0], mode="markers",
+            marker=dict(color=color, size=14, line=dict(width=2, color="white")),
+            hovertemplate=f"{name}: θ {x:.2f}<extra></extra>",
+        ))  # fmt: skip
+        fig.add_annotation(
+            x=x, y=0, text=f"<b>{x:.1f}</b><br>{name}", showarrow=False, yshift=34 * side,
+            xanchor="right" if color == BLUE else "center", xshift=12 if color == BLUE else 0,
+        )  # fmt: skip
+    fig.update_layout(
+        hovermode="closest", dragmode=False, showlegend=False, height=220,
+        margin=dict(l=8, r=8, t=8, b=8),
+    )  # fmt: skip
+    fig.update_xaxes(
+        title_text=tr(lang, "Kyvykkyys θ (suurempi = kyvykkäämpi)",
+                      "Capability θ (higher = more capable)"),
+        zeroline=False,
+    )  # fmt: skip
+    fig.update_yaxes(visible=False, range=[-1, 1])
+    return _static(fig)
+
+
+def help_forecast(
+    scores: pl.DataFrame, band: pl.DataFrame, as_of: date, x_start: date, lang: str = "fi"
+) -> go.Figure:
+    """Ohjesivu: Yleiskuvan kaavio pelkistettynä (ilman trendin omaa kaistaa). Merkit 1–4
+    selitetään kuvan alla (guide.HELP, aihe forecast), jotta tekstit eivät peitä kuvaa
+    kapeallakaan näytöllä."""
+    b = band.filter(pl.col("date") >= x_start)
+    f = scores.filter(pl.col("is_frontier") & pl.col("release_date").is_between(x_start, as_of))
+    fig = go.Figure()
+    # Väli vain tästä kuusta eteenpäin: menneisyydessä se ei ole silloin tehty ennuste
+    future = b.filter(pl.col("date") >= as_of.replace(day=1))
+    _band(fig, future["date"].to_list(), future["pred_p10"], future["pred_p90"], BAND_PRED, "",
+          edge=BAND_PRED_EDGE)  # fmt: skip
+    fig.add_trace(go.Scatter(
+        x=b["date"].to_list(), y=b["trend_p50"], mode="lines",
+        line=dict(color=BLUE, width=2, dash="dash"),
+        hovertemplate="%{x|%Y-%m}: θ %{y:.2f}<extra></extra>",
+    ))  # fmt: skip
+    fig.add_trace(go.Scatter(
+        x=f["release_date"].to_list(), y=f["theta"], mode="markers",
+        marker=dict(color=BLUE, size=10, line=dict(width=1, color="white")),
+        customdata=f["display_name"],
+        hovertemplate="<b>%{customdata}</b><br>%{x|%Y-%m-%d}<br>θ %{y:.2f}<extra></extra>",
+    ))  # fmt: skip
+    fig.add_vline(x=as_of, line=dict(color=MUTED, width=1, dash="dot"))
+    lo = min([b["trend_p50"].min(), *f["theta"].to_list()]) - 0.3
+    hi = max([b["pred_p90"].max(), *f["theta"].to_list()]) + 0.3
+    marks = [(as_of, hi - 0.25, 0)]
+    if f.height:
+        first = f.sort("release_date").row(0, named=True)
+        marks.insert(0, (first["release_date"], first["theta"], 24))
+    if future.height:
+        mid = future.row(future.height // 2, named=True)
+        late = future.row(future.height * 4 // 5, named=True)
+        marks += [
+            (mid["date"], mid["trend_p50"], 0),
+            (late["date"], (late["trend_p50"] + 2 * late["pred_p90"]) / 3, 0),
+        ]
+    labels = ["1", "2", "3", "4"] if f.height else ["2", "3", "4"]
+    for label, (mx, my, shift) in zip(labels, marks, strict=False):
+        fig.add_annotation(
+            x=mx, y=my, text=f"<b>{label}</b>", showarrow=False, yshift=shift, bgcolor=ORANGE_DARK,
+            borderpad=4, font=dict(color="white", size=13),
+        )  # fmt: skip
+    fig.update_layout(
+        hovermode="closest", dragmode=False, showlegend=False, height=300,
+        margin=dict(l=8, r=8, t=8, b=8), yaxis_title=tr(lang, "Kyvykkyys θ", "Capability θ"),
+    )  # fmt: skip
+    fig.update_yaxes(range=[lo, hi])
     return _static(fig)
 
 
