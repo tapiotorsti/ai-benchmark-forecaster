@@ -754,6 +754,45 @@ def export_public(
 
 
 @app.command()
+def assistant(
+    http: Annotated[
+        bool, typer.Option("--http", help="HTTP-palvelin (vain tämä kone) stdion sijaan")
+    ] = False,
+    port: Annotated[int, typer.Option(help="Portti, kun --http")] = 8600,
+    db: Annotated[
+        Path | None, typer.Option(help="Julkinen kanta (oletus: public/benchmark.duckdb)")
+    ] = None,
+    root: RootOption = None,
+) -> None:
+    """MCP-palvelin tekoälyavustajalle (vaatii assistant-riippuvuuden). Lukee vain julkista kantaa.
+
+    Ilman valitsimia avustaja käynnistää palvelimen itse ja keskustelee sen kanssa putken kautta.
+    """
+    import os
+
+    # Kuten dashboardissa (A22): ennen kuin polars tuodaan
+    os.environ.setdefault("POLARS_MAX_THREADS", "1")
+    paths = get_paths(root)
+    source = db or paths.public_db_path
+    if not source.is_file():
+        typer.secho(f"Kantaa {source} ei ole – aja ensin 'forecaster export-public'.",
+                    fg=typer.colors.RED, err=True)  # fmt: skip
+        raise typer.Exit(code=1)
+    try:
+        from forecaster.mcp_server import build, cached
+    except ModuleNotFoundError as exc:
+        typer.secho(f'Puuttuu {exc.name}: pip install -e ".[assistant]"',
+                    fg=typer.colors.RED, err=True)  # fmt: skip
+        raise typer.Exit(code=1) from exc
+    server = build(cached(paths, source))
+    if http:
+        typer.echo(f"Avustajan osoite: http://127.0.0.1:{port}/mcp", err=True)
+        server.run("streamable-http", host="127.0.0.1", port=port, stateless_http=True)
+    else:
+        server.run("stdio")
+
+
+@app.command()
 def dashboard(
     port: Annotated[int, typer.Option(help="Portti")] = 8501,
     address: Annotated[

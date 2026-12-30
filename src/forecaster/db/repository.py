@@ -365,6 +365,10 @@ class Repository:
         )
         return found, [n for n in names if n not in found]
 
+    def get_model_aliases(self) -> list[tuple[str, str]]:
+        """Kaikki aliakset: (alias, model_id)."""
+        return self._run("SELECT DISTINCT alias, model_id FROM model_aliases ORDER BY 1, 2")
+
     def get_evaluation_keys(self) -> pl.DataFrame:
         """Tulosten tunnisteet ajankohtaan sidottua dataa varten (6.2): eval_id, model_id,
         benchmark_id, model_version, source_name, eval_date, release_date (mallin)."""
