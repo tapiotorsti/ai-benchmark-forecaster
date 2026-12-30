@@ -76,6 +76,7 @@ results = profile.test_results(
     mid, row["theta"] if row else None, obs, tests, params, ui.outliers(token)
 )
 offers, retired = profile.prices(ui.vendor_files(), mid, info["release_date"], today)
+changes = profile.price_changes(ui.vendor_files(), mid, info["release_date"])
 domains = profile.domain_names(ui.lang())
 
 
@@ -355,4 +356,43 @@ elif gone:
 else:
     st.info(tr("Mallille ei ole hintaa omassa hintakannassamme.",
                "Our own price collection has no price for this model."))  # fmt: skip
+if changes:
+    st.markdown(f"**{tr('Hintahistoria', 'Price history')}**")
+    st.dataframe(
+        pl.DataFrame(
+            [
+                (c.day, c.host or tr(f"{info['provider']} (valmistaja)",
+                                     f"{info['provider']} (maker)"),
+                 c.before.input, c.after and c.after.input,
+                 c.before.output, c.after and c.after.output,
+                 None if c.share is None else 100 * c.share,
+                 (tr("Tulossa: ", "Upcoming: ") if c.day > today else "")
+                 + (tr("ei enää tokenihintaa", "no longer priced per token") if c.after is None
+                    else tr("hinta muuttuu", "new price")))
+                for c in changes
+            ],
+            schema={"day": pl.Date, "host": pl.String, "in_old": pl.Float64, "in_new": pl.Float64,
+                    "out_old": pl.Float64, "out_new": pl.Float64, "share": pl.Float64,
+                    "event": pl.String},
+            orient="row",
+        ),
+        hide_index=True,
+        width="stretch",
+        alt=tr("Hinnan muutokset", "Price changes"),
+        column_config={
+            "day": st.column_config.DateColumn(tr("Päivä", "Date"), format="YYYY-MM-DD"),
+            "host": tr("Palveluntarjoaja", "Provider"),
+            "in_old": st.column_config.NumberColumn(tr("Syöte ennen", "Input before"),
+                                                    format="$%.4g"),
+            "in_new": st.column_config.NumberColumn(tr("Syöte jälkeen", "Input after"),
+                                                    format="$%.4g"),
+            "out_old": st.column_config.NumberColumn(tr("Vastaus ennen", "Output before"),
+                                                     format="$%.4g"),
+            "out_new": st.column_config.NumberColumn(tr("Vastaus jälkeen", "Output after"),
+                                                     format="$%.4g"),
+            "share": st.column_config.NumberColumn(tr("Muutos", "Change"), format="%+.0f %%"),
+            "event": tr("Tapahtuma", "Event"),
+        },
+    )  # fmt: skip
+    st.caption(profile.PRICE_HISTORY_NOTE[ui.lang()])
 ui.license_note()

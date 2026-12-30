@@ -83,6 +83,28 @@ def test_prices_cheapest_first_and_retirement():
     assert profile.prices(files, "none", released, date(2026, 6, 1)) == ([], None)
 
 
+def test_price_changes_newest_first_without_repeats():
+    src = {"source": "https://x.test"}
+    m = {"model_id": "m", **src}
+    files = [VendorPricesFile(
+        provider="P",
+        prices=[{**m, "input": 2, "output": 4, "launch": True},
+                {**m, "input": 1, "output": 2, "valid_from": "2026-03-01"},
+                {**m, "input": 1, "output": 2, "valid_from": "2026-04-01"},  # sama hinta
+                {**m, "input": 3, "output": 6, "valid_from": "2026-12-01"},  # poistumisen jälkeen
+                {**m, "input": 1, "output": 1, "valid_from": "2026-02-01", "host": "H",
+                 "ended": "2026-05-01"},
+                {**m, "model_id": "other", "input": 9, "output": 9, "launch": True}],
+        retirements=[{"model_id": "m", "retired": "2026-09-01", **src}],
+    )]  # fmt: skip
+    got = profile.price_changes(files, "m", date(2026, 1, 1))
+    assert [(c.day, c.host, c.before.input, c.after and c.after.input, c.share) for c in got] == [
+        (date(2026, 5, 1), "H", 1, None, None),
+        (date(2026, 3, 1), None, 2, 1, -0.5),
+    ]
+    assert profile.price_changes(files, "other", date(2026, 1, 1)) == []
+
+
 def test_provider_that_stopped_selling_is_left_out():
     """Valmistaja lopetti mallin, isäntä myy sitä yhä: vain isännän hinta on voimassa, ja
     hintasarja siirtyy isännän hintaan."""
@@ -142,6 +164,8 @@ def test_page_search_details_and_model_without_results(project, tmp_path, monkey
         f.unlink()
     folder.joinpath("t.yaml").write_text(
         f"provider: T\nprices:\n  - {{model_id: {top}, input: 0.105, output: 1234.5, launch: true, "
+        "source: 'https://x.test'}\n"
+        f"  - {{model_id: {top}, input: 0.21, output: 1234.5, valid_from: 2099-01-01, "
         "source: 'https://x.test'}\n", encoding="utf-8",
     )  # fmt: skip
     monkeypatch.setenv("FORECASTER_ROOT", str(root))
@@ -157,6 +181,8 @@ def test_page_search_details_and_model_without_results(project, tmp_path, monkey
     values = [m.value for m in at.metric]
     assert values[0].startswith("1") and values[-2:] == ["0,105 $", "1 234,50 $"]
     assert "todennäköisesti" in _text(at)
+    [history] = [x.value for x in at.dataframe if "in_new" in x.value.columns]
+    assert history["in_new"][0] == 0.21 and history["event"][0] == "Tulossa: hinta muuttuu"
 
     at.selectbox(key="model").set_value("untested").run()
     assert not at.exception, at.exception

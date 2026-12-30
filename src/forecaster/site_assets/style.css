@@ -16,6 +16,8 @@ main, footer, .bar { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem; }
 main { padding-top: 1.75rem; }
 h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.2; margin: 0 0 .75rem; text-wrap: balance; }
 h2 { font-size: 1.3rem; line-height: 1.3; margin: 2.75rem 0 .6rem; }
+h3 { font-size: 1.05rem; margin: 1.75rem 0 .4rem; }
+.keep { white-space: nowrap; }
 p { max-width: 44rem; margin: .6rem 0; }
 main li { max-width: 44rem; margin: .3rem 0; }
 .lead { font-size: 1.15rem; }

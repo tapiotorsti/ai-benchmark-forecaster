@@ -51,6 +51,7 @@ class SiteData:
     missing: dict[str, pl.DataFrame]
     result_coverage: float | None
     offers: dict[str, tuple[list, object]]
+    changes: dict[str, list[profile.PriceChange]]
     forecast: dict
     band: pl.DataFrame
     leader: dict | None
@@ -110,6 +111,7 @@ def load(paths: Paths, today: date, db: Path) -> SiteData:
         missing={m: profile.missing_results(m, forecasts, tests) for m, _ in models},
         result_coverage=forecasts["validation"]["coverage"] if forecasts else None,
         offers={m: profile.prices(files, m, d, today) for m, d in models},
+        changes={m: profile.price_changes(files, m, d) for m, d in models},
         forecast=forecast,
         band=band,
         leader=data.frontier_leader(forecast, scores, ff.max_theta_se),
@@ -141,9 +143,9 @@ def model_path(model_id: str, lang: str) -> str:
 
 
 def usd(x: float) -> str:
-    """Hinta dollareina: vähintään kaksi desimaalia, halvoilla hinnoilla kolme."""
-    text = f"{x:.3f}"
-    return "$" + (text[:-1] if text.endswith("0") else text)
+    """Hinta dollareina: vähintään kaksi desimaalia, enintään neljä."""
+    whole, decimals = f"{x:.4f}".split(".")
+    return f"${whole}.{decimals.rstrip('0'):0<2}"
 
 
 def pct(x: float, lang: str) -> str:
@@ -565,6 +567,36 @@ def _price_part(d: SiteData, info: dict, lang: str) -> str:
     return f'{head}{table(columns, rows)}\n<p class="soft">{note}</p>'
 
 
+def _price_history(d: SiteData, info: dict, lang: str) -> str:
+    """Kirjatut hinnanmuutokset, tai tyhjä, jos niitä ei ole."""
+    rows = []
+    for c in d.changes[info["model_id"]]:
+        day = f'<span class="keep">{wt.day_text(c.day, lang)}</span>'
+        if c.day > d.today:
+            day += tr(lang, " (ilmoitettu etukäteen)", " (announced in advance)")
+        old = f"{usd(c.before.input)} / {usd(c.before.output)}"
+        if c.after is None:
+            new = tr(lang, "ei enää tokenihintaa", "no longer priced per token")
+        else:
+            new = f"{usd(c.after.input)} / {usd(c.after.output)}"
+        rows.append([
+            day,
+            escape(c.host or f"{info['provider']} ({tr(lang, 'valmistaja', 'maker')})"),
+            f'<span class="keep">{old}</span> → <span class="keep">{new}</span>',
+            "–" if c.share is None else ("+" if c.share > 0 else "−") + pct(abs(c.share), lang),
+        ])  # fmt: skip
+    if not rows:
+        return ""
+    columns = [(tr(lang, "Päivä", "Date"), ""),
+               (tr(lang, "Palveluntarjoaja", "Provider"), ""),
+               (tr(lang, "Syöte / vastaus", "Input / output"), ""),
+               (tr(lang, "Muutos", "Change"), "n")]  # fmt: skip
+    return (
+        f"\n<h3>{tr(lang, 'Hintahistoria', 'Price history')}</h3>\n{table(columns, rows)}"
+        f'\n<p class="soft">{profile.PRICE_HISTORY_NOTE[lang]}</p>'
+    )
+
+
 def model_page(d: SiteData, info: dict, row: dict | None, lang: str) -> str:
     """info: mallin tiedot luettelosta. row: rivi asteikolla tai None."""
     mid, name = info["model_id"], info["display_name"]
@@ -712,7 +744,7 @@ def model_page(d: SiteData, info: dict, row: dict | None, lang: str) -> str:
             )
             + "</details>"
         )  # fmt: skip
-    parts.append(_price_part(d, info, lang))
+    parts.append(_price_part(d, info, lang) + _price_history(d, info, lang))
     return shell(path, f"{name} – {NAME}", "\n".join(parts), lang, f"{name}: {summary}")
 
 

@@ -5,6 +5,7 @@ Kuvailevaa laskentaa olemassa olevista tuloksista. Ei uusia arvioita eikä Strea
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import date
 
 import polars as pl
@@ -12,7 +13,7 @@ import polars as pl
 from forecaster.config import VendorPrice, VendorPricesFile, VendorRetirement
 from forecaster.dashboard.data import predict_scores
 from forecaster.dashboard.i18n import tr
-from forecaster.dashboard.switch import current_offers
+from forecaster.dashboard.switch import MAKER, current_offers
 
 
 def domain_names(lang: str) -> dict[str, str]:
@@ -122,3 +123,68 @@ def prices(
     offers = current_offers(files, {model_id: released}, today)
     rows = [(p, p.valid_from or released) for (model, _), p in offers.items() if model == model_id]
     return sorted(rows, key=lambda x: (3 * x[0].input + x[0].output, x[0].host or "")), retired
+
+
+# Hintahistorian selite, sama sovelluksessa ja staattisella mallisivulla.
+PRICE_HISTORY_NOTE = {
+    "fi": "Listahintoja dollareina miljoonalta tokenilta. Mukana ovat vain omaan hintakantaamme "
+    "kirjatut muutokset. Päivä on muutoksen voimaantulopäivä tai, jos sitä ei tiedetä, päivä, "
+    "jona uusi hinta ensi kerran nähtiin hinnastossa tai sen arkistokopiossa. Silloin hinta on "
+    "voinut muuttua jo kuukausia aiemmin. Mukana on myös määräaikaisia kampanjoita, joten nousu "
+    "voi olla paluu normaalihintaan. Alennus, jonka päättymispäivää ei tiedetä, voi puuttua tai "
+    "näkyä vasta, kun alennusmerkintä on poistunut hinnastosta. Jos hinta vaihtelee kellonajan "
+    "mukaan, tässä on kalliimman ajan hinta. Muutosprosentti on laskettu hinnasta, jossa "
+    "syötettä on kolme kertaa vastausten määrä.",
+    "en": "List prices in US dollars per million tokens. Only changes recorded in our own price "
+    "collection are listed. The date is when the change took effect or, if that is not known, "
+    "when the new price was first seen on the price list or an archived copy of it. In that case "
+    "the price may have changed months earlier. Temporary promotions are included, so an increase "
+    "may be a return to the regular price. A discount without a known end date may be missing or "
+    "appear only after the discount label was removed from the price list. Where the price "
+    "depends on the time of day, this is the peak price. The percentage change is calculated from "
+    "a price that assumes three times as much input as output.",
+}
+
+
+@dataclass(frozen=True)
+class PriceChange:
+    """Kirjattu hinnanmuutos. after = None: tarjoajalla ei ole enää tokenihintaa."""
+
+    day: date
+    host: str | None  # None = valmistaja
+    before: VendorPrice
+    after: VendorPrice | None
+
+    @property
+    def share(self) -> float | None:
+        """Yhdistetyn hinnan (syöte:vastaus 3:1) suhteellinen muutos."""
+        old = 3 * self.before.input + self.before.output
+        if self.after is None or not old:
+            return None
+        return (3 * self.after.input + self.after.output) / old - 1
+
+
+def price_changes(
+    files: list[VendorPricesFile], model_id: str, released: date
+) -> list[PriceChange]:
+    """Mallin hinnanmuutokset palveluntarjoajittain, uusin ensin, myös ilmoitetut tulevat.
+    Vain oma hintakanta. Uudelleen kirjattu sama hinta ei ole muutos, eikä mallin
+    poistumisen jälkeisiä muutoksia oteta mukaan."""
+    end = min(
+        (r.retired for f in files for r in f.retirements if r.model_id == model_id),
+        default=date.max,
+    )
+    by_host: dict[str, list[tuple[date, VendorPrice]]] = {}
+    for p in (p for f in files for p in f.prices if p.model_id == model_id):
+        by_host.setdefault(p.host or MAKER, []).append((p.valid_from or released, p))
+    out = []
+    for rows in by_host.values():
+        rows.sort(key=lambda x: x[0])
+        for (_, old), (start, p) in zip(rows, rows[1:], strict=False):
+            if (old.input, old.output) != (p.input, p.output):
+                out.append(PriceChange(start, p.host, old, p))
+        last = rows[-1][1]
+        if last.ended:
+            out.append(PriceChange(last.ended, last.host, last, None))
+    kept = (c for c in out if c.day < end)
+    return sorted(sorted(kept, key=lambda c: c.host or ""), key=lambda c: c.day, reverse=True)

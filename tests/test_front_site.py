@@ -100,6 +100,28 @@ def test_model_page_marks_outliers_and_anchors(site_data):
     assert "fixed by convention" not in front_site.model_page(d, info, other, "en")
 
 
+def test_price_history_on_the_model_page(site_data):
+    from forecaster.config import VendorPrice
+    from forecaster.dashboard.profile import PriceChange
+
+    d, _ = site_data
+    info = d.catalog.row(1, named=True)
+    src = {"model_id": info["model_id"], "launch": True, "source": "https://x.test"}
+    old = VendorPrice(input=0.9, output=4, **src)
+    new = VendorPrice(input=0.5625, output=2.6, **src)
+    changes = [PriceChange(date.max, "H & Co", new, None), PriceChange(d.today, None, old, new)]
+
+    def page(found, lang):
+        shown = replace(d, changes=d.changes | {info["model_id"]: found})
+        return re.sub(r"</?span[^>]*>", "", front_site.model_page(shown, info, None, lang))
+
+    en, fi = page(changes, "en"), page(changes, "fi")
+    assert "$0.90 / $4.00 → $0.5625 / $2.60" in en and "−36%" in en and "−36 %" in fi
+    assert "H &amp; Co" in en and "(announced in advance)" in en
+    assert "no longer priced per token" in en
+    assert "Hintahistoria" in fi and "Price history" not in page([], "en")
+
+
 def test_removed_model_page_is_deleted_but_weeks_stay(tmp_path):
     files = {
         "index.html": "a",
