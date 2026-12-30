@@ -117,7 +117,7 @@ def _put(repo, source: str, day: date, price: float) -> None:
 
 def test_only_own_prices_are_used(env):  # noqa: F811
     """Muiden lähteiden hinta ei päädy laskelmiin: ei halvempana, ei vanhempana eikä
-    mallille, jolla ei ole omaa hintaa. Poikkeama näkyy vain ylläpidon tarkistuksessa."""
+    mallille, jolla ei ole omaa hintaa."""
     paths, repo = env
     run_epoch(env)
     _put(repo, "openrouter", date(2024, 1, 10), 0.1)
@@ -130,18 +130,6 @@ def test_only_own_prices_are_used(env):  # noqa: F811
     assert a["at"].to_list() == [date(2024, 3, 1), date(2024, 7, 1)]
     assert a["blended"].to_list() == pytest.approx([2.5, 1.25])
     assert repo.get_price_components_at(DATES[-1])["blended"].to_list() == pytest.approx([1.25])
-    assert len(repo.own_price_mismatches()) == 2
-
-
-def test_open_model_mismatch_only_when_own_is_lower(env):  # noqa: F811
-    """Avoimella mallilla kalliimpi oma hinta on odotettu, halvempi ilmoitetaan."""
-    _, repo = env
-    run_epoch(env)
-    _put(repo, "openrouter", date(2024, 1, 10), 2.0)
-    _put(repo, "vendor_open", date(2024, 5, 1), 3.0)
-    assert repo.own_price_mismatches() == []
-    _put(repo, "vendor_open", date(2024, 6, 1), 0.5)
-    assert [m["own"] for m in repo.own_price_mismatches()] == pytest.approx([0.5])
 
 
 def test_retirement_drops_model_from_series(env, tmp_path):  # noqa: F811
@@ -232,9 +220,8 @@ def test_same_date_different_hosts_allowed(env, tmp_path):  # noqa: F811
     assert a["blended"].to_list() == pytest.approx([1.25])
 
 
-def test_open_price_gap_and_open_weights_note(env, tmp_path):  # noqa: F811
-    """Varoitus, kun avoimen mallin muiden lähteiden uusin hinta on alle puolet omasta, ja
-    ingest-huomautus avoimien painojen mallista, jolla ei ole isäntäriviä."""
+def test_open_weights_model_without_host(env, tmp_path):  # noqa: F811
+    """Ingest-huomautus ja viikkoajon varoitus avoimien painojen mallista ilman isäntäriviä."""
     paths, repo = env
     run_epoch(env)
     repo._run("UPDATE models SET is_open_weights = (model_id IN ('model-a', 'model-b-v2-2'))")
@@ -257,43 +244,6 @@ def test_open_price_gap_and_open_weights_note(env, tmp_path):  # noqa: F811
           if a[1] == "open_without_host"]  # fmt: skip
     assert len(nh) == 1 and nh[0][0] == "warning"
     assert "model-b-v2-2" in nh[0][2] and "model-a" not in nh[0][2]
-    for d, b in ((date(2026, 1, 1), 0.3), (date(2026, 7, 1), 0.6)):
-        repo._run(
-            "INSERT INTO model_prices (model_id, valid_from, source_name, input_cost_per_1m,"
-            " output_cost_per_1m, blended_cost_per_1m)"
-            " VALUES ('model-a', ?, 'openrouter', ?, ?, ?)",
-            [d, b, b, b],
-        )
-    # Uusin muu hinta 0.6 > 1/2 omasta → ei varoitusta; 0.4 → varoitus
-    codes = [c for _, c, _ in vendor_prices.maintenance_alerts(repo, paths, date(2026, 7, 2))]
-    assert "open_price_gap" not in codes
-    repo._run("UPDATE model_prices SET blended_cost_per_1m = 0.4 WHERE source_name = 'openrouter'")
-    alerts = vendor_prices.maintenance_alerts(repo, paths, date(2026, 7, 2))
-    gap = [a for a in alerts if a[1] == "open_price_gap"]
-    assert gap and gap[0][0] == "warning" and "model-a" in gap[0][2]
-
-    # Kuittaus (gap_checks): suhde 1/0.4 = 2.5 ≤ 3 → hiljaa; vanhentunut kuittaus tai raja
-    # ylittyy → varoitus palaa
-    def ack(ratio: int, checked: str) -> None:
-        (src / "b.yaml").write_text(
-            "provider: Markkina\ngap_checks:\n"
-            f"  - {{model_id: model-a, max_ratio: {ratio}, checked: {checked},"
-            " source: 'https://example.com/m', note: halvempia tarjoajia}\n",
-            encoding="utf-8",
-        )
-        _install(paths, src)
-
-    def has_gap(today: date) -> bool:
-        return any(
-            c == "open_price_gap"
-            for _, c, _ in vendor_prices.maintenance_alerts(repo, paths, today)
-        )
-
-    ack(3, "2026-07-01")
-    assert not has_gap(date(2026, 7, 2))
-    assert has_gap(date(2026, 12, 1))  # kuittaus yli STALE_DAYS vanha
-    ack(2, "2026-07-01")  # 2.5 > 2 → raja ylittyy
-    assert has_gap(date(2026, 7, 2))
 
 
 def test_host_check_allows_maker_price_for_open_model(env, tmp_path):  # noqa: F811
@@ -326,48 +276,6 @@ def test_host_check_allows_maker_price_for_open_model(env, tmp_path):  # noqa: F
     _install(paths, src)
     assert sources() == ["vendor_open"] and not warns(date(2026, 6, 2))
     assert warns(date(2026, 9, 15))  # yli STALE_DAYS
-
-
-def test_mismatch_checks_silence_reviewed_mismatch(env, tmp_path):  # noqa: F811
-    """Kuitattu poikkeama (mismatch_checks) vaikenee; suunnan kääntyminen tai vanhentunut
-    kuittaus tuo sen takaisin."""
-    paths, repo = env
-    run_epoch(env)
-    src = tmp_path / "mism"
-    src.mkdir()
-    (src / "a.yaml").write_text(
-        "provider: Acme\nprices:\n"
-        "  - {model_id: model-a, input: 8, output: 8, valid_from: 2026-01-01,"
-        " source: 'https://example.com/a', status: verified, checked: 2026-01-01}\n",
-        encoding="utf-8",
-    )
-    _install(paths, src)
-    vendor_prices.ingest(repo, paths)
-    repo._run(
-        "INSERT INTO model_prices (model_id, valid_from, source_name, input_cost_per_1m,"
-        " output_cost_per_1m, blended_cost_per_1m) VALUES ('model-a', '2025-01-01', 'openrouter',"
-        " 2, 2, 2)"
-    )
-
-    def codes(today: date) -> list[str]:
-        return [c for _, c, _ in vendor_prices.maintenance_alerts(repo, paths, today)]
-
-    assert "price_mismatch" in codes(date(2026, 2, 1))
-
-    def ack(own_lower: str) -> None:
-        (src / "b.yaml").write_text(
-            "provider: Markkina\nmismatch_checks:\n"
-            f"  - {{model_id: model-a, valid_from: 2026-01-01, own_lower: {own_lower},"
-            " checked: 2026-01-15, note: muut lähteet jäljessä}\n",
-            encoding="utf-8",
-        )
-        _install(paths, src)
-
-    ack("false")  # oma 8 > muut 2
-    assert "price_mismatch" not in codes(date(2026, 2, 1))
-    assert "price_mismatch" in codes(date(2026, 6, 1))  # kuittaus yli STALE_DAYS vanha
-    ack("true")  # väärä suunta → ei kuittaa
-    assert "price_mismatch" in codes(date(2026, 2, 1))
 
 
 def test_maintenance_alerts(env, tmp_path):  # noqa: F811

@@ -1,14 +1,12 @@
 # Käsin lisätyt mallit (CC0 1.0), joita Epoch AI:n datassa ei vielä ole.
 #
 # Mallit tulevat muuten vain Epochin metatiedoista. Tämä tiedosto lisää mallin heti
-# julkaisusta, jotta oma hintakanta (config/vendor_prices/) ja OpenRouterin
-# vertailuhinnat kohdistuvat siihen. Ilman benchmark-tuloksia mallilla ei ole θ:aa,
+# julkaisusta, jotta oma hintakanta (config/vendor_prices/) kohdistuu siihen. Ilman benchmark-tuloksia mallilla ei ole θ:aa,
 # joten se ei ole mukana kyvykkyysrintamassa eikä kustannustason malleissa. Sen hinta voi
 # silti vaikuttaa markkinan lattiaan, joka rajaa kustannusennustetta alhaalta.
 #
 # model_id: käytä Epochin tunnistetyyliä (slug malliryhmän nimestä), jotta Epochin myöhemmin
-# lisäämä malli korvaa tämän rivin. OpenRouterin nimi kohdistuu automaattisesti vain, jos sen
-# nimen tai tunnisteen slug on sama kuin model_id; muuten lisää alias model_aliases.yaml:iin.
+# lisäämä malli korvaa tämän rivin.
 # Kun Epoch lisää saman tunnisteen, sen tiedot voittavat ja tuonti huomauttaa, että rivi
 # voidaan poistaa. Poikkeus: jos Epochilta puuttuu saatavuus, tieto avoimista painoista
 # otetaan tältä riviltä, joten säilytä rivi, kunnes tuonti kehottaa poistamaan sen.

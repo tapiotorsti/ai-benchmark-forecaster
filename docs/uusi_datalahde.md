@@ -2,7 +2,7 @@
 
 **Suomeksi** · [English](uusi_datalahde.en.md)
 
-Ohje uuden benchmark- tai hintalähteen tuomiseen. Esimerkkeinä ovat olemassa olevat adapterit `src/forecaster/ingest/openrouter.py` (hinnat, JSON) ja `epoch_ai.py` (tulokset, ZIP + CSV). Claude Code -käyttäjät voivat ajaa saman työnkulun skillillä `/add-data-source <nimi>`.
+Ohje uuden benchmark- tai hintalähteen tuomiseen. Esimerkkeinä ovat olemassa olevat adapterit `src/forecaster/ingest/epoch_ai.py` (tulokset, ZIP + CSV) ja `vendor_prices.py` (hinnat, YAML ilman verkkohakua). Claude Code -käyttäjät voivat ajaa saman työnkulun skillillä `/add-data-source <nimi>`.
 
 ## 1. Selvitä ensin: lisenssi ja muoto
 
@@ -37,7 +37,7 @@ def ingest(repo: Repository, paths: Paths, payload: Path, ...) -> IngestReport:
 
 - **Uudet benchmarkit:** lisää ne tiedostoon `config/benchmarks.yaml` (domain, raw_min/raw_max, guessing_floor normalisoidulla asteikolla, contamination_risk ja weight). Perustele arvausraja.
 - **Malli puuttuu kokonaan:** jos nimelle ei ole mallia, koska Epoch ei ole vielä lisännyt sitä (esim. uusi päivätty versio), lisää malli tiedostoon `config/manual_models.yaml` Epochin tunnistetyylillä. Älä kohdista nimeä vanhempaan versioon, koska uuden version hinta kirjautuisi silloin vanhalle mallille.
-- **Nimien käsin kohdistus:** lisää kohdistukset tiedostoon `config/model_aliases.yaml`. OpenRouterin nimille komento `forecaster aliases` ehdottaa ehdokkaita, jotka tarkistetaan käsin. Uudelle hintalähteelle se pitää laajentaa lukemaan lähteen raakatiedosto (`ingest/alias_candidates.py`).
+- **Nimien käsin kohdistus:** lisää kohdistukset tiedostoon `config/model_aliases.yaml`.
 
 ## 4. Kytkentä
 

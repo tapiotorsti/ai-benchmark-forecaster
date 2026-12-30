@@ -106,10 +106,14 @@ else:
     )
     st.caption(
         tr(
-            "Mallit: komento `forecaster aliases` ehdottaa kohdistuksia; hyväksytyt lisätään "
-            "tiedostoon config/model_aliases.yaml. Benchmarkit: config/epoch_benchmarks.yaml.",
-            "Models: the command `forecaster aliases` suggests mappings; accepted ones are added "
-            "to config/model_aliases.yaml. Benchmarks: config/epoch_benchmarks.yaml.",
+            "Mallien kohdistukset lisätään käsin tiedostoon config/model_aliases.yaml. "
+            "Hintakannan tunnisteet: korjaa hintatiedosto tai lisää malli tiedostoon "
+            "config/manual_models.yaml. "
+            "Benchmarkit: config/epoch_benchmarks.yaml.",
+            "Model mappings are added by hand to config/model_aliases.yaml. "
+            "Price collection identifiers: correct the price file or add the model to "
+            "config/manual_models.yaml. "
+            "Benchmarks: config/epoch_benchmarks.yaml.",
         )
     )
 

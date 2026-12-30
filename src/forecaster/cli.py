@@ -129,28 +129,28 @@ def init_db(root: RootOption = None) -> None:
 def ingest(
     source: Annotated[
         str,
-        typer.Argument(help="Lähde: epoch_ai | openrouter | vendor | internal | all"),
+        typer.Argument(help="Lähde: epoch_ai | vendor | internal | all"),
     ] = "all",
     from_path: Annotated[
         Path | None,
         typer.Option(
             "--from",
             help="Käytä paikallista tiedostoa verkon sijaan: epoch_ai = purettu kansio, "
-            "openrouter = JSON, internal = CSV (pakollinen)",
+            "internal = CSV (pakollinen)",
         ),
     ] = None,
     root: RootOption = None,
 ) -> None:
-    """Hae data lähteistä tietokantaan. 'all' = epoch_ai + openrouter + vendor.
+    """Hae data lähteistä tietokantaan. 'all' = epoch_ai + vendor.
 
     LiveBench-tulokset tulevat Epochin aineiston mukana (epoch_benchmarks.yaml).
     """
     from datetime import date
 
     from forecaster.db.repository import Repository
-    from forecaster.ingest import epoch_ai, internal, openrouter, vendor_prices
+    from forecaster.ingest import epoch_ai, internal, vendor_prices
 
-    valid = {"epoch_ai", "openrouter", "vendor", "internal", "all"}
+    valid = {"epoch_ai", "vendor", "internal", "all"}
     if source not in valid:
         typer.secho(f"Tuntematon lähde '{source}'. Vaihtoehdot: {sorted(valid)}", err=True)
         raise typer.Exit(code=1)
@@ -171,9 +171,6 @@ def ingest(
             if source in ("epoch_ai", "all"):
                 extracted = from_path or epoch_ai.fetch(paths, today)
                 reports.append(epoch_ai.ingest(repo, paths, extracted))
-            if source in ("openrouter", "all"):
-                payload = from_path or openrouter.fetch(paths, today)
-                reports.append(openrouter.ingest(repo, paths, payload, today))
             if source in ("vendor", "all"):
                 reports.append(vendor_prices.ingest(repo, paths))
             if source == "internal":
@@ -451,64 +448,6 @@ def backtest_vintage(
             typer.secho(f"{o['cutoff']}: {o['status']} {o.get('note', '')}",
                         fg=typer.colors.YELLOW, err=True)  # fmt: skip
     typer.echo(f"Raportti: {out}")
-
-
-@app.command()
-def aliases(
-    all_models: Annotated[
-        bool, typer.Option("--all-models", help="Myös mallit, joilla on jo OpenRouter-hinta")
-    ] = False,
-    top: Annotated[int, typer.Option(help="Ehdokkaita mallia kohden")] = 3,
-    min_score: Annotated[float, typer.Option(help="Pienin hyväksytty pistemäärä (0–1)")] = 0.4,
-    root: RootOption = None,
-) -> None:
-    """Ehdota aliaksia OpenRouterin tunnistamattomille nimille (tarkista käsin).
-
-    Oletuksena vain mallit, joilla on θ mutta ei OpenRouter-hintaa. Hyväksytyt rivit lisätään
-    tiedostoon config/model_aliases.yaml, ja ne tulevat käyttöön seuraavassa tuonnissa.
-    """
-    from forecaster.db.repository import Repository
-    from forecaster.ingest.alias_candidates import (
-        candidates,
-        load_source_names,
-        yaml_line,
-    )
-
-    paths = get_paths(root)
-    with Repository.connect(paths.db_path, read_only=True) as repo:
-        run_id = repo.latest_run_id("overall")
-        if run_id is None:
-            typer.secho("IRT-ajoa ei ole – aja ensin 'forecaster fit'", err=True)
-            raise typer.Exit(code=1)
-        models = repo.get_models_with_price_status(run_id)
-        unknown = repo.get_unknown_names()
-    names = load_source_names(paths, unknown)
-    cand = candidates(names, models, only_unpriced=not all_models, top=top, min_score=min_score)
-    n_target = models.height if all_models else int((~models["has_price"]).sum())
-    typer.echo(
-        f"Tunnistamattomia nimiä {len(names)}, kohdemalleja {n_target}, "
-        f"ehdokkaita {cand.height} ({cand['model_id'].n_unique() if cand.height else 0} mallille)"
-    )
-    for (model_id,), g in cand.group_by("model_id", maintain_order=True):
-        m = g.row(0, named=True)
-        typer.secho(
-            f"\n{m['malli']} [{model_id}] – {m['valmistaja']}, julkaistu {m['julkaistu']}, "
-            f"θ {m['theta']}",
-            bold=True,
-        )
-        for r in g.iter_rows(named=True):
-            gap = f"{r['päivä_ero']:+d} pv" if r["päivä_ero"] is not None else "pvm ?"
-            note = f"  ⚠ {r['huom']}" if r["huom"] else ""
-            typer.echo(
-                f"  {r['pisteet']:.2f}  {r['source_name']:<10} {r['alias']}  "
-                f'"{r["nimi_lähteessä"]}" ({r["vendor"]}, {gap}){note}'
-            )
-            typer.echo(f"        {yaml_line(r)}")
-    if cand.height:
-        typer.echo(
-            "\nTarkista valmistaja, versio, koko ja päivä ennen hyväksyntää. Hyväksytyt "
-            "YAML-rivit → config/model_aliases.yaml, sitten 'forecaster update'."
-        )
 
 
 @app.command()

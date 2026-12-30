@@ -1,8 +1,7 @@
 """K7: automaattinen päivitys `forecaster update` = haku → ingest → IRT → ennusteet → laatuportti.
 
 Ajetaan omalla koneella ajastettuna (scripts/schedule_update.ps1), ei GitHub Actionsissa:
-tietokanta ja dashboard ovat paikallisia, eikä OpenRouterin hintoja saa tallentaa julkiseen
-repoon tai sen artefakteihin (A23).
+tietokanta ja dashboard ovat paikallisia (A23).
 
 Periaatteet
 - Jokainen vaihe ajetaan erikseen; virhe kirjataan hälytykseksi ja putki jatkaa niin pitkälle
@@ -27,7 +26,7 @@ from typing import Literal
 
 from forecaster.config import Paths, load_anchors, load_benchmarks, load_forecast
 from forecaster.db.repository import Repository
-from forecaster.ingest import epoch_ai, openrouter, vendor_prices
+from forecaster.ingest import epoch_ai, vendor_prices
 from forecaster.ingest.base import IngestReport
 from forecaster.release_gate import Finding
 
@@ -53,10 +52,8 @@ class Source:
     ingest: Callable[[Repository, Paths, Path, date], IngestReport]
 
 
-# OpenRouteria käytetään vain oman hintakannan ylläpitohälytyksiin, ei laskelmiin.
 DEFAULT_SOURCES: tuple[Source, ...] = (
     Source("epoch_ai", epoch_ai.fetch, lambda r, p, f, d: epoch_ai.ingest(r, p, f)),
-    Source("openrouter", openrouter.fetch, lambda r, p, f, d: openrouter.ingest(r, p, f, d)),
     Source("vendor", vendor_prices.fetch, lambda r, p, f, d: vendor_prices.ingest(r, p, f)),
 )
 
@@ -207,7 +204,8 @@ def run_update(
         more = f" … ja {len(new_names) - 10} muuta" if len(new_names) > 10 else ""
         alert("warning", "new_unknown_names",
               f"{len(new_names)} uutta tunnistamatonta nimeä: {shown}{more}. Lisää kohdistus "
-              "config/model_aliases.yaml:iin (ks. Datan laatu -sivu).")  # fmt: skip
+              "config/model_aliases.yaml:iin; hintakannan (vendor) tunniste korjataan "
+              "hintatiedostoon tai malli lisätään config/manual_models.yaml:iin.")  # fmt: skip
 
     # 3. IRT: overall ja osa-alueet
     anchors = load_anchors(paths)

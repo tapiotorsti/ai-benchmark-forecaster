@@ -320,39 +320,9 @@ class VendorRetirement(_Strict):
         return self
 
 
-class VendorGapCheck(_Strict):
-    """Tarkistettu hintaero: avoimen mallin muiden lähteiden halpa hinta on todettu aidoksi
-    (esim. halvempia tarjoajia kuin kirjatut isännät). `max_ratio` = karkea yläraja suhteelle
-    oma hinta / muiden lähteiden hinta (kokonaisluku, jotta muun lähteen hintaa ei voi
-    päätellä julkisesta tiedostosta). Viikkoajon varoitus open_price_gap vaikenee, kunnes
-    suhde ylittää rajan tai kuittaus vanhenee."""
-
-    model_id: str = Field(min_length=1)
-    max_ratio: int = Field(gt=1)
-    checked: date
-    source: str = Field(pattern=r"^https?://")
-    note: str = Field(min_length=1)
-
-
-class VendorMismatchCheck(_Strict):
-    """Tarkistettu poikkeama muihin lähteisiin (price_mismatch): oman hinnan rivi (model_id,
-    valid_from) on todettu oikeaksi, ja ero selittyy esim. muiden lähteiden vanhentuneella
-    hinnalla tai liukuvalla aliaksella. `own_lower` = oma hinta oli muita pienempi; muiden
-    lähteiden hintaa ei kirjata. Ilmoitus palaa, kun suunta kääntyy, oma rivi vaihtuu (uusi
-    valid_from) tai kuittaus on yli STALE_DAYS päivää vanha."""
-
-    model_id: str = Field(min_length=1)
-    valid_from: date
-    own_lower: bool
-    checked: date
-    source: str | None = Field(default=None, pattern=r"^https?://")
-    note: str = Field(min_length=1)
-
-
 class VendorHostCheck(_Strict):
     """Avoin malli, jolle on vain valmistajan hinta: tarkistettu, ettei kirjattavilla
-    isännillä ole hintaa mallille (`checked`). Mallia käsitellään avoimena, joten muiden
-    lähteiden halvempi hinta menee oman edelle. Varoitus open_without_host vaikenee, kunnes
+    isännillä ole hintaa mallille (`checked`). Varoitus open_without_host vaikenee, kunnes
     kuittaus on yli STALE_DAYS päivää vanha."""
 
     model_id: str = Field(min_length=1)
@@ -364,8 +334,6 @@ class VendorPricesFile(_Strict):
     provider: str = Field(min_length=1)
     prices: list[VendorPrice] = Field(default_factory=list)
     retirements: list[VendorRetirement] = Field(default_factory=list)
-    gap_checks: list[VendorGapCheck] = Field(default_factory=list)
-    mismatch_checks: list[VendorMismatchCheck] = Field(default_factory=list)
     host_checks: list[VendorHostCheck] = Field(default_factory=list)
 
 

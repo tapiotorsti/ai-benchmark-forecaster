@@ -22,10 +22,8 @@ from forecaster.db.models import AliasRow, EvaluationRow, ModelRow, PriceRow
 
 SCHEMA_VERSION = 5
 # Oman hintakannan lähteet: suljetut mallit ('vendor') ja avoimet mallit (isäntärivi tai
-# host_checks-kuittaus; 'vendor_open'). Vain nämä ovat mukana laskelmissa (get_price_at_dates);
-# jako vaikuttaa enää ylläpidon hälytyksiin.
+# host_checks-kuittaus; 'vendor_open'). Vain nämä ovat mukana laskelmissa (get_price_at_dates).
 OWN_PRICE_SOURCES = ("vendor", "vendor_open")
-CHECK_PRICE_SOURCE = "openrouter"  # vain ylläpidon vertailuun, ei laskelmiin
 # Versiot, joista päivitys onnistuu ajamalla schema.sql uudelleen (vain uusia tauluja,
 # kaikki IF NOT EXISTS). 1 → 2: ingest_unknown_names. 2 → 3: pipeline_runs.
 # 3 → 4: theta_covariance, benchmark_irt_covariance. 4 → 5: model_retirements.
@@ -47,7 +45,7 @@ _PUBLIC_MODELS = (
 PUBLIC_EXPORT_TABLES: dict[str, str | None] = {
     "models": _PUBLIC_MODELS,
     # Hinnoista vain oma hintakanta (config/vendor_prices, CC0). Muut lähteet eivät saa
-    # päätyä julkiseen kantaan (OpenRouter: käyttöehdot).
+    # päätyä julkiseen kantaan (ks. PUBLIC_FORBIDDEN_TEXT).
     "model_prices": f"source_name IN {OWN_PRICE_SOURCES} AND {_PUBLIC_MODELS}",
     # Poistumiset tulevat vain omasta hintakannasta (vendor_prices-tiedostojen retirements).
     "model_retirements": f"source_name IN {OWN_PRICE_SOURCES} AND {_PUBLIC_MODELS}",
@@ -74,7 +72,7 @@ PUBLIC_EXPORT_EXCLUDED = {
     "ingest_unknown_names",
 }
 # Julkisessa kannassa ei saa esiintyä näitä merkkijonoja (tarkistetaan viennin lopuksi).
-# llm_prices: käytöstä poistettu lisensoimaton lähde; vanhassa kannassa voi olla sen rivejä.
+# Käytöstä poistetut hintalähteet (A49): vanhassa kannassa voi olla niiden rivejä.
 PUBLIC_FORBIDDEN_TEXT = ("llm_prices", "openrouter", "blended_cost")
 # forecast_runs.kind ajankohtaan sidotulle backtestille (A35; run_id-pääte on sama)
 VINTAGE_KIND = "backtest_vintage"
@@ -519,57 +517,6 @@ class Repository:
                 )
         return len(rows)
 
-    def own_price_mismatches(
-        self, own_sources: Sequence[str] = OWN_PRICE_SOURCES, tol: float = 0.1
-    ) -> list[dict]:
-        """Oman hinnan rivit, joiden blended-hinta poikkeaa yli tol (suhteellinen) muiden
-        lähteiden halvimmasta samana päivänä voimassa olevasta hinnasta. Paljastaa väärän
-        alkupäivän tai puuttuvan hinnanmuutoksen. Avoimen mallin (`vendor_open`) rivi
-        palautetaan vain, kun oma hinta on muita pienempi: korkeampi oma hinta on avoimella
-        mallilla odotettu, koska kaikkia tarjoajia ei kirjata."""
-        own_sources = list(own_sources)
-        rows = self._run(
-            """
-            WITH own AS (SELECT model_id, valid_from, source_name, blended_cost_per_1m AS own
-                         FROM model_prices WHERE list_contains(?::VARCHAR[], source_name)),
-            other AS (SELECT model_id, valid_from, min(blended_cost_per_1m) AS other
-                      FROM model_prices WHERE source_name = ?
-                      GROUP BY ALL)
-            SELECT o.model_id, o.valid_from, o.own, x.other
-            FROM own o ASOF JOIN other x
-              ON o.model_id = x.model_id AND o.valid_from >= x.valid_from
-            WHERE CASE WHEN x.other > 0 THEN abs(o.own / x.other - 1) > ? ELSE o.own > 0 END
-              AND (o.source_name <> ? OR o.own < x.other)
-            ORDER BY o.model_id, o.valid_from
-            """,
-            [own_sources, CHECK_PRICE_SOURCE, tol, OWN_PRICE_SOURCES[1]],
-        )
-        return [dict(zip(["model_id", "valid_from", "own", "other"], r, strict=True))
-                for r in rows]  # fmt: skip
-
-    def open_price_gaps(self, ratio: float = 2.0) -> list[dict]:
-        """Avoimet mallit (`vendor_open`), joiden uusin oma hinta on yli ratio kertaa muiden
-        lähteiden uusin hinta (uusimman päivän halvin). Iso ero voi olla vanhentunut oma hinta
-        tai puuttuva halvempi tarjoaja."""
-        rows = self._run(
-            """
-            WITH own AS (SELECT model_id, arg_max(blended_cost_per_1m, valid_from) AS own
-                         FROM model_prices WHERE source_name = ? GROUP BY model_id),
-            o AS (SELECT model_id, valid_from, blended_cost_per_1m AS b FROM model_prices
-                  WHERE source_name = ?),
-            other AS (SELECT model_id, min(b) AS other FROM o
-                      WHERE (model_id, valid_from) IN (SELECT model_id, max(valid_from) FROM o
-                                                      GROUP BY model_id)
-                      GROUP BY model_id)
-            SELECT own.model_id, own.own, other.other
-            FROM own JOIN other USING (model_id)
-            WHERE own.own > ? * other.other
-            ORDER BY own.model_id
-            """,
-            [OWN_PRICE_SOURCES[1], CHECK_PRICE_SOURCE, ratio],
-        )
-        return [dict(zip(["model_id", "own", "other"], r, strict=True)) for r in rows]
-
     def get_open_weight_models(self) -> set[str]:
         """Mallit, joilla on kannassa avoimien painojen lippu (`models.is_open_weights`)."""
         return {r[0] for r in self._run("SELECT model_id FROM models WHERE is_open_weights")}
@@ -588,9 +535,8 @@ class Repository:
 
     def get_price_at_dates(self, dates: Sequence[date]) -> pl.DataFrame:
         """Kaikkien mallien voimassa oleva blended-hinta annettuina päivinä (ASOF) vain omasta
-        hintakannasta (OWN_PRICE_SOURCES). Muita lähteitä käytetään vain ylläpidon vertailuun
-        (own_price_mismatches, open_price_gaps), ei laskelmiin. Malli puuttuu poistumispäivästään
-        alkaen. Sarakkeet: at, model_id, blended."""
+        hintakannasta (OWN_PRICE_SOURCES). Malli puuttuu poistumispäivästään alkaen.
+        Sarakkeet: at, model_id, blended."""
         if not dates:
             return pl.DataFrame(schema={"at": pl.Date, "model_id": pl.String,
                                         "blended": pl.Float64})  # fmt: skip
@@ -826,24 +772,6 @@ class Repository:
             "SELECT run_id, source_name, reason, record_json, created_at FROM ingest_quarantine "
             "ORDER BY created_at DESC LIMIT ?",
             [limit],
-        )
-
-    def get_models_with_price_status(self, run_id: str) -> pl.DataFrame:
-        """Ajon θ-mallit metatietoineen ja tieto siitä, onko mallilla vertailuhintaa muusta
-        lähteestä kuin omasta hintakannasta (aliasten kuratointi: ehdokkaat ensisijaisesti
-        malleille, joilta se puuttuu)."""
-        return self._pl(
-            """
-            SELECT m.model_id, m.display_name, m.provider, m.release_date, c.theta,
-                   c.theta_se,
-                   EXISTS (SELECT 1 FROM model_prices p WHERE p.model_id = m.model_id
-                           AND p.source_name = ?)
-                       AS has_price
-            FROM capability_scores c JOIN models m USING (model_id)
-            WHERE c.run_id = ? AND c.domain = 'overall'
-            ORDER BY m.release_date DESC, m.model_id
-            """,
-            [CHECK_PRICE_SOURCE, run_id],
         )
 
     def get_unknown_names(self) -> pl.DataFrame:

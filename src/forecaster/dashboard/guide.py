@@ -369,11 +369,11 @@ PAGE_GUIDES: dict[str, str] = {
 """,
     "data_quality": """
 - **Päivitysajot:** viikoittaisen `forecaster update` -ajon tila ja hälytykset. WARNING ei ole
-  virhe: se tarkoittaa yleensä uusia tunnistamattomia mallinimiä.
+  virhe: syy voi olla esim. uusi tunnistamaton nimi tai vanhentunut
+  hintatarkistus.
 - **Ingest-ajot:** jokaisen datalähteen tuonti, haetut ja tallennetut rivit.
-- **Tuntemattomat nimet:** pääosin OpenRouterin mallinimet, joita ei tunnistettu. Ne eivät
-  ole virheitä: useimmista malleista ei ole benchmark-tuloksia. Ehdotukset kohdistuksiksi saa
-  komennolla `forecaster aliases`.
+- **Tuntemattomat nimet:** datalähteiden malli- ja testinimet, joita ei tunnistettu. Ne eivät
+  välttämättä ole virheitä. Kohdistukset lisätään käsin.
 - **Karanteeni:** rivit, joita ei voitu tuoda (esim. malli ilman julkaisupäivää).
 """,
 }
@@ -763,11 +763,10 @@ PAGE_GUIDES_EN: dict[str, str] = {
 """,
     "data_quality": """
 - **Update runs:** status and alerts of the weekly `forecaster update` run. WARNING is not an
-  error: it usually means new unrecognised model names.
+  error: the cause can be, for example, a new unrecognised name or an outdated price check.
 - **Ingest runs:** the import of each data source, rows fetched and stored.
-- **Unknown names:** mostly model names from OpenRouter that were not recognised. They are
-  not errors: most models have no benchmark results. Suggested mappings are available with the
-  command `forecaster aliases`.
+- **Unknown names:** model and benchmark names from the data sources that were not recognised.
+  They are not necessarily errors. Mappings are added by hand.
 - **Quarantine:** rows that could not be imported (e.g. a model without a release date).
 """,
 }

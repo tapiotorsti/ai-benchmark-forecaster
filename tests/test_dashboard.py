@@ -716,7 +716,7 @@ def test_data_quality_page_with_pipeline_runs(project, tmp_path, monkeypatch):
                             [{"step": "irt:overall", "status": "ok"}], [])  # fmt: skip
         alert = {"code": "fetch_failed", "level": "warning", "message": "x"}
         r.save_pipeline_run("u2", datetime(2026, 11, 16, 7), datetime(2026, 11, 16, 7, 5),
-                            "warning", [{"step": "haku:openrouter", "status": "failed"}],
+                            "warning", [{"step": "haku:epoch_ai", "status": "failed"}],
                             [alert])  # fmt: skip
     monkeypatch.setenv("FORECASTER_ROOT", str(root))
     at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "data_quality.py"),

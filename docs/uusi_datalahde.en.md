@@ -2,7 +2,7 @@
 
 [Suomeksi](uusi_datalahde.md) · **English**
 
-How to bring in a new benchmark or price source. The existing adapters `src/forecaster/ingest/openrouter.py` (prices, JSON) and `epoch_ai.py` (results, ZIP + CSV) serve as examples. Claude Code users can run the same workflow with the skill `/add-data-source <name>`.
+How to bring in a new benchmark or price source. The existing adapters `src/forecaster/ingest/epoch_ai.py` (results, ZIP + CSV) and `vendor_prices.py` (prices, YAML without a download) serve as examples. Claude Code users can run the same workflow with the skill `/add-data-source <name>`.
 
 ## 1. Check first: licence and format
 
@@ -37,7 +37,7 @@ def ingest(repo: Repository, paths: Paths, payload: Path, ...) -> IngestReport:
 
 - **New benchmarks:** add them to `config/benchmarks.yaml` (domain, raw_min/raw_max, guessing_floor on the normalised scale, contamination_risk and weight). Justify the guessing floor.
 - **Model missing entirely:** if there is no model for a name because Epoch has not added it yet (for example a new dated version), add the model to `config/manual_models.yaml` in Epoch's identifier style. Do not map the name to an older version, because the new version's price would then be recorded for the old model.
-- **Manual name mapping:** add mappings to `config/model_aliases.yaml`. For OpenRouter names, the command `forecaster aliases` suggests candidates, which are checked by hand. For a new price source, it has to be extended to read the source's raw file (`ingest/alias_candidates.py`).
+- **Manual name mapping:** add mappings to `config/model_aliases.yaml`.
 
 ## 4. Wiring
 

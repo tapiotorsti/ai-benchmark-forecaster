@@ -14,7 +14,7 @@ import yaml
 
 from forecaster.config import EpochBenchmarksFile, ManualModelsFile, Paths
 from forecaster.db.repository import Repository
-from forecaster.ingest import epoch_ai, internal, openrouter
+from forecaster.ingest import epoch_ai, internal
 from forecaster.ingest.base import download, slugify
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -299,63 +299,6 @@ def test_failed_ingest_rolls_back_and_is_logged(env):
         run_epoch(env)
     assert count(repo, "evaluations") == 0
     assert count(repo, "models") == 0
-    assert repo._one("SELECT status FROM ingest_runs")[0] == "failed"
-
-
-# --- OpenRouter -------------------------------------------------------------
-
-
-def test_openrouter_parse_skips_variants():
-    import json
-
-    payload = json.loads((FIXTURES / "openrouter" / "models.json").read_text())
-    models, skipped = openrouter.parse(payload)
-    assert [m.id for m in models] == ["acme/model-a", "acme/model-a-fast", "beta/model-b-v2",
-                                      "x/model-aa"]  # fmt: skip
-    assert skipped == 4
-    assert models[0].input_per_1m == pytest.approx(3.0)
-    assert models[0].output_per_1m == pytest.approx(15.0)
-
-
-def test_openrouter_ingest(env):
-    paths, repo = env
-    run_epoch(env)
-    report = openrouter.ingest(
-        repo, paths, FIXTURES / "openrouter" / "models.json", as_of=date(2026, 11, 13)
-    )
-    assert report.rows_upserted == 2
-    price = repo.get_price_at("model-a", date(2026, 11, 13))
-    assert price["blended"] == pytest.approx((3 * 3.0 + 15.0) / 4)
-    assert repo.get_price_at("model-b-v2", date(2026, 11, 13)) is not None
-    assert len(report.unknown_aliases) == 2
-    # Tuntemattomat nimet ovat pelkkiä tunnisteita (vertailtavia ajojen välillä, K7);
-    # ehdotukset erikseen ja yhteenvedossa
-    assert "x/model-aa" in report.unknown_aliases
-    assert report.alias_suggestions["x/model-aa"] == "model-a"
-    assert "x/model-aa  → ehdotus: model-a" in report.summary()
-
-    # Toinen päivä → hintahistoria kasvaa, sama päivä → ei duplikaatteja
-    openrouter.ingest(repo, paths, FIXTURES / "openrouter" / "models.json", date(2026, 11, 13))
-    openrouter.ingest(repo, paths, FIXTURES / "openrouter" / "models.json", date(2026, 11, 14))
-    assert count(repo, "model_prices") == 4
-
-
-def test_openrouter_manual_alias_overrides(env):
-    paths, repo = env
-    run_epoch(env)
-    (paths.config_dir / "model_aliases.yaml").write_text(
-        "aliases:\n  - {source_name: openrouter, alias: x/model-aa, model_id: model-b-v2-2}\n",
-        encoding="utf-8",
-    )
-    report = openrouter.ingest(repo, paths, FIXTURES / "openrouter" / "models.json", date.today())
-    assert report.rows_upserted == 3
-    assert not any("x/model-aa" in u for u in report.unknown_aliases)
-
-
-def test_openrouter_requires_models(env):
-    paths, repo = env
-    with pytest.raises(ValueError, match="epoch_ai"):
-        openrouter.ingest(repo, paths, FIXTURES / "openrouter" / "models.json", date.today())
     assert repo._one("SELECT status FROM ingest_runs")[0] == "failed"
 
 
