@@ -5,8 +5,8 @@ from datetime import date
 
 import polars as pl
 
-from forecaster.models.forecaster import ForecastConfig, add_months, cost_forecast
-from forecaster.models.price_audit import audit_level, audit_table, compare_sources
+from forecaster.models.forecaster import ForecastConfig, cost_forecast
+from forecaster.models.price_audit import audit_level, audit_table
 from tests.test_forecaster import AS_OF, cost_data
 
 CFG = ForecastConfig(n_boot=50, seed=1)
@@ -46,22 +46,10 @@ def test_level_floor_model_identified():
 def test_audit_table_priorities():
     scores, prices = cost_data(halving=8.0)
     lv = audit_level(scores, prices, "taso", 0.0, CFG, AS_OF, None, 12, n_draws=20)
-    sources = {m: ["llm_prices"] for m in scores["model_id"]} | {"m00": ["llm_prices", "vendor"]}
-    t = audit_table([lv], sources, {})
+    t = audit_table([lv], {})
     p1 = t.filter(pl.col("priority") == 1)
     assert set(lv.point) | {"weak"} <= set(p1["model_id"])
-    assert t.filter(pl.col("has_own"))["model_id"].to_list() == ["m00"]
     assert t["model_id"].n_unique() == t.height
     months = p1.filter(pl.col("model_id") != "weak")
     assert months["first_month"].null_count() == 0
     assert (months["first_month"] <= months["last_month"]).all()
-
-
-def test_compare_sources_own_subset():
-    scores, prices = cost_data(halving=8.0)
-    cutoff = add_months(AS_OF, -18)
-    own = prices.filter(pl.col("at") >= cutoff)
-    cmp = compare_sources(scores, prices, own, {"taso": 0.0}, CFG, AS_OF, None)
-    assert cmp[0]["all"]["current"] == cmp[0]["own"]["current"]  # sama viimeinen kuukausi
-    empty = compare_sources(scores, prices, prices.clear(), {"taso": 0.0}, CFG, AS_OF, None)
-    assert empty[0]["own"] is None

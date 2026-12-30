@@ -40,7 +40,7 @@ def _add_prices(repo: Repository, synth) -> None:
     for m, th in synth.theta.items():
         rel = date(2023, 1, 1) + timedelta(days=int(1000 * synth.release_index[m]))
         cost = float(20 * np.exp(0.8 * th) * 2 ** (-synth.release_index[m] * 33 / 8))
-        rows.append(PriceRow(model_id=m, valid_from=rel, source_name="manual",
+        rows.append(PriceRow(model_id=m, valid_from=rel, source_name="vendor",
                              input_cost_per_1m=cost, output_cost_per_1m=cost))  # fmt: skip
     repo.upsert_prices(rows)
 

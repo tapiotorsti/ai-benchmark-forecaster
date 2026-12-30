@@ -6,7 +6,7 @@ Ohje uuden benchmark- tai hintalähteen tuomiseen. Esimerkkeinä ovat olemassa o
 
 ## 1. Selvitä ensin: lisenssi ja muoto
 
-- **Lisenssi ja käyttöehdot.** Repo on julkinen (MIT). Lähdettä saa käyttää vain, jos sen ehdot sallivat automaattisen haun. Jos lisenssiä ei ole, data on vain paikalliseen käyttöön, kuten simonw/llm-prices. Silloin siitä johdettuja tulosteita ei saa commitoida, ja ne lisätään `.gitignore`en.
+- **Lisenssi ja käyttöehdot.** Repo on julkinen (MIT). Lähdettä saa käyttää vain, jos sen ehdot sallivat automaattisen haun. Jos lisenssiä ei ole, data on vain paikalliseen käyttöön. Silloin siitä johdettuja tulosteita ei saa commitoida, ja ne lisätään `.gitignore`en.
 - **Muoto ja kentät:** mallin nimi, benchmark, pistemäärä ja sen asteikko, julkaisupäivä sekä hinnoille input- ja output-hinta ja voimassaolopäivä.
 - **Testiaineisto:** tallenna pieni testiaineisto kansioon `tests/fixtures/<lähde>/`. Sen on oltava **keksittyä** tai lisenssin sallimaa, ei kopio lisensoimattomasta lähteestä.
 
@@ -37,12 +37,12 @@ def ingest(repo: Repository, paths: Paths, payload: Path, ...) -> IngestReport:
 
 - **Uudet benchmarkit:** lisää ne tiedostoon `config/benchmarks.yaml` (domain, raw_min/raw_max, guessing_floor normalisoidulla asteikolla, contamination_risk ja weight). Perustele arvausraja.
 - **Malli puuttuu kokonaan:** jos nimelle ei ole mallia, koska Epoch ei ole vielä lisännyt sitä (esim. uusi päivätty versio), lisää malli tiedostoon `config/manual_models.yaml` Epochin tunnistetyylillä. Älä kohdista nimeä vanhempaan versioon, koska uuden version hinta kirjautuisi silloin vanhalle mallille.
-- **Nimien käsin kohdistus:** lisää kohdistukset tiedostoon `config/model_aliases.yaml`. Hintalähteille (OpenRouter, llm-prices) komento `forecaster aliases` ehdottaa ehdokkaita, jotka tarkistetaan käsin. Uudelle hintalähteelle se pitää laajentaa lukemaan lähteen raakatiedosto (`ingest/alias_candidates.py`).
+- **Nimien käsin kohdistus:** lisää kohdistukset tiedostoon `config/model_aliases.yaml`. OpenRouterin nimille komento `forecaster aliases` ehdottaa ehdokkaita, jotka tarkistetaan käsin. Uudelle hintalähteelle se pitää laajentaa lukemaan lähteen raakatiedosto (`ingest/alias_candidates.py`).
 
 ## 4. Kytkentä
 
 - **CLI:** lisää lähde komentoon `forecaster ingest <lähde>` ja tarvittaessa `all`-joukkoon (`cli.py`).
-- **Viikoittainen päivitys:** lisää `Source` listaan `DEFAULT_SOURCES` tiedostossa `src/forecaster/update.py`. Järjestyksellä on väliä: hintalähde, joka rakentaa täydennyksen muiden päälle, tulee viimeisenä.
+- **Viikoittainen päivitys:** lisää `Source` listaan `DEFAULT_SOURCES` tiedostossa `src/forecaster/update.py`.
 - **README:** lisää rivi lisenssitaulukkoon sekä tiedostoon `README.md` (osio "Data ja lisenssit") että `README.en.md` (osio "Data and licences").
 
 ## 5. Testit (ilman verkkoa)

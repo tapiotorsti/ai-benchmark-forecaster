@@ -60,7 +60,7 @@ mismatch_checks:
     valid_from: 2024-02-26
     own_lower: false
     checked: 2026-12-18
-    note: "Muiden lähteiden alias (mistral-large-latest, mistralai/mistral-large) osoittaa uudempaan Mistral Largeen; oma hinta ohittaa ne (ks. mistral.yaml)"
+    note: "Muiden lähteiden alias (mistral-large-latest, mistralai/mistral-large) osoittaa uudempaan Mistral Largeen; niitä ei käytetä laskelmissa (ks. mistral.yaml)"
   - model_id: mistral-large
     valid_from: 2024-05-29
     own_lower: false

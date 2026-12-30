@@ -291,16 +291,16 @@ def test_price_history_lookup(seeded):
 
 def test_price_components_follow_chosen_price(seeded):
     """Input- ja output-hinta tulevat samalta riviltä kuin get_price_at_dates-hinta:
-    oma 'vendor'-hinta ohittaa muut lähteet, vanha rivi ei sekoitu."""
+    vain oma hintakanta, vanha rivi ei sekoitu."""
     seeded.upsert_prices(
         [
             PriceRow(model_id="m1", valid_from=date(2024, 1, 1), source_name="vendor",
                      input_cost_per_1m=30, output_cost_per_1m=180),
             PriceRow(model_id="m1", valid_from=date(2024, 6, 1), source_name="or",
                      input_cost_per_1m=1, output_cost_per_1m=5),
-            PriceRow(model_id="m2", valid_from=date(2024, 1, 1), source_name="or",
+            PriceRow(model_id="m2", valid_from=date(2024, 1, 1), source_name="vendor_open",
                      input_cost_per_1m=10, output_cost_per_1m=30),
-            PriceRow(model_id="m2", valid_from=date(2024, 6, 1), source_name="or",
+            PriceRow(model_id="m2", valid_from=date(2024, 6, 1), source_name="vendor_open",
                      input_cost_per_1m=2, output_cost_per_1m=6),
         ]
     )  # fmt: skip

@@ -97,7 +97,7 @@ def test_candidate_notes_and_yaml_line():
     names = [
         SourceName("openrouter", "sao10k/l3-lunaris-8b", "Sao10K: Llama 3 8B Lunaris", "sao10k",
                    date(2024, 8, 13)),
-        SourceName("llm_prices", "nova-2.5-latest", "Nova 2.5 Latest", "acme", None),
+        SourceName("openrouter", "nova-2.5-latest", "Nova 2.5 Latest", "acme", None),
     ]  # fmt: skip
     c = candidates(names, MODELS)
     notes = dict(zip(c["alias"], c["huom"], strict=True))
@@ -112,7 +112,6 @@ def test_candidate_notes_and_yaml_line():
 def test_load_source_names_reads_latest_raw_files(tmp_path):
     paths = Paths(root=tmp_path)
     (paths.raw_dir / "openrouter").mkdir(parents=True)
-    (paths.raw_dir / "llm_prices").mkdir(parents=True)
     (paths.raw_dir / "openrouter" / "models_2026-11-01.json").write_text(
         json.dumps({"data": [{"id": "acme/old", "name": "Old"}]}), encoding="utf-8")  # fmt: skip
     (paths.raw_dir / "openrouter" / "models_2026-11-16.json").write_text(
@@ -120,19 +119,13 @@ def test_load_source_names_reads_latest_raw_files(tmp_path):
             {"id": "acme/flash-2.5", "name": "Acme: Flash 2.5", "created": 1750204800},
             {"id": "acme/known", "name": "Known"},
         ]}), encoding="utf-8")  # fmt: skip
-    (paths.raw_dir / "llm_prices" / "historical-v1_2026-11-16.json").write_text(
-        json.dumps({"prices": [
-            {"id": "flash-x", "vendor": "acme", "name": "Flash X", "from_date": "2025-01-02"},
-            {"id": "flash-x", "vendor": "acme", "name": "Flash X", "from_date": "2025-06-01"},
-        ]}), encoding="utf-8")  # fmt: skip
     unknown = pl.DataFrame({
-        "source_name": ["openrouter", "openrouter", "llm_prices"],
+        "source_name": ["openrouter", "openrouter", "epoch_ai"],
         "kind": ["alias", "alias", "alias"],
-        "name": ["acme/flash-2.5", "acme/old", "flash-x"],
+        "name": ["acme/flash-2.5", "acme/old", "acme/known"],
         "run_id": ["r1", "r1", "r2"],
     })  # fmt: skip
     names = {(n.source_name, n.alias): n for n in load_source_names(paths, unknown)}
-    assert set(names) == {("openrouter", "acme/flash-2.5"), ("llm_prices", "flash-x")}
+    assert set(names) == {("openrouter", "acme/flash-2.5")}
     assert names[("openrouter", "acme/flash-2.5")].seen_date == date(2025, 6, 18)
     assert names[("openrouter", "acme/flash-2.5")].vendor == "acme"
-    assert names[("llm_prices", "flash-x")].seen_date == date(2025, 1, 2)  # ensimmäinen rivi

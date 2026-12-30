@@ -29,7 +29,7 @@ data/weekly_site/
 # Päivitysajojen lokit (voivat sisältää paikallisia polkuja virheilmoituksissa)
 data/logs/
 *.parquet
-# Ennusteraportti sisältää llm-prices-hintoja (ei lisenssiä) → generoidaan paikallisesti
+# Ennusteraportti generoidaan paikallisesti
 docs/ennusteet.md
 # Oma jatkokehityssuunnitelma (ei julkaista)
 docs/jatkokehitys.md

@@ -5,8 +5,9 @@ Jokainen kantaan tallennettu kyvykkyysennuste kirjoitetaan omaksi JSON-tiedostok
 eikä vanhoja tiedostoja muuteta, joten ulkopuolinen voi tarkistaa, mitä ennustettiin ja milloin.
 
 - Kirjaan menevät kyvykkyysennuste (forecasts/) ja puuttuvien testitulosten ennusteet
-  (results/, A40). Kustannusennusteet nojaavat hintalähteisiin, joita ei saa
-  julkaista, joten kentät poimitaan sallittujen luettelosta (FORECAST_FIELDS).
+  (results/, A40). Kustannusennusteita ei kirjata: ennen 2026-12-30 ne nojasivat
+  hintalähteisiin, joita ei saa julkaista (A49).
+  Kentät poimitaan sallittujen luettelosta (FORECAST_FIELDS).
 - Tunnisteessa on luontiaika: uusinta-ajo samalla IRT-ajolla ja päivällä korvaa kannan rivin
   (run_forecasts), mutta kirjaan jäävät molemmat, koska `forecast` ja `update` kirjaavat
   tuloksensa heti (pusku voi tulla myöhemmin).
@@ -88,7 +89,8 @@ here, whether or not it later turns out to be right.
   project's database, and only the latest test-result forecasts are kept there. Versions replaced
   before the ledger was started are therefore missing. If recording fails, a version can also be
   missing later.
-- Cost forecasts are not included, because they use price sources that may not be republished.
+- Cost forecasts are not included. Those made before 2026-12-30 used price sources that may not
+  be republished.
 
 ## Checking a file
 

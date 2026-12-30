@@ -129,28 +129,28 @@ def init_db(root: RootOption = None) -> None:
 def ingest(
     source: Annotated[
         str,
-        typer.Argument(help="Lähde: epoch_ai | openrouter | llm_prices | vendor | internal | all"),
+        typer.Argument(help="Lähde: epoch_ai | openrouter | vendor | internal | all"),
     ] = "all",
     from_path: Annotated[
         Path | None,
         typer.Option(
             "--from",
             help="Käytä paikallista tiedostoa verkon sijaan: epoch_ai = purettu kansio, "
-            "openrouter/llm_prices = JSON, internal = CSV (pakollinen)",
+            "openrouter = JSON, internal = CSV (pakollinen)",
         ),
     ] = None,
     root: RootOption = None,
 ) -> None:
-    """Hae data lähteistä tietokantaan. 'all' = epoch_ai + openrouter + llm_prices + vendor.
+    """Hae data lähteistä tietokantaan. 'all' = epoch_ai + openrouter + vendor.
 
     LiveBench-tulokset tulevat Epochin aineiston mukana (epoch_benchmarks.yaml).
     """
     from datetime import date
 
     from forecaster.db.repository import Repository
-    from forecaster.ingest import epoch_ai, internal, llm_prices, openrouter, vendor_prices
+    from forecaster.ingest import epoch_ai, internal, openrouter, vendor_prices
 
-    valid = {"epoch_ai", "openrouter", "llm_prices", "vendor", "internal", "all"}
+    valid = {"epoch_ai", "openrouter", "vendor", "internal", "all"}
     if source not in valid:
         typer.secho(f"Tuntematon lähde '{source}'. Vaihtoehdot: {sorted(valid)}", err=True)
         raise typer.Exit(code=1)
@@ -174,9 +174,6 @@ def ingest(
             if source in ("openrouter", "all"):
                 payload = from_path or openrouter.fetch(paths, today)
                 reports.append(openrouter.ingest(repo, paths, payload, today))
-            if source in ("llm_prices", "all"):
-                hist = from_path or llm_prices.fetch(paths, today)
-                reports.append(llm_prices.ingest(repo, paths, hist))
             if source in ("vendor", "all"):
                 reports.append(vendor_prices.ingest(repo, paths))
             if source == "internal":
@@ -325,8 +322,8 @@ def price_audit(
     n_draws: Annotated[int, typer.Option(help="θ-bootstrapin drawit")] = 200,
     root: RootOption = None,
 ) -> None:
-    """Mitkä mallit ja kuukaudet vaikuttavat kustannusennusteeseen, ja vertailu omaan
-    hintakantaan → docs/hinta_auditointi.md (vain paikallinen)."""
+    """Mitkä mallit ja kuukaudet vaikuttavat kustannusennusteeseen
+    → docs/hinta_auditointi.md (vain paikallinen)."""
     from forecaster.config import load_forecast
     from forecaster.db.repository import Repository
     from forecaster.models.price_audit import run_price_audit, write_audit_report
@@ -343,8 +340,7 @@ def price_audit(
     write_audit_report(res, out)
     for prio in (1, 2, 3):
         sub = res.table.filter(res.table["priority"] == prio)
-        typer.echo(f"Prioriteetti {prio}: {sub.height} mallia, omia hintoja "
-                   f"{int(sub['has_own'].sum())}")  # fmt: skip
+        typer.echo(f"Prioriteetti {prio}: {sub.height} mallia")
     typer.echo(f"Raportti: {out}")
 
 
@@ -459,30 +455,25 @@ def backtest_vintage(
 
 @app.command()
 def aliases(
-    source: Annotated[str, typer.Option(help="Hintalähde: openrouter | llm_prices | all")] = "all",
     all_models: Annotated[
-        bool, typer.Option("--all-models", help="Myös mallit, joilla on jo hinta")
+        bool, typer.Option("--all-models", help="Myös mallit, joilla on jo OpenRouter-hinta")
     ] = False,
     top: Annotated[int, typer.Option(help="Ehdokkaita mallia kohden")] = 3,
     min_score: Annotated[float, typer.Option(help="Pienin hyväksytty pistemäärä (0–1)")] = 0.4,
     root: RootOption = None,
 ) -> None:
-    """Ehdota aliaksia hintalähteiden tunnistamattomille nimille (tarkista käsin).
+    """Ehdota aliaksia OpenRouterin tunnistamattomille nimille (tarkista käsin).
 
-    Oletuksena vain mallit, joilla on θ mutta ei hintaa. Hyväksytyt rivit lisätään
+    Oletuksena vain mallit, joilla on θ mutta ei OpenRouter-hintaa. Hyväksytyt rivit lisätään
     tiedostoon config/model_aliases.yaml, ja ne tulevat käyttöön seuraavassa tuonnissa.
     """
     from forecaster.db.repository import Repository
     from forecaster.ingest.alias_candidates import (
-        PRICE_SOURCES,
         candidates,
         load_source_names,
         yaml_line,
     )
 
-    if source != "all" and source not in PRICE_SOURCES:
-        typer.secho(f"--source: {' | '.join(PRICE_SOURCES)} | all", err=True)
-        raise typer.Exit(code=1)
     paths = get_paths(root)
     with Repository.connect(paths.db_path, read_only=True) as repo:
         run_id = repo.latest_run_id("overall")
@@ -491,8 +482,6 @@ def aliases(
             raise typer.Exit(code=1)
         models = repo.get_models_with_price_status(run_id)
         unknown = repo.get_unknown_names()
-    if source != "all":
-        unknown = unknown.filter(unknown["source_name"] == source)
     names = load_source_names(paths, unknown)
     cand = candidates(names, models, only_unpriced=not all_models, top=top, min_score=min_score)
     n_target = models.height if all_models else int((~models["has_price"]).sum())

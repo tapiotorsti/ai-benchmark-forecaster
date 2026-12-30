@@ -1,8 +1,8 @@
 """K7: automaattinen päivitys `forecaster update` = haku → ingest → IRT → ennusteet → laatuportti.
 
 Ajetaan omalla koneella ajastettuna (scripts/schedule_update.ps1), ei GitHub Actionsissa:
-tietokanta ja dashboard ovat paikallisia, eikä llm-prices-dataa (ei lisenssiä) saa tallentaa
-julkiseen repoon tai sen artefakteihin (A23).
+tietokanta ja dashboard ovat paikallisia, eikä OpenRouterin hintoja saa tallentaa julkiseen
+repoon tai sen artefakteihin (A23).
 
 Periaatteet
 - Jokainen vaihe ajetaan erikseen; virhe kirjataan hälytykseksi ja putki jatkaa niin pitkälle
@@ -27,7 +27,7 @@ from typing import Literal
 
 from forecaster.config import Paths, load_anchors, load_benchmarks, load_forecast
 from forecaster.db.repository import Repository
-from forecaster.ingest import epoch_ai, llm_prices, openrouter, vendor_prices
+from forecaster.ingest import epoch_ai, openrouter, vendor_prices
 from forecaster.ingest.base import IngestReport
 from forecaster.release_gate import Finding
 
@@ -53,11 +53,10 @@ class Source:
     ingest: Callable[[Repository, Paths, Path, date], IngestReport]
 
 
-# Järjestys merkitsee: llm_prices rakentaa OpenRouter-täydennyksen, joten se tulee viimeisenä.
+# OpenRouteria käytetään vain oman hintakannan ylläpitohälytyksiin, ei laskelmiin.
 DEFAULT_SOURCES: tuple[Source, ...] = (
     Source("epoch_ai", epoch_ai.fetch, lambda r, p, f, d: epoch_ai.ingest(r, p, f)),
     Source("openrouter", openrouter.fetch, lambda r, p, f, d: openrouter.ingest(r, p, f, d)),
-    Source("llm_prices", llm_prices.fetch, lambda r, p, f, d: llm_prices.ingest(r, p, f)),
     Source("vendor", vendor_prices.fetch, lambda r, p, f, d: vendor_prices.ingest(r, p, f)),
 )
 

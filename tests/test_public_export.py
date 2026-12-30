@@ -1,8 +1,8 @@
 """Julkinen kanta ja dashboardin julkinen tila.
 
 Julkiseen kantaan saa päätyä vain Epoch AI -data (CC BY 4.0), siitä johdetut tulokset ja oman
-hintakannan (CC0) hinnat: ei muiden lähteiden hintoja (llm-prices: ei lisenssiä, OpenRouter:
-käyttöehdot), ei tallennettuja kustannusennusteita eikä päivityslokia.
+hintakannan (CC0) hinnat: ei muiden lähteiden hintoja (esim. OpenRouter), ei
+tallennettuja kustannusennusteita eikä päivityslokia.
 """
 
 import re
@@ -59,7 +59,7 @@ def source(tmp_path_factory):
     repo.upsert_prices(
         [PriceRow(model_id=m, valid_from=date(2025, 1, 1), source_name=s,
                   input_cost_per_1m=1.0, output_cost_per_1m=2.0)
-         for s in ("llm_prices", "openrouter", "openrouter_backfill", "manual", *OWN_PRICE_SOURCES)]
+         for s in ("llm_prices", "openrouter", *OWN_PRICE_SOURCES)]
     )  # fmt: skip
     # Oman hintakannan hinnat: Epoch-mallien rivit ja poistuminen julkisiksi, käsin lisätyn
     # mallin (ei julkisessa kannassa) rivit eivät

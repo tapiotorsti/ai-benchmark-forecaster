@@ -10,7 +10,7 @@ from pathlib import Path
 import polars as pl
 
 from forecaster.config import ForecastFile, Paths
-from forecaster.db.repository import Repository
+from forecaster.db.repository import OWN_PRICE_SOURCES, Repository
 from forecaster.models.forecaster import (
     METHOD_VERSION,
     ForecastConfig,
@@ -120,7 +120,8 @@ def run_forecasts(repo: Repository, ff: ForecastFile, as_of: date | None = None)
             continue
         level = theta[t.model_id]
         fc = cost_forecast(scores, prices, level, cfg, as_of, res.capability["slope_per_year"])
-        res.costs[t.label] = fc | {"reference_model": t.model_id, "method_version": METHOD_VERSION}
+        res.costs[t.label] = fc | {"reference_model": t.model_id, "method_version": METHOD_VERSION,
+                                   "price_sources": list(OWN_PRICE_SOURCES)}  # fmt: skip
         res.backtest_costs[t.label] = backtest_cost(
             scores, prices, level, cfg, as_of, ff.backtest_holdout_months
         )
@@ -400,9 +401,8 @@ def write_report(res: ForecastResults, paths: Paths, out: Path | None = None) ->
         "menetelmäversiot)._",
         "",
         "> **Lähteet ja rajoitukset.** Benchmark-data: Epoch AI (CC BY 4.0). Hinnat: "
-        "simonw/llm-prices (ei lisenssiä – vain omaan käyttöön) ja OpenRouter; mallit ilman "
-        "hintahistoriaa saavat OpenRouterin nykyhinnan julkaisupäivästä alkaen (oletus: hinta "
-        "ei muuttunut → vanhat hinnat voivat olla aliarvioita). Rintamassa on vähän pisteitä, "
+        "oma hintakanta (CC0), joka kattaa rajatun joukon malleja, joten tason halvin hinta voi "
+        "olla todellista korkeampi. Rintamassa on vähän pisteitä, "
         "joten välit ovat leveitä – älä tulkitse P50:tä varmana.",
         "",
         "## 1. Kyvykkyysrintama (määrittely 5.1)",

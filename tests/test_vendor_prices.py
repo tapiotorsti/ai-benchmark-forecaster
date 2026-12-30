@@ -1,5 +1,5 @@
-"""Oma hintakanta ('vendor'): YAML-tiedostot → model_prices, validointi ja etusija
-muihin hintalähteisiin nähden. Fixture on keksittyä dataa."""
+"""Oma hintakanta ('vendor'): YAML-tiedostot → model_prices, validointi ja se, että
+laskelmissa käytetään vain sitä. Fixture on keksittyä dataa."""
 
 import shutil
 from datetime import date
@@ -9,8 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from forecaster.config import VendorPrice, load_vendor_prices
-from forecaster.db.repository import OWN_PRICE_SOURCES
-from forecaster.ingest import llm_prices, vendor_prices
+from forecaster.ingest import vendor_prices
 from tests.test_ingest import FIXTURES, env, run_epoch  # noqa: F401  (env on fixture)
 
 DATES = [date(2024, 1, 1), date(2024, 3, 1), date(2024, 7, 1)]
@@ -108,56 +107,53 @@ def test_repo_config_files_validate():
     load_vendor_prices()
 
 
-def test_vendor_overrides_other_sources(env):  # noqa: F811
+def _put(repo, source: str, day: date, price: float) -> None:
+    repo._run(
+        "INSERT INTO model_prices (model_id, valid_from, source_name, input_cost_per_1m,"
+        " output_cost_per_1m, blended_cost_per_1m) VALUES ('model-a', ?, ?, ?, ?, ?)",
+        [day, source, price, price, price],
+    )
+
+
+def test_only_own_prices_are_used(env):  # noqa: F811
+    """Muiden lähteiden hinta ei päädy laskelmiin: ei halvempana, ei vanhempana eikä
+    mallille, jolla ei ole omaa hintaa. Poikkeama näkyy vain ylläpidon tarkistuksessa."""
     paths, repo = env
     run_epoch(env)
-    llm_prices.ingest(repo, paths, FIXTURES / "llm_prices" / "historical-v1.json")
-    before = repo.get_price_at_dates(DATES).filter(model_id="model-a").sort("at")
-    assert before["blended"].to_list() == pytest.approx([6.0, 2.0])
-
+    _put(repo, "openrouter", date(2024, 1, 10), 0.1)
+    assert repo.get_price_at_dates(DATES).is_empty()
+    assert repo.get_price_components_at(DATES[-1]).is_empty()
     _install(paths)
     vendor_prices.ingest(repo, paths)
-    a = repo.get_price_at_dates(DATES).filter(model_id="model-a").sort("at")
+    a = repo.get_price_at_dates(DATES).sort("at")
+    assert set(a["model_id"]) == {"model-a"}
     assert a["at"].to_list() == [date(2024, 3, 1), date(2024, 7, 1)]
     assert a["blended"].to_list() == pytest.approx([2.5, 1.25])
-
-    # sources-suodatin: vain llm_prices → vanhat hinnat, vain vendor → omat
-    only_llm = repo.get_price_at_dates(DATES, sources=("llm_prices",))
-    assert only_llm.filter(model_id="model-a")["blended"].to_list() == pytest.approx([6.0, 2.0])
-    only_vendor = repo.get_price_at_dates(DATES, sources=("vendor",))
-    assert set(only_vendor["model_id"]) == {"model-a"}
+    assert repo.get_price_components_at(DATES[-1])["blended"].to_list() == pytest.approx([1.25])
+    assert len(repo.own_price_mismatches()) == 2
 
 
-def test_override_starts_at_first_own_date(env, tmp_path):  # noqa: F811
-    """Pelkkä myöhempi oma hinta ei pyyhi historiaa: aiemmat kuukaudet muista lähteistä."""
-    paths, repo = env
+def test_open_model_mismatch_only_when_own_is_lower(env):  # noqa: F811
+    """Avoimella mallilla kalliimpi oma hinta on odotettu, halvempi ilmoitetaan."""
+    _, repo = env
     run_epoch(env)
-    llm_prices.ingest(repo, paths, FIXTURES / "llm_prices" / "historical-v1.json")
-    src = tmp_path / "late"
-    src.mkdir()
-    (src / "a.yaml").write_text(
-        "provider: Acme\nprices:\n"
-        "  - {model_id: model-a, input: 1, output: 2, valid_from: 2024-05-01,"
-        " source: 'https://example.com/a'}\n",
-        encoding="utf-8",
-    )
-    _install(paths, src)
-    report = vendor_prices.ingest(repo, paths)
-    a = repo.get_price_at_dates(DATES).filter(model_id="model-a").sort("at")
-    assert a["blended"].to_list() == pytest.approx([6.0, 1.25])  # 3.1. llm_prices, 7.1. oma
-    # Oma 1.25 vs. llm_prices 6.0 samana päivänä → muistiinpano
-    assert any("poikkeaa muista lähteistä: model-a 2024-05-01" in n for n in report.notes)
+    _put(repo, "openrouter", date(2024, 1, 10), 2.0)
+    _put(repo, "vendor_open", date(2024, 5, 1), 3.0)
+    assert repo.own_price_mismatches() == []
+    _put(repo, "vendor_open", date(2024, 6, 1), 0.5)
+    assert [m["own"] for m in repo.own_price_mismatches()] == pytest.approx([0.5])
 
 
 def test_retirement_drops_model_from_series(env, tmp_path):  # noqa: F811
-    """Poistumispäivästä alkaen malli puuttuu hintasarjasta kaikista lähteistä."""
+    """Poistumispäivästä alkaen malli puuttuu hintasarjasta."""
     paths, repo = env
     run_epoch(env)
-    llm_prices.ingest(repo, paths, FIXTURES / "llm_prices" / "historical-v1.json")
     src = tmp_path / "ret"
     src.mkdir()
     (src / "a.yaml").write_text(
-        "provider: Acme\nretirements:\n"
+        "provider: Acme\nprices:\n"
+        "  - {model_id: model-a, input: 1, output: 1, launch: true,"
+        " source: 'https://example.com/a'}\nretirements:\n"
         "  - {model_id: model-a, retired: 2024-06-15, source: 'https://example.com/d'}\n"
         "  - {model_id: nobody, retired: 2024-06-15, source: 'https://example.com/d'}\n",
         encoding="utf-8",
@@ -178,12 +174,11 @@ def test_retirement_drops_model_from_series(env, tmp_path):  # noqa: F811
         vendor_prices.ingest(repo, paths)
 
 
-def test_retirement_boundaries_and_sources(env, tmp_path):  # noqa: F811
+def test_retirement_boundaries(env, tmp_path):  # noqa: F811
     """Kuukauden alun tilanne: poistumispäivä = kuun 1. → pois; myöhemmin kuussa → vielä
-    mukana. Pienin päivä ratkaisee, ja suodatus koskee myös sources-rajattua hakua."""
+    mukana. Pienin päivä ratkaisee."""
     paths, repo = env
     run_epoch(env)
-    llm_prices.ingest(repo, paths, FIXTURES / "llm_prices" / "historical-v1.json")
     _install(paths)
     vendor_prices.ingest(repo, paths)
     repo._run(
@@ -193,8 +188,6 @@ def test_retirement_boundaries_and_sources(env, tmp_path):  # noqa: F811
     dates = [date(2024, 6, 1), date(2024, 7, 1)]
     a = repo.get_price_at_dates(dates).filter(model_id="model-a")
     assert a["at"].to_list() == [date(2024, 6, 1)]  # 1.7. = poistumispäivä → pois
-    own = repo.get_price_at_dates(dates, sources=("vendor",)).filter(model_id="model-a")
-    assert own["at"].to_list() == [date(2024, 6, 1)]
     repo._run("DELETE FROM model_retirements WHERE source_name = 'x'")
     a = repo.get_price_at_dates(dates).filter(model_id="model-a")
     assert a["at"].to_list() == dates  # poistuu 20.7. → kuun alussa vielä mukana
@@ -237,66 +230,6 @@ def test_same_date_different_hosts_allowed(env, tmp_path):  # noqa: F811
     assert src_names == [("vendor_open",)]
     a = repo.get_price_at_dates([date(2024, 7, 1)]).filter(model_id="model-a")
     assert a["blended"].to_list() == pytest.approx([1.25])
-
-
-def test_open_model_own_price_only_lowers(env, tmp_path):  # noqa: F811
-    """Avoin malli (isäntärivi): kunakin päivänä halvempi omasta ja muista lähteistä, vaikka
-    oma rivi olisi uudempi. Kalliimpi isäntähinta ei nosta sarjaa, halvempi laskee sitä."""
-    paths, repo = env
-    run_epoch(env)
-    llm_prices.ingest(repo, paths, FIXTURES / "llm_prices" / "historical-v1.json")
-    src = tmp_path / "open"
-    src.mkdir()
-
-    def write(i: float, o: float) -> None:
-        (src / "a.yaml").write_text(
-            "provider: Hosts\nprices:\n"
-            f"  - {{model_id: model-a, input: {i}, output: {o}, valid_from: 2024-06-30,"
-            " host: A, source: 'https://example.com/a'}\n",
-            encoding="utf-8",
-        )
-        _install(paths, src)
-        vendor_prices.ingest(repo, paths)
-
-    write(3, 3)  # blended 3.0 > llm_prices 2.0 heinäkuussa
-    a = repo.get_price_at_dates(DATES).filter(model_id="model-a").sort("at")
-    assert a["blended"].to_list() == pytest.approx([6.0, 2.0])  # ennallaan
-    own = repo.get_price_at_dates(DATES, sources=OWN_PRICE_SOURCES).filter(model_id="model-a")
-    assert own["blended"].to_list() == pytest.approx([3.0])  # vertailuajo: vain oma
-    # Kalliimpi oma hinta on avoimella mallilla odotettu → ei poikkeamailmoitusta
-    assert repo.own_price_mismatches() == []
-    write(0.5, 0.5)  # halvempi → laskee sarjaa omasta päivästä alkaen
-    a = repo.get_price_at_dates(DATES).filter(model_id="model-a").sort("at")
-    assert a["blended"].to_list() == pytest.approx([6.0, 0.5])
-    assert [m["own"] for m in repo.own_price_mismatches()] == pytest.approx([0.5])
-
-
-def test_open_model_backfill_only_fallback(env):  # noqa: F811
-    """Avoimella mallilla backfill (myöhempi nykyhinta julkaisupäivään siirrettynä) ei kilpaile
-    päivätyn oman hinnan kanssa; ASOF seuraa muun lähteen hinnannousua."""
-    _, repo = env
-    run_epoch(env)
-
-    def put(src: str, d: date, b: float) -> None:
-        repo._run(
-            "INSERT INTO model_prices (model_id, valid_from, source_name, input_cost_per_1m,"
-            " output_cost_per_1m, blended_cost_per_1m) VALUES ('model-a', ?, ?, ?, ?, ?)",
-            [d, src, b, b, b],
-        )
-
-    put("openrouter_backfill", date(2024, 1, 1), 0.1)  # nykyhinta julkaisupäivään
-    put("vendor_open", date(2024, 3, 1), 1.0)
-    put("llm_prices", date(2024, 5, 1), 0.5)
-    put("llm_prices", date(2024, 7, 1), 2.0)  # muun lähteen hinta nousee
-    put("openrouter", date(2024, 9, 1), 0.1)
-    months = [date(2024, m, 1) for m in (2, 4, 6, 8, 10)]
-    a = repo.get_price_at_dates(months).filter(model_id="model-a").sort("at")
-    assert a["blended"].to_list() == pytest.approx([0.1, 1.0, 0.5, 1.0, 0.1])
-    # Ilman omia lähteitä backfill toimii kuten ennen
-    b = repo.get_price_at_dates(months, sources=("openrouter_backfill", "llm_prices"))
-    assert b.filter(model_id="model-a").sort("at")["blended"].to_list() == pytest.approx(
-        [0.1, 0.1, 0.5, 2.0, 2.0]
-    )
 
 
 def test_open_price_gap_and_open_weights_note(env, tmp_path):  # noqa: F811
@@ -364,8 +297,8 @@ def test_open_price_gap_and_open_weights_note(env, tmp_path):  # noqa: F811
 
 
 def test_host_check_allows_maker_price_for_open_model(env, tmp_path):  # noqa: F811
-    """Kuittaus (host_checks): avoin malli pelkällä valmistajan hinnalla. Lähde on vendor_open
-    (halvempi muu hinta menee edelle, testataan erikseen); varoitus palaa, kun kuittaus vanhenee."""
+    """Kuittaus (host_checks): avoin malli pelkällä valmistajan hinnalla. Lähde on
+    vendor_open; varoitus palaa, kun kuittaus vanhenee."""
     paths, repo = env
     run_epoch(env)
     repo._run("UPDATE models SET is_open_weights = (model_id = 'model-a')")

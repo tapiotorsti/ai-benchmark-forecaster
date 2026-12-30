@@ -264,18 +264,6 @@ class ForecastFile(_Strict):
     cost_targets: list[CostTarget] = Field(default_factory=list)
 
 
-class ManualPrice(_Strict):
-    model_id: str = Field(min_length=1)
-    input: float = Field(ge=0)
-    output: float = Field(ge=0)
-    valid_from: date | None = None
-    note: str | None = None
-
-
-class ManualPricesFile(_Strict):
-    prices: list[ManualPrice] = Field(default_factory=list)
-
-
 class VendorPrice(_Strict):
     """Oman hintakannan rivi: hinta valmistajan tai nimetyn isännän julkisesta
     hinnastosta tai julkaisutiedotteesta. USD / 1M tokenia."""
@@ -437,14 +425,6 @@ def load_vendor_prices(paths: Paths | None = None) -> list[VendorPricesFile]:
     if not folder.is_dir():
         return []
     return [VendorPricesFile.model_validate(_read_yaml(f)) for f in sorted(folder.glob("*.yaml"))]
-
-
-def load_manual_prices(paths: Paths | None = None) -> ManualPricesFile:
-    paths = paths or get_paths()
-    path = paths.config_dir / "manual_prices.yaml"
-    if not path.is_file():
-        return ManualPricesFile()
-    return ManualPricesFile.model_validate(_read_yaml(path))
 
 
 def load_forecast(paths: Paths | None = None) -> ForecastFile:

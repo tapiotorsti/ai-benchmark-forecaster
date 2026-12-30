@@ -349,12 +349,11 @@ PAGE_GUIDES: dict[str, str] = {
   lattiaa.
 - **Mitä ei voi päätellä:** jos tasolla on alle vuoden hintahistoria, puoliintumisaika on hyvin
   epävarma, eikä lyhyt jakso kerro, jatkuuko lasku.
-- **Hintalähteet:** julkisessa versiossa hinnat ovat vain omasta hintakannasta (CC0), joka
-  kattaa rajatun joukon malleja. Osalla malleista (etenkin avoimilla) sen historia alkaa vasta
-  havaintopäivästä. Siksi luvut voivat poiketa paikallisesta versiosta, jossa on mukana kaikki
-  hintalähteet: tason halvin hinta voi olla korkeampi, ja puoliintumisaika ja tila voivat
-  erota kumpaan suuntaan tahansa. Markkinan lattia on julkisessa versiossa hintakannan halvin
-  hinta. Muita hintalähteitä ei julkaista lisenssi- tai käyttöehtosyistä.
+- **Hintalähteet:** hinnat ovat vain omasta hintakannasta (CC0), joka kattaa rajatun joukon
+  malleja. Osalla malleista (etenkin avoimilla) sen historia alkaa vasta havaintopäivästä.
+  Siksi tason halvin hinta voi olla todellista markkinahintaa korkeampi, ja puoliintumisaika
+  ja tila voivat olla toiset kuin kattavammalla aineistolla. "Koko markkina" ja markkinan
+  lattia tarkoittavat tämän hintakannan malleja.
 """,
     "simulator": """
 - **Mitä tapahtuu:** IRT sovitetaan uudelleen muutetuilla painoilla tai ilman valittuja testejä.
@@ -372,7 +371,7 @@ PAGE_GUIDES: dict[str, str] = {
 - **Päivitysajot:** viikoittaisen `forecaster update` -ajon tila ja hälytykset. WARNING ei ole
   virhe: se tarkoittaa yleensä uusia tunnistamattomia mallinimiä.
 - **Ingest-ajot:** jokaisen datalähteen tuonti, haetut ja tallennetut rivit.
-- **Tuntemattomat nimet:** pääosin hintalähteiden mallinimet, joita ei tunnistettu. Ne eivät
+- **Tuntemattomat nimet:** pääosin OpenRouterin mallinimet, joita ei tunnistettu. Ne eivät
   ole virheitä: useimmista malleista ei ole benchmark-tuloksia. Ehdotukset kohdistuksiksi saa
   komennolla `forecaster aliases`.
 - **Karanteeni:** rivit, joita ei voitu tuoda (esim. malli ilman julkaisupäivää).
@@ -744,13 +743,11 @@ PAGE_GUIDES_EN: dict[str, str] = {
   models can lower the floor.
 - **What cannot be concluded:** if the level has less than a year of price history, the halving
   time is very uncertain, and a short period does not tell whether the decline continues.
-- **Price sources:** in the public version, prices come only from our own price collection
-  (CC0). It covers a limited set of models, and for some models (mainly open ones) its history
-  starts only at the observation date. The figures can therefore differ from the local version,
-  which uses all price sources: the cheapest price of a level can be higher, and the halving
-  time and status can differ in either direction. In the public version the market price floor
-  is the cheapest price in the collection. The other price sources are not published for
-  licensing or terms-of-service reasons.
+- **Price sources:** prices come only from our own price collection (CC0), which covers a
+  limited set of models. For some models (mainly open ones) its history starts only at the
+  observation date. The cheapest price of a level can therefore be higher than the true market
+  price, and the halving time and status can differ from what more complete data would give.
+  "The whole market" and the market price floor refer to the models in this collection.
 """,
     "simulator": """
 - **What happens:** IRT is refitted with changed weights or without the selected benchmarks.
@@ -768,7 +765,7 @@ PAGE_GUIDES_EN: dict[str, str] = {
 - **Update runs:** status and alerts of the weekly `forecaster update` run. WARNING is not an
   error: it usually means new unrecognised model names.
 - **Ingest runs:** the import of each data source, rows fetched and stored.
-- **Unknown names:** mostly model names from price sources that were not recognised. They are
+- **Unknown names:** mostly model names from OpenRouter that were not recognised. They are
   not errors: most models have no benchmark results. Suggested mappings are available with the
   command `forecaster aliases`.
 - **Quarantine:** rows that could not be imported (e.g. a model without a release date).

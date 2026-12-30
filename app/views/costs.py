@@ -14,21 +14,19 @@ mo = tr("kk", "mo")
 st.title(tr("Kustannukset", "Costs"))
 ui.page_guide("costs")
 token = ui.require_db()
-if ui.public_info() is not None:
-    st.info(
-        tr(
-            "Hinnat ovat vain omasta hintakannasta (CC0), joka kattaa rajatun joukon malleja. "
-            "Luvut voivat siksi poiketa versiosta, jossa on mukana kaikki hintalähteet: tason "
-            "halvin hinta voi olla korkeampi, ja puoliintumisaika ja tila voivat erota kumpaan "
-            "suuntaan tahansa. Markkinan lattia on tämän hintakannan halvin hinta.",
-            "Prices come only from our own price collection (CC0), which covers a limited set "
-            "of models. The figures can therefore differ from a version with all price sources: "
-            "the cheapest price of a level can be higher, and the halving time and status can "
-            "differ in either direction. The market price floor is the cheapest price in this "
-            "collection.",
-        ),
-        icon=":material/info:",
-    )
+st.info(
+    tr(
+        "Hinnat ovat vain omasta hintakannasta (CC0), joka kattaa rajatun joukon malleja. "
+        "Tason halvin hinta voi siksi olla todellista markkinahintaa korkeampi, ja "
+        "puoliintumisaika ja tila voivat olla toiset kuin kattavammalla hinta-aineistolla. "
+        "Markkinan lattia on tämän hintakannan halvin hinta.",
+        "Prices come only from our own price collection (CC0), which covers a limited set of "
+        "models. The cheapest price of a level can therefore be higher than the true market "
+        "price, and the halving time and status can differ from what more complete price data "
+        "would give. The market price floor is the cheapest price in this collection.",
+    ),
+    icon=":material/info:",
+)
 run_id = ui.overall_run(token)
 models = ui.models(token, run_id, "overall")
 ff = ui.forecast_file()

@@ -21,7 +21,6 @@ aliases:
   - {source_name: epoch_ai, alias: Llama-2-70b-hf, model_id: llama-2-70b}
   # API-malli grok-4.3 = Epochin testaama "Grok 4.3 Beta" (todennäköisesti sama malli)
   - {source_name: openrouter, alias: x-ai/grok-4.3, model_id: grok-4-3-beta}
-  - {source_name: llm_prices, alias: grok-4.3, model_id: grok-4-3-beta}
 
   # `forecaster aliases` -ehdotukset, tarkistettu käsin 2026-11-17: valmistaja, versio, koko
   # ja päivä täsmäävät, ei varoituksia. Päivätty tunniste (esim. -2507, -0528) = sama julkaisu.
@@ -29,7 +28,6 @@ aliases:
   - {source_name: openrouter, alias: qwen/qwen3.6-flash, model_id: qwen-3-6-flash}
   - {source_name: openrouter, alias: qwen/qwen3.6-35b-a3b, model_id: qwen-3-6-35b-a3b}
   - {source_name: openrouter, alias: qwen/qwen3.6-plus, model_id: qwen-3-6-plus}
-  - {source_name: llm_prices, alias: qwen3.6-plus, model_id: qwen-3-6-plus}
   - {source_name: openrouter, alias: mistralai/mistral-large-2512, model_id: mistral-large-3}
   - {source_name: openrouter, alias: qwen/qwen3-30b-a3b-instruct-2507, model_id: qwen3-30b-a3b-instruct-jul-2025}
   - {source_name: openrouter, alias: qwen/qwen3-235b-a22b-2507, model_id: qwen3-235b-a22b-instruct-jul-2025}

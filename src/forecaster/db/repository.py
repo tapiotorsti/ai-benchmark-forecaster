@@ -21,10 +21,11 @@ from forecaster.config import BenchmarkConfig
 from forecaster.db.models import AliasRow, EvaluationRow, ModelRow, PriceRow
 
 SCHEMA_VERSION = 5
-# Oman hintakannan lähteet: suljetut mallit ('vendor', ohittaa muut) ja avoimet mallit
-# (isäntärivi tai host_checks-kuittaus; 'vendor_open', halvempi omasta ja muista; ks.
-# get_price_at_dates).
+# Oman hintakannan lähteet: suljetut mallit ('vendor') ja avoimet mallit (isäntärivi tai
+# host_checks-kuittaus; 'vendor_open'). Vain nämä ovat mukana laskelmissa (get_price_at_dates);
+# jako vaikuttaa enää ylläpidon hälytyksiin.
 OWN_PRICE_SOURCES = ("vendor", "vendor_open")
+CHECK_PRICE_SOURCE = "openrouter"  # vain ylläpidon vertailuun, ei laskelmiin
 # Versiot, joista päivitys onnistuu ajamalla schema.sql uudelleen (vain uusia tauluja,
 # kaikki IF NOT EXISTS). 1 → 2: ingest_unknown_names. 2 → 3: pipeline_runs.
 # 3 → 4: theta_covariance, benchmark_irt_covariance. 4 → 5: model_retirements.
@@ -46,7 +47,7 @@ _PUBLIC_MODELS = (
 PUBLIC_EXPORT_TABLES: dict[str, str | None] = {
     "models": _PUBLIC_MODELS,
     # Hinnoista vain oma hintakanta (config/vendor_prices, CC0). Muut lähteet eivät saa
-    # päätyä julkiseen kantaan (llm-prices: ei lisenssiä, OpenRouter: käyttöehdot).
+    # päätyä julkiseen kantaan (OpenRouter: käyttöehdot).
     "model_prices": f"source_name IN {OWN_PRICE_SOURCES} AND {_PUBLIC_MODELS}",
     # Poistumiset tulevat vain omasta hintakannasta (vendor_prices-tiedostojen retirements).
     "model_retirements": f"source_name IN {OWN_PRICE_SOURCES} AND {_PUBLIC_MODELS}",
@@ -73,6 +74,7 @@ PUBLIC_EXPORT_EXCLUDED = {
     "ingest_unknown_names",
 }
 # Julkisessa kannassa ei saa esiintyä näitä merkkijonoja (tarkistetaan viennin lopuksi).
+# llm_prices: käytöstä poistettu lisensoimaton lähde; vanhassa kannassa voi olla sen rivejä.
 PUBLIC_FORBIDDEN_TEXT = ("llm_prices", "openrouter", "blended_cost")
 # forecast_runs.kind ajankohtaan sidotulle backtestille (A35; run_id-pääte on sama)
 VINTAGE_KIND = "backtest_vintage"
@@ -524,17 +526,14 @@ class Repository:
         lähteiden halvimmasta samana päivänä voimassa olevasta hinnasta. Paljastaa väärän
         alkupäivän tai puuttuvan hinnanmuutoksen. Avoimen mallin (`vendor_open`) rivi
         palautetaan vain, kun oma hinta on muita pienempi: korkeampi oma hinta on avoimella
-        mallilla odotettu, eikä se vaikuta hintasarjaan."""
+        mallilla odotettu, koska kaikkia tarjoajia ei kirjata."""
         own_sources = list(own_sources)
         rows = self._run(
             """
             WITH own AS (SELECT model_id, valid_from, source_name, blended_cost_per_1m AS own
                          FROM model_prices WHERE list_contains(?::VARCHAR[], source_name)),
             other AS (SELECT model_id, valid_from, min(blended_cost_per_1m) AS other
-                      FROM model_prices WHERE NOT list_contains(?::VARCHAR[], source_name)
-                        -- avoimella mallilla backfill ei kilpaile oman hinnan kanssa
-                        AND NOT (source_name = 'openrouter_backfill' AND model_id IN
-                                 (SELECT model_id FROM model_prices WHERE source_name = ?))
+                      FROM model_prices WHERE source_name = ?
                       GROUP BY ALL)
             SELECT o.model_id, o.valid_from, o.own, x.other
             FROM own o ASOF JOIN other x
@@ -543,22 +542,21 @@ class Repository:
               AND (o.source_name <> ? OR o.own < x.other)
             ORDER BY o.model_id, o.valid_from
             """,
-            [own_sources, own_sources, OWN_PRICE_SOURCES[1], tol, OWN_PRICE_SOURCES[1]],
+            [own_sources, CHECK_PRICE_SOURCE, tol, OWN_PRICE_SOURCES[1]],
         )
         return [dict(zip(["model_id", "valid_from", "own", "other"], r, strict=True))
                 for r in rows]  # fmt: skip
 
     def open_price_gaps(self, ratio: float = 2.0) -> list[dict]:
         """Avoimet mallit (`vendor_open`), joiden uusin oma hinta on yli ratio kertaa muiden
-        lähteiden uusin hinta (uusimman päivän halvin; ilman backfilliä). Minimisäännössä muiden
-        halpa hinta päätyy sarjaan, joten iso ero voi olla vanhentunut tai virheellinen hinta."""
+        lähteiden uusin hinta (uusimman päivän halvin). Iso ero voi olla vanhentunut oma hinta
+        tai puuttuva halvempi tarjoaja."""
         rows = self._run(
             """
             WITH own AS (SELECT model_id, arg_max(blended_cost_per_1m, valid_from) AS own
                          FROM model_prices WHERE source_name = ? GROUP BY model_id),
             o AS (SELECT model_id, valid_from, blended_cost_per_1m AS b FROM model_prices
-                  WHERE NOT list_contains(?::VARCHAR[], source_name)
-                    AND source_name <> 'openrouter_backfill'),
+                  WHERE source_name = ?),
             other AS (SELECT model_id, min(b) AS other FROM o
                       WHERE (model_id, valid_from) IN (SELECT model_id, max(valid_from) FROM o
                                                       GROUP BY model_id)
@@ -568,39 +566,13 @@ class Repository:
             WHERE own.own > ? * other.other
             ORDER BY own.model_id
             """,
-            [OWN_PRICE_SOURCES[1], list(OWN_PRICE_SOURCES), ratio],
+            [OWN_PRICE_SOURCES[1], CHECK_PRICE_SOURCE, ratio],
         )
         return [dict(zip(["model_id", "own", "other"], r, strict=True)) for r in rows]
 
     def get_open_weight_models(self) -> set[str]:
         """Mallit, joilla on kannassa avoimien painojen lippu (`models.is_open_weights`)."""
         return {r[0] for r in self._run("SELECT model_id FROM models WHERE is_open_weights")}
-
-    def rebuild_price_backfill(self) -> int:
-        """Rakentaa lähteen `openrouter_backfill` uudelleen: malleille, joilla on OpenRouter-hinta
-        mutta ei llm_prices-historiaa, varhaisin OpenRouter-hinta voimaan julkaisupäivästä.
-        Palauttaa täydennettyjen mallien määrän."""
-        self._run("DELETE FROM model_prices WHERE source_name = 'openrouter_backfill'")
-        self._run(
-            """
-            INSERT INTO model_prices (model_id, valid_from, source_name, input_cost_per_1m,
-                                      output_cost_per_1m, blended_cost_per_1m)
-            SELECT p.model_id, m.release_date, 'openrouter_backfill',
-                   arg_min(p.input_cost_per_1m, p.valid_from),
-                   arg_min(p.output_cost_per_1m, p.valid_from),
-                   arg_min(p.blended_cost_per_1m, p.valid_from)
-            FROM model_prices p JOIN models m USING (model_id)
-            WHERE p.source_name = 'openrouter'
-              AND p.model_id NOT IN (SELECT model_id FROM model_prices
-                                     WHERE source_name IN ('llm_prices', 'manual'))
-              AND m.release_date < (SELECT min(valid_from) FROM model_prices q
-                                    WHERE q.model_id = p.model_id AND q.source_name = 'openrouter')
-            GROUP BY p.model_id, m.release_date
-            """
-        )
-        return self._one(
-            "SELECT count(*) FROM model_prices WHERE source_name = 'openrouter_backfill'"
-        )[0]
 
     def get_capability_with_dates(self, run_id: str, domain: str = "overall") -> pl.DataFrame:
         """model_id, release_date, theta, theta_se – ennusteiden syöte."""
@@ -614,23 +586,11 @@ class Repository:
             [run_id, domain],
         )
 
-    def get_price_at_dates(
-        self, dates: Sequence[date], sources: Sequence[str] | None = None
-    ) -> pl.DataFrame:
-        """Kaikkien mallien voimassa oleva blended-hinta annettuina päivinä (ASOF).
-        Saman päivän lähteistä halvin. Oma hintakanta:
-        - 'vendor' (suljetut mallit) ohittaa muut lähteet mallin ensimmäisestä omasta
-          valid_from-päivästä alkaen; sitä vanhemmat kuukaudet tulevat muista lähteistä (pelkkä
-          nykyhinta ei pyyhi historiaa);
-        - 'vendor_open' (avoimet mallit: isäntärivi tai host_checks-kuittaus) ei ohita muita:
-          kunakin päivänä halvempi sen voimassa olevasta hinnasta ja muiden lähteiden voimassa
-          olevasta
-          hinnasta, joten rajattu isäntäjoukko voi vain laskea sarjaa tai täyttää kuukaudet,
-          joilta muilla lähteillä ei ole hintaa. 'openrouter_backfill' (myöhemmin havaittu
-          nykyhinta siirrettynä julkaisupäivään) ei kilpaile päivätyn oman hinnan kanssa,
-          vaan sitä käytetään vain, kun muuta hintaa ei ole.
-        sources: vain nämä lähteet (None = kaikki), esim. OWN_PRICE_SOURCES vertailuajoon.
-        Sarakkeet: at, model_id, blended."""
+    def get_price_at_dates(self, dates: Sequence[date]) -> pl.DataFrame:
+        """Kaikkien mallien voimassa oleva blended-hinta annettuina päivinä (ASOF) vain omasta
+        hintakannasta (OWN_PRICE_SOURCES). Muita lähteitä käytetään vain ylläpidon vertailuun
+        (own_price_mismatches, open_price_gaps), ei laskelmiin. Malli puuttuu poistumispäivästään
+        alkaen. Sarakkeet: at, model_id, blended."""
         if not dates:
             return pl.DataFrame(schema={"at": pl.Date, "model_id": pl.String,
                                         "blended": pl.Float64})  # fmt: skip
@@ -638,57 +598,22 @@ class Repository:
         try:
             return self._pl(
                 """
-                WITH src AS (
-                    SELECT * FROM model_prices
-                    WHERE ?::VARCHAR[] IS NULL OR list_contains(?::VARCHAR[], source_name)
-                ),
-                po AS (
+                WITH p AS (
                     SELECT model_id, valid_from, min(blended_cost_per_1m) AS blended
-                    FROM src WHERE source_name = 'vendor_open' GROUP BY ALL
+                    FROM model_prices WHERE list_contains(?::VARCHAR[], source_name) GROUP BY ALL
                 ),
-                own AS (
-                    SELECT model_id, min(valid_from) AS first_own FROM src
-                    WHERE source_name = 'vendor' GROUP BY model_id
-                ),
-                p AS (
-                    SELECT s.model_id, s.valid_from, min(s.blended_cost_per_1m) AS blended
-                    FROM src s LEFT JOIN own o USING (model_id)
-                    WHERE s.source_name <> 'vendor_open'
-                      AND (s.source_name = 'vendor' OR o.first_own IS NULL
-                           OR s.valid_from < o.first_own)
-                      AND NOT (s.source_name = 'openrouter_backfill'
-                               AND s.model_id IN (SELECT model_id FROM po))
-                    GROUP BY ALL
-                ),
-                pc AS (
-                    SELECT model_id, valid_from, min(blended_cost_per_1m) AS blended
-                    FROM src WHERE source_name = 'openrouter_backfill'
-                      AND model_id IN (SELECT model_id FROM po) GROUP BY ALL
-                ),
-                grid AS (SELECT d.at, m.model_id FROM (SELECT DISTINCT * FROM _dates) d CROSS JOIN
-                         (SELECT model_id FROM p UNION SELECT model_id FROM po) m),
-                a AS (SELECT g.at, g.model_id, p.blended FROM grid g
-                      ASOF LEFT JOIN p ON g.model_id = p.model_id AND g.at >= p.valid_from),
-                b AS (SELECT g.at, g.model_id, po.blended FROM grid g
-                      ASOF LEFT JOIN po ON g.model_id = po.model_id AND g.at >= po.valid_from),
-                c AS (SELECT g.at, g.model_id, pc.blended FROM grid g
-                      ASOF LEFT JOIN pc ON g.model_id = pc.model_id AND g.at >= pc.valid_from),
-                j AS (SELECT a.at, a.model_id,
-                             coalesce(least(coalesce(a.blended, b.blended),
-                                            coalesce(b.blended, a.blended)),
-                                      c.blended) AS blended
-                      FROM a JOIN b ON a.at = b.at AND a.model_id = b.model_id
-                      JOIN c ON c.at = a.at AND c.model_id = a.model_id)
-                SELECT j.at, j.model_id, j.blended
-                FROM j
+                grid AS (SELECT d.at, m.model_id FROM (SELECT DISTINCT * FROM _dates) d
+                         CROSS JOIN (SELECT DISTINCT model_id FROM p) m)
+                SELECT g.at, g.model_id, p.blended
+                FROM grid g
+                ASOF JOIN p ON g.model_id = p.model_id AND g.at >= p.valid_from
                 LEFT JOIN (SELECT model_id, min(retired_on) AS retired_on
                            FROM model_retirements GROUP BY model_id) r
-                  ON r.model_id = j.model_id
-                WHERE j.blended IS NOT NULL
-                  AND (r.retired_on IS NULL OR j.at < r.retired_on)
-                ORDER BY j.at, j.model_id
+                  ON r.model_id = g.model_id
+                WHERE r.retired_on IS NULL OR g.at < r.retired_on
+                ORDER BY g.at, g.model_id
                 """,
-                [None if sources is None else list(sources)] * 2,
+                [list(OWN_PRICE_SOURCES)],
             )
         finally:
             self.conn.unregister("_dates")
@@ -696,9 +621,7 @@ class Repository:
     def get_price_components_at(self, as_of: date) -> pl.DataFrame:
         """Voimassa oleva blended-hinta päivänä as_of (get_price_at_dates-säännöin) sekä sen
         input- ja output-hinta. Osat haetaan riviltä, jonka blended vastaa valittua hintaa
-        (uusin valid_from ≤ as_of, tasatilanteessa halvin input); vain näyttöä varten. Jos
-        kahdella lähteellä on sama blended mutta eri jako, osat voivat tulla eri lähteestä kuin
-        valittu hinta (nykydatassa ei esiinny).
+        (uusin valid_from ≤ as_of, tasatilanteessa halvin input); vain näyttöä varten.
         Sarakkeet: model_id, blended, input, output (osat voivat puuttua)."""
         cur = self.get_price_at_dates([as_of]).select("model_id", "blended")
         if cur.is_empty():
@@ -712,23 +635,16 @@ class Repository:
                 FROM _cur c
                 LEFT JOIN model_prices p
                   ON p.model_id = c.model_id AND p.valid_from <= ?
+                 AND list_contains(?::VARCHAR[], p.source_name)
                  AND abs(p.blended_cost_per_1m - c.blended) < 1e-9
                 QUALIFY row_number() OVER (PARTITION BY c.model_id
                         ORDER BY p.valid_from DESC NULLS LAST, p.input_cost_per_1m) = 1
                 ORDER BY c.model_id
                 """,
-                [as_of],
+                [as_of, list(OWN_PRICE_SOURCES)],
             )
         finally:
             self.conn.unregister("_cur")
-
-    def get_price_sources(self) -> dict[str, list[str]]:
-        """Malli → hintalähteet, joista sillä on rivejä (hinta-auditointi)."""
-        rows = self._run(
-            "SELECT model_id, list(DISTINCT source_name ORDER BY source_name) "
-            "FROM model_prices GROUP BY model_id"
-        )
-        return {m: list(s) for m, s in rows}
 
     def get_model_names(self) -> dict[str, str]:
         return dict(self._run("SELECT model_id, display_name FROM models"))
@@ -913,19 +829,21 @@ class Repository:
         )
 
     def get_models_with_price_status(self, run_id: str) -> pl.DataFrame:
-        """Ajon θ-mallit metatietoineen ja tieto siitä, onko mallilla mitään hintaa
-        (aliasten kuratointi: ehdokkaat ensisijaisesti malleille, joilta hinta puuttuu)."""
+        """Ajon θ-mallit metatietoineen ja tieto siitä, onko mallilla vertailuhintaa muusta
+        lähteestä kuin omasta hintakannasta (aliasten kuratointi: ehdokkaat ensisijaisesti
+        malleille, joilta se puuttuu)."""
         return self._pl(
             """
             SELECT m.model_id, m.display_name, m.provider, m.release_date, c.theta,
                    c.theta_se,
-                   EXISTS (SELECT 1 FROM model_prices p WHERE p.model_id = m.model_id)
+                   EXISTS (SELECT 1 FROM model_prices p WHERE p.model_id = m.model_id
+                           AND p.source_name = ?)
                        AS has_price
             FROM capability_scores c JOIN models m USING (model_id)
             WHERE c.run_id = ? AND c.domain = 'overall'
             ORDER BY m.release_date DESC, m.model_id
             """,
-            [run_id],
+            [CHECK_PRICE_SOURCE, run_id],
         )
 
     def get_unknown_names(self) -> pl.DataFrame:

@@ -5,16 +5,14 @@ Hinnat on luettu valmistajien omista hinnastoista ja julkaisutiedotteista sekä 
 malleille nimettyjen isäntien hinnastoista, ja jokaisella rivillä on lähde-URL. Kun mallilla
 on useita isäntiä (valmistajan oma rajapinta on yksi niistä), oma hinta on kunakin päivänä
 halvin silloin voimassa oleva isäntähinta.
-Kokoelma on lisensoitu CC0:lla, joten toisin kuin llm-prices ja OpenRouter, se voidaan
-julkaista. Lähde ei hae verkosta: rivit kirjataan käsin tai työkalulla tiedostoihin.
+Kokoelma on lisensoitu CC0:lla, joten se voidaan julkaista, ja se on laskelmien ainoa
+hintalähde. Lähde ei hae verkosta: rivit kirjataan käsin tai työkalulla tiedostoihin.
 
 Avoin malli = mallilla on vähintään yksi nimetyn isännän rivi tai kuittaus, ettei kirjattavilla
 isännillä ole sille hintaa (host_checks); sen rivit tallennetaan lähteellä 'vendor_open', muiden
-lähteellä 'vendor'. Paikallisesti (Repository.get_price_at_dates)
-suljetun mallin oma hinta ohittaa muut lähteet mallin ensimmäisestä omasta valid_from-päivästä
-alkaen. Avoimella mallilla käytetään kunakin päivänä halvempaa omasta ja muiden lähteiden
-hinnasta, koska rajattu isäntäjoukko ei löydä kaikkia halvimpia tarjoajia. Myös
-tarkistamattomat rivit ovat käytössä.
+lähteellä 'vendor'. Jako vaikuttaa vain ylläpidon hälytyksiin: avoimella mallilla voi olla
+kirjaamattomia halvempia tarjoajia, joten kalliimpi oma hinta on odotettu. Myös tarkistamattomat
+rivit ovat käytössä.
 """
 
 from __future__ import annotations
@@ -105,16 +103,16 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
         report.notes += [
             f"{len(files)} tiedostoa, {len(by_host)} mallia, "
             f"{sum(len(h) > 1 for h in by_host.values())} mallilla useita isäntiä, "
-            f"{len(open_models)} avointa mallia (oma hinta ei ohita halvempia lähteitä)",
+            f"{len(open_models)} avointa mallia",
             status,
             "Lisenssi: CC0 (oma kokoelma, lähteet riveillä)",
         ]
-        # Ilman isäntäriviä ja kuittausta (host_checks) oma hinta ohittaisi halvemmat
+        # Ilman isäntäriviä ja kuittausta (host_checks) halvempi isäntä voi puuttua
         no_host = sorted((set(by_host) - open_models) & repo.get_open_weight_models())
         if no_host:
             report.notes.append(
-                "avoimien painojen malli ilman isäntäriviä tai kuittausta (käsitellään suljettuna, "
-                "oma hinta ohittaa muut lähteet; kirjaa isäntähinnat tai host_checks): "
+                "avoimien painojen malli ilman isäntäriviä tai kuittausta (halvempi "
+                "isäntähinta voi puuttua; kirjaa isäntähinnat tai host_checks): "
                 f"{', '.join(no_host)}"
             )
         # Ero muihin lähteisiin samana päivänä: väärä alkupäivä tai puuttuva hinnanmuutos?
@@ -185,13 +183,13 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
       STALE_DAYS päivää sitten → lue nykyhinta ja päivitä (rivit ilman checked-päivää kuuluvat
       unverified_prices-hälytykseen);
     - open_price_gap (warning): avoimen mallin muiden lähteiden uusin hinta on alle
-      1/OPEN_GAP_RATIO uusimmasta omasta → halpa hinta päätyy sarjaan, tarkista se. Aidoksi
+      1/OPEN_GAP_RATIO uusimmasta omasta → tarkista, onko oma hinta vanhentunut. Aidoksi
       todettu ero kuitataan (gap_checks: max_ratio, checked); varoitus palaa, kun kuittaus on
       yli STALE_DAYS päivää vanha tai oma/muut ylittää max_ratio-rajan;
     - open_without_host (warning): avoimen painon mallilla on vain valmistajan rivejä eikä
-      tuoretta kuittausta (host_checks). Ilman kuittausta mallia käsitellään suljettuna, ja oma
-      hinta ohittaa halvemmat lähteet. Vanhentunut kuittaus (yli STALE_DAYS päivää) palauttaa
-      varoituksen, mutta malli pysyy avoimena;
+      tuoretta kuittausta (host_checks), joten halvempi isäntähinta voi puuttua.
+      Vanhentunut kuittaus (yli STALE_DAYS päivää) palauttaa varoituksen, mutta malli
+      pysyy avoimena;
     - price_mismatch ja unverified_prices (info): tunnetut erot eivät nosta ajon tilaa.
       Tarkistettu poikkeama kuitataan (mismatch_checks), ks. open_mismatches."""
     files = load_vendor_prices(paths)
@@ -251,10 +249,10 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
     if gaps:
         out.append(("warning", "open_price_gap",
                     f"Avoimen mallin muiden lähteiden hinta alle 1/{OPEN_GAP_RATIO:g} omasta "
-                    f"(päätyy sarjaan; tarkista, onko se vanhentunut tai virheellinen): "
+                    f"(tarkista, onko oma hinta vanhentunut tai puuttuuko halvempi isäntä): "
                     f"{listed(gaps)}"))  # fmt: skip
-    # Avoimen painon malli ilman isäntäriviä ja kuittausta käsitellään suljettuna: oma hinta
-    # ohittaisi halvemmat lähteet (2026-12-18 Inkling-Small jäi tuonnin huomautukseksi huomaamatta)
+    # Avoimen painon malli ilman isäntäriviä ja kuittausta: halvempi isäntähinta voi puuttua
+    # sarjasta (2026-12-18 Inkling-Small jäi tuonnin huomautukseksi huomaamatta)
     priced = {p.model_id for f in files for p in f.prices}
     hosted = {p.model_id for f in files for p in f.prices if p.host is not None}
     no_host_ok = {

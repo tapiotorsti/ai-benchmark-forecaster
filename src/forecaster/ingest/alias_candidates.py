@@ -1,11 +1,13 @@
-"""Aliasten kuratointi: hintalähteiden tunnistamattomien nimien ehdokasvastineet.
+"""Aliasten kuratointi: OpenRouterin tunnistamattomien nimien ehdokasvastineet.
+
+OpenRouterin hintoihin verrataan vain oman hintakannan ylläpidossa (hälytykset).
 
 Ingestin difflib-ehdotukset vertaavat pelkkää merkkijonoa, ja ne ovat usein vääriä
 (esim. eri koko tai versio). Tämä moduuli rajaa haun ja tekee siitä tarkistettavan:
 
-- Kohteet: ensisijaisesti mallit, joilla on θ mutta ei hintaa (vain niille alias
-  tuo ennusteeseen uutta tietoa).
-- Nimet: kunkin hintalähteen uusimman ajon tunnistamattomat nimet, ja niiden
+- Kohteet: ensisijaisesti mallit, joilla on θ mutta ei OpenRouter-hintaa (vain niille
+  alias tuo uuden vertailuhinnan).
+- Nimet: OpenRouterin uusimman ajon tunnistamattomat nimet, ja niiden
   metatiedot (näyttönimi, valmistaja, päivämäärä) lähteen raakatiedostosta.
 - Pisteytys: nimien sanat, versionumerot ja koot (esim. 70b). Ehdokas hylätään, jos
   versio tai koko on molemmissa ja eroaa, tai jos vain toisessa on mallin varianttia
@@ -26,7 +28,7 @@ import polars as pl
 
 from forecaster.config import Paths
 
-PRICE_SOURCES = ("openrouter", "llm_prices")
+SOURCE = "openrouter"
 
 # Sanat, jotka erottavat saman perheen eri malleja. Jos sana on vain toisessa nimessä,
 # kyse on eri mallista (gemini-2.5-flash ≠ gemini-2.5-flash-lite).
@@ -124,31 +126,19 @@ class SourceName:
 
 
 def load_source_names(paths: Paths, unknown: pl.DataFrame) -> list[SourceName]:
-    """Tunnistamattomien nimien metatiedot uusimmista raakatiedostoista."""
-    wanted = {
-        s: set(unknown.filter((pl.col("source_name") == s) & (pl.col("kind") == "alias"))["name"])
-        for s in PRICE_SOURCES
-    }
+    """Tunnistamattomien nimien metatiedot uusimmasta raakatiedostosta."""
+    wanted = set(
+        unknown.filter((pl.col("source_name") == SOURCE) & (pl.col("kind") == "alias"))["name"]
+    )
     out: list[SourceName] = []
-    or_files = sorted((paths.raw_dir / "openrouter").glob("models_*.json"))
-    if or_files and wanted["openrouter"]:
+    or_files = sorted((paths.raw_dir / SOURCE).glob("models_*.json"))
+    if or_files and wanted:
         for m in json.loads(or_files[-1].read_text(encoding="utf-8")).get("data", []):
-            if m.get("id") in wanted["openrouter"]:
+            if m.get("id") in wanted:
                 created = m.get("created")
                 seen = datetime.fromtimestamp(created, UTC).date() if created else None
-                out.append(SourceName("openrouter", m["id"], m.get("name") or m["id"],
+                out.append(SourceName(SOURCE, m["id"], m.get("name") or m["id"],
                                       m["id"].split("/", 1)[0], seen))  # fmt: skip
-    lp_files = sorted((paths.raw_dir / "llm_prices").glob("historical-v1_*.json"))
-    if lp_files and wanted["llm_prices"]:
-        seen_ids: set[str] = set()
-        for r in json.loads(lp_files[-1].read_text(encoding="utf-8")).get("prices", []):
-            rid = r.get("id")
-            if rid in wanted["llm_prices"] and rid not in seen_ids:
-                seen_ids.add(rid)
-                fd = r.get("from_date")
-                seen = date.fromisoformat(fd) if fd else None
-                out.append(SourceName("llm_prices", rid, r.get("name") or rid,
-                                      r.get("vendor") or "", seen))  # fmt: skip
     return out
 
 

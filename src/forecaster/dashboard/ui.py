@@ -65,8 +65,8 @@ def _public_info_cached(token) -> dict | None:
 
 
 # Sivut: tiedosto (app/views/) → (otsikko suomeksi, englanniksi, ikoni). Julkisesta versiosta
-# pois ylläpitosivu. Kustannukset-sivu on julkinen, koska julkisessa kannassa on vain oman
-# hintakannan (CC0) hinnat; sivu, joka tarvitsee muita hintalähteitä, kuuluu LOCAL_ONLY_PAGESiin.
+# pois ylläpitosivu. Kustannukset-sivu on julkinen, koska laskelmissa on vain oman
+# hintakannan (CC0) hinnat; sivu, joka näyttää muita hintalähteitä, kuuluu LOCAL_ONLY_PAGESiin.
 PAGES = {
     "overview.py": ("Yleiskuva", "Overview", ":material/show_chart:"),
     "weekly.py": ("Viikkokatsaus", "Weekly review", ":material/newspaper:"),
@@ -549,11 +549,9 @@ def license_note() -> None:
         return
     st.caption(
         tr(
-            "Data: Epoch AI (CC BY 4.0), OpenRouter, oma hintakanta (CC0), simonw/llm-prices "
-            "(ei lisenssiä – vain paikalliseen käyttöön). θ-asteikko: GPT-4 (kesäkuu 2023) = 0, "
-            "GPT-5 = 3.5.",
-            "Data: Epoch AI (CC BY 4.0), OpenRouter, own price collection (CC0), "
-            "simonw/llm-prices (no licence – local use only). θ scale: GPT-4 (June 2023) = 0, "
-            "GPT-5 = 3.5.",
+            "Data: Epoch AI (CC BY 4.0), oma hintakanta (CC0). θ-asteikko: "
+            "GPT-4 (kesäkuu 2023) = 0, GPT-5 = 3.5.",
+            "Data: Epoch AI (CC BY 4.0), own price collection (CC0). θ scale: "
+            "GPT-4 (June 2023) = 0, GPT-5 = 3.5.",
         )
     )
