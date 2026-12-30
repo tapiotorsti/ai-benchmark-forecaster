@@ -321,9 +321,10 @@ class VendorRetirement(_Strict):
 
 
 class VendorHostCheck(_Strict):
-    """Avoin malli, jolle on vain valmistajan hinta: tarkistettu, ettei kirjattavilla
-    isännillä ole hintaa mallille (`checked`). Varoitus open_without_host vaikenee, kunnes
-    kuittaus on yli STALE_DAYS päivää vanha."""
+    """Kuittaus, että puuttuva hinta on tarkistettu (`checked`). Varoitus vaikenee, kunnes
+    kuittaus on yli STALE_DAYS päivää vanha.
+    host_checks: avoimella mallilla ei ole kirjattavien isäntien hintaa (open_without_host).
+    no_price: mallilla ei ole julkista tokenihintaa (new_without_price)."""
 
     model_id: str = Field(min_length=1)
     checked: date
@@ -335,6 +336,7 @@ class VendorPricesFile(_Strict):
     prices: list[VendorPrice] = Field(default_factory=list)
     retirements: list[VendorRetirement] = Field(default_factory=list)
     host_checks: list[VendorHostCheck] = Field(default_factory=list)
+    no_price: list[VendorHostCheck] = Field(default_factory=list)
 
 
 class PricePage(_Strict):

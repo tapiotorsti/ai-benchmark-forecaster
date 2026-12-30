@@ -309,3 +309,34 @@ def test_maintenance_alerts(env, tmp_path):  # noqa: F811
     # Poistumispäivä ei vielä mennyt ja hinnat tuoreet → ei varoituksia
     earlier = vendor_prices.maintenance_alerts(repo, paths, date(2026, 2, 1))
     assert not [a for a in earlier if a[0] == "warning"]
+
+
+def test_new_model_without_price(env, tmp_path):  # noqa: F811
+    """Uusi malli, jolla on tuloksia mutta ei hintaa: varoitus, jonka kuittaus vaientaa."""
+    paths, repo = env
+    run_epoch(env)
+    today = date(2026, 6, 2)
+    repo._run("UPDATE models SET release_date = DATE '2020-01-01'")
+    repo._run("UPDATE models SET release_date = DATE '2026-05-01' WHERE model_id = 'model-a'")
+    src = tmp_path / "new"
+    src.mkdir()
+    price = (
+        "prices:\n  - {model_id: model-a, input: 1, output: 1, valid_from: 2026-06-01,"
+        " source: 'https://example.com/a', status: verified, checked: 2026-06-01}\n"
+    )
+    check = "no_price:\n  - {model_id: model-a, checked: 2026-06-01, note: ei hintaa}\n"
+
+    def missing(body: str, day: date = today) -> list[str]:
+        (src / "a.yaml").write_text("provider: Maker\n" + body, encoding="utf-8")
+        _install(paths, src)
+        alerts = vendor_prices.maintenance_alerts(repo, paths, day)
+        return [msg for _, code, msg in alerts if code == "new_without_price"]
+
+    [msg] = missing("")
+    assert msg.startswith("1 uudelta") and msg.endswith("model-a")
+    assert not missing(price) and not missing(check)
+    assert not missing("", date(2026, 12, 1))  # ei enää uusi
+    repo._run("UPDATE models SET release_date = DATE '2026-08-20' WHERE model_id = 'model-a'")
+    assert missing(check, date(2026, 9, 15))  # kuittaus vanhentunut
+    repo._run("DELETE FROM evaluations WHERE model_id = 'model-a'")
+    assert not missing("")  # ei tuloksia

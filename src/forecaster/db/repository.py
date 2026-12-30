@@ -521,6 +521,20 @@ class Repository:
         """Mallit, joilla on kannassa avoimien painojen lippu (`models.is_open_weights`)."""
         return {r[0] for r in self._run("SELECT model_id FROM models WHERE is_open_weights")}
 
+    def get_evaluated_models_released_since(self, since: date) -> list[str]:
+        """Mallit, joilla on testituloksia ja jotka on julkaistu since-päivänä tai myöhemmin,
+        uusin ensin."""
+        rows = self._run(
+            """
+            SELECT model_id FROM models m
+            WHERE release_date >= ?
+              AND EXISTS (SELECT 1 FROM evaluations e WHERE e.model_id = m.model_id)
+            ORDER BY release_date DESC, model_id
+            """,
+            [since],
+        )
+        return [r[0] for r in rows]
+
     def get_capability_with_dates(self, run_id: str, domain: str = "overall") -> pl.DataFrame:
         """model_id, release_date, theta, theta_se – ennusteiden syöte."""
         return self._pl(

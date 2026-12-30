@@ -16,7 +16,7 @@ halvempia tarjoajia. Myös tarkistamattomat rivit ovat käytössä.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from math import inf
 from pathlib import Path
 
@@ -27,6 +27,7 @@ from forecaster.ingest.base import IngestReport, run_ingest
 
 SOURCE, OPEN_SOURCE = OWN_PRICE_SOURCES  # suljetut mallit, avoimet mallit (isäntiä)
 STALE_DAYS = 90  # käytössä olevan mallin hinta tarkistetaan vähintään näin usein
+NEW_DAYS = 120  # näin vanhasta mallista muistutetaan, jos hinta puuttuu kokonaan
 
 
 def fetch(paths: Paths, as_of: date | None = None) -> Path:
@@ -81,7 +82,8 @@ def ingest(repo: Repository, paths: Paths, payload: Path | None = None) -> Inges
                 if r.retired <= release[r.model_id]:
                     raise ValueError(f"{f.provider}: {r.model_id} poistuu ennen julkaisua")
                 retired[r.model_id] = r.retired
-        unknown |= {c.model_id for f in files for c in f.host_checks if c.model_id not in release}
+        checks = [c for f in files for c in (*f.host_checks, *f.no_price)]
+        unknown |= {c.model_id for c in checks if c.model_id not in release}
         report.rows_upserted = repo.replace_source_prices(OWN_PRICE_SOURCES, rows)
         repo.replace_retirements(SOURCE, retired.items())
         report.unknown_aliases = sorted(unknown)
@@ -153,6 +155,9 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
       tuoretta kuittausta (host_checks), joten halvempi isäntähinta voi puuttua.
       Vanhentunut kuittaus (yli STALE_DAYS päivää) palauttaa varoituksen, mutta malli
       pysyy avoimena;
+    - new_without_price (warning): enintään NEW_DAYS päivää sitten julkaistulla mallilla on
+      testituloksia, mutta ei yhtään hintariviä eikä tuoretta kuittausta (no_price).
+      Jo poistuneet mallit ohitetaan;
     - unverified_prices (info): tarkistamattomat rivit eivät nosta ajon tilaa."""
     files = load_vendor_prices(paths)
     retired = {r.model_id: r for f in files for r in f.retirements}
@@ -208,6 +213,16 @@ def maintenance_alerts(repo: Repository, paths: Paths, today: date) -> list[tupl
                     "Avoimen painon mallilla vain valmistajan hinta (tarkista isännät: kirjaa "
                     "isäntähinta tai päivitä kuittaus host_checks): "
                     f"{listed(no_host)}"))  # fmt: skip
+    no_price_ok = {
+        c.model_id for f in files for c in f.no_price if (today - c.checked).days <= STALE_DAYS
+    }
+    new = repo.get_evaluated_models_released_since(today - timedelta(days=NEW_DAYS))
+    gone = {m for m, r in retired.items() if r.retired <= today}
+    missing = [m for m in new if m not in priced | no_price_ok | gone]
+    if missing:
+        out.append(("warning", "new_without_price",
+                    f"{len(missing)} uudelta mallilta puuttuu hinta (kirjaa hinta tai kuittaus "
+                    f"no_price): {listed(missing)}"))  # fmt: skip
     n_unv = sum(p.status != "verified" for f in files for p in f.prices)
     if n_unv:
         out.append(("info", "unverified_prices", f"{n_unv} omaa hintariviä tarkistamatta."))
