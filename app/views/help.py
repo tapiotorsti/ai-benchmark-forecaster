@@ -14,6 +14,19 @@ en = lang == "en"
 topics = guide.HELP_EN if en else guide.HELP
 
 
+# Koko kortti on painettava: linkin ::after peittää kortin (Streamlitissä ei ole painettavaa
+# säiliötä). Kortin luokat tulevat key-arvosta (st-key-help_task_…). Jos tyyli lakkaa toimimasta,
+# otsikko on yhä tavallinen linkki.
+CARD = '[class*="st-key-help_task_"]'
+CARD_CSS = f"""<style>
+{CARD} {{ position: relative; transition: border-color 0.15s; }}
+{CARD} * {{ position: static; }}
+{CARD} a::after {{ content: ""; position: absolute; inset: 0; z-index: 1; }}
+{CARD} a, {CARD} a:hover {{ background: transparent; }}
+{CARD}:hover, {CARD}:focus-within {{ border-color: {charts.BLUE}; }}
+</style>"""
+
+
 def topic(tab: str, key: str):
     """Yksi aihe korttina: otsikko, paikka kuvalle, lyhyt selitys ja tarkennus avattavana.
     Palauttaa kuvan paikan."""
@@ -61,10 +74,13 @@ st.title(tr("Ohje", "Guide"))
 st.markdown(guide.HELP_INTRO_EN if en else guide.HELP_INTRO)
 
 st.subheader(tr("Mitä haluat tehdä?", "What do you want to do?"))
+st.html(CARD_CSS)
 names = ui.page_files(ui.is_public(), lang)
 with st.grid(3, min_column_width=240, gap="small"):
     for file, (goal, what) in (guide.HELP_TASKS_EN if en else guide.HELP_TASKS).items():
-        with st.container(border=True, height="stretch", gap="xsmall"):
+        with st.container(
+            border=True, height="stretch", gap="xsmall", key=f"help_task_{file.removesuffix('.py')}"
+        ):
             name, icon = names[file]
             ui.page_link(file, goal, icon)
             st.caption(f"**{name}:** {what}")
