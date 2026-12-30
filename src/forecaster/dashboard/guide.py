@@ -1032,8 +1032,9 @@ claude mcp add --transport http ai-capability-forecast {ASSISTANT_URL}
 **ChatGPT:** valitse selainversion **Plugins**-sivulla plus-painike ja **Add custom MCP server**.
 OpenAI:n ohjeen mukaan toiminto on Business-, Enterprise- ja Edu-tilauksissa.
 
-Olemme kokeilleet työkalua vain Claude Codessa. Muut ohjeet perustuvat palvelujen omiin ohjeisiin
-(luettu 30.12.2026).
+Olemme kokeilleet työkalua Claudessa ja Claude Codessa. Claudeen lisätty liitin toimi myös
+puhelinsovelluksessa. VS Coden ja ChatGPT:n ohjeet perustuvat palvelujen omiin ohjeisiin (luettu
+30.12.2026).
 """,
         ),
         "good_to_know": (
@@ -1261,8 +1262,9 @@ claude mcp add --transport http ai-capability-forecast {ASSISTANT_URL}
 MCP server**. According to OpenAI's instructions, this is available on the Business, Enterprise and
 Edu plans.
 
-We have tried the tool only in Claude Code. The other steps are based on the services' own
-instructions (read on 30 Dec 2026).
+We have tried the tool in Claude and Claude Code. A connector added to Claude also worked in the
+mobile app. The VS Code and ChatGPT steps are based on the services' own instructions (read on
+30 Dec 2026).
 """,
         ),
         "good_to_know": (
