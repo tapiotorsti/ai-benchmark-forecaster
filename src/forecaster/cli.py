@@ -665,7 +665,7 @@ def check_prices(
     ] = False,
     root: RootOption = None,
 ) -> None:
-    """Vertaa oman hintakannan voimassa olevia hintoja tarjoajien hinnastosivuihin (A47).
+    """Vertaa oman hintakannan hintoja tarjoajien hinnastosivuihin ja rajapintoihin (A47).
 
     Hintoja ei muuteta: muutokset, kadonneet hinnat ja käsin tarkistettavat rivit listataan
     linkkeineen. Kesto noin puoli minuuttia.
@@ -678,7 +678,7 @@ def check_prices(
     results = pc.run(paths, today)
     for status, heading, color in (
         (pc.CHANGED, "MUUTTUNUT", typer.colors.RED),
-        (pc.GONE, "HINTA POISTUNUT SIVULTA", typer.colors.YELLOW),
+        (pc.GONE, "HINTA POISTUNUT", typer.colors.YELLOW),
         (pc.MANUAL, "TARKISTA KÄSIN", typer.colors.YELLOW),
     ):
         found = [r for r in results if r.status == status]
@@ -686,6 +686,10 @@ def check_prices(
             continue
         typer.secho(f"\n{heading} ({len(found)})", fg=color, bold=True)
         for r in sorted(found, key=lambda r: (r.row.seller, r.row.price.model_id)):
+            typer.echo(f"  {r.row.price.model_id} ({r.row.seller}): {r.detail}\n    {r.url}")
+    if noted := [r for r in results if r.status == pc.OK and r.detail]:
+        typer.secho(f"\nENNALLAAN, HUOMAA ({len(noted)})", bold=True)
+        for r in noted:
             typer.echo(f"  {r.row.price.model_id} ({r.row.seller}): {r.detail}\n    {r.url}")
     n_ok = sum(r.status == pc.OK for r in results)
     typer.secho(f"\nEnnallaan {n_ok}/{len(results)}", fg=typer.colors.GREEN)

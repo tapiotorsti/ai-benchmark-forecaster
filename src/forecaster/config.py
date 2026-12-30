@@ -338,18 +338,22 @@ class VendorPricesFile(_Strict):
 
 
 class PricePage(_Strict):
-    """Hinnastosivu, jolta check-prices lukee hinnat. Kentät: ks. config/price_pages.yaml."""
+    """Hinnastosivu tai rajapinta (check-prices). Kentät: ks. config/price_pages.yaml."""
 
     table: str | None = Field(default=None, pattern=r"^https://")
     model: str | None = Field(default=None, pattern=r"^(source$|https://.*\{name\})")
+    api: str | None = Field(default=None, pattern=r"^https://")
+    format: Literal["deepinfra", "wafer"] | None = None  # api-vastauksen muoto
     cached_first: bool = False
     window: int | None = Field(default=None, gt=0)
     gone_text: str | None = None
 
     @model_validator(mode="after")
     def _one_kind(self) -> PricePage:
-        if (self.table is None) == (self.model is None):
-            raise ValueError("Hinnastosivu: anna joko table tai model")
+        if sum(x is not None for x in (self.table, self.model, self.api)) != 1:
+            raise ValueError("Hinnastosivu: anna yksi näistä: table, model tai api")
+        if (self.api is None) != (self.format is None):
+            raise ValueError("Hinnastosivu: api ja format annetaan yhdessä")
         return self
 
 
@@ -361,7 +365,6 @@ class PricePageModel(_Strict):
     name: str | None = None
     url: str | None = Field(default=None, pattern=r"^https://")
     text: list[str] = Field(default_factory=list)
-    promo: bool = False
     manual: str | None = None  # syy, miksi hinta tarkistetaan käsin
 
     @model_validator(mode="after")

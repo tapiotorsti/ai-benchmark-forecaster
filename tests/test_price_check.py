@@ -1,6 +1,7 @@
-"""Hintojen tarkistus hinnastosivuilta (A47) keksityillä sivuilla, ilman verkkoa."""
+"""Hintojen tarkistus sivuilta ja rajapinnoista (A47, A51) keksityllä datalla, ilman verkkoa."""
 
-from datetime import date
+import json
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -190,7 +191,7 @@ def test_exceptions_match_the_recorded_prices():
     sellers = {r.seller for r in rows}
     for m in cfg.models:
         p = prices[(m.model_id, m.host)]
-        if m.text and not m.promo:
+        if m.text:
             shown = pc.prices_in(" ".join(m.text))
             assert p.input in shown and p.output in shown, m.model_id
     assert set(cfg.pages) <= sellers
@@ -213,3 +214,63 @@ def test_pages_that_forbid_automated_access_are_not_fetched():
         pc.PAUSE_S = pause
     assert urls
     assert not [u for u in urls if "alibabacloud" in u or "qwencloud" in u or "aliyun" in u]
+
+
+API = "https://api.a.example/models"
+NOW = datetime(2026, 6, 1, tzinfo=UTC)
+
+
+def deepinfra(name, i=1.0, o=4.0, deprecated=None, **pricing):
+    prices = {"type": "tokens", "cents_per_input_token": i / 1e4, "cents_per_output_token": o / 1e4}
+    return {"model_name": name, "deprecated": deprecated, "pricing": prices | pricing}
+
+
+def check_api(body, fmt="deepinfra", rows=None):
+    cfg = PricePagesFile(pages={"Acme": [{"api": API, "format": fmt}]})
+    return pc.check(rows or [row()], cfg, lambda url: (200, body), NOW)
+
+
+def test_api_price_needs_the_exact_model():
+    ok = [
+        deepinfra("acme/Acme-5.1"),
+        deepinfra("acme/Acme-5.1-Mini", 9, 9),
+        {"model_name": "acme/Acme-5.1-Image", "pricing": {"type": "image_units"}},
+    ]
+    assert statuses(check_api(json.dumps(ok))) == [pc.OK]
+    assert statuses(check_api(json.dumps(ok[1:]))) == [pc.GONE]
+    two = [deepinfra("acme/Acme-5.1"), deepinfra("other/Acme-5.1", 9, 9)]
+    assert statuses(check_api(json.dumps(two))) == [pc.MANUAL]
+    [r] = check_api(json.dumps([deepinfra("acme/Acme-5.1", 0.8, 3.2)]))
+    assert r.status == pc.CHANGED and "$0.8 / $3.2" in r.detail
+
+
+def test_api_discount_and_end_of_sale_are_shown():
+    [r] = check_api(json.dumps([deepinfra("acme/Acme-5.1", discount=0.2)]))
+    assert r.status == pc.OK and "20%" in r.detail and "$0.8 / $3.2" in r.detail
+    [r] = check_api(
+        json.dumps([deepinfra("acme/Acme-5.1", discount=0.2, discount_ends_at="2026-07-01")])
+    )
+    assert r.status == pc.OK and "päättyy 2026-07-01" in r.detail
+    day = NOW.timestamp() + 86400
+    [r] = check_api(json.dumps([deepinfra("acme/Acme-5.1", deprecated=day)]))
+    assert r.status == pc.OK and "2026-06-02" in r.detail
+    [r] = check_api(json.dumps([deepinfra("acme/Acme-5.1", deprecated=day - 2 * 86400)]))
+    assert r.status == pc.GONE
+
+
+def test_api_wafer_format_and_unreadable_answers():
+    prices = {"input_microcents_per_million": 17900000, "output_microcents_per_million": 140000000}
+    body = json.dumps({"data": [{"id": "Acme-5.1", "wafer": {"pricing": prices}}]})
+    assert statuses(check_api(body, "wafer", [row(i=0.179, o=1.4)])) == [pc.OK]
+    for broken in ("<html>", "{}", "[]"):
+        assert statuses(check_api(broken, "wafer")) == [pc.MANUAL]
+        assert statuses(check_api(broken)) == [pc.MANUAL]
+    renamed = [deepinfra("acme/Acme-5.1", type="token")]  # ei näytä mallin poistumiselta
+    assert statuses(check_api(json.dumps(renamed))) == [pc.MANUAL]
+    [r] = check_api(json.dumps([deepinfra("acme/Acme-5.1", 2, 8, discount=0.5)]))
+    assert r.status == pc.CHANGED and "alennus 50%" in r.detail
+
+
+def test_api_page_needs_its_format():
+    with pytest.raises(ValueError, match="format"):
+        PricePagesFile(pages={"Acme": [{"api": API}]})

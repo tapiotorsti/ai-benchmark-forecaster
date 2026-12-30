@@ -1,11 +1,13 @@
-"""Oman hintakannan tarkistus eläviä hinnastosivuja vasten (`forecaster check-prices`, A47).
+"""Oman hintakannan tarkistus hinnastosivuja ja rajapintoja vasten (`forecaster check-prices`, A47).
 
-Hakee sivut (config/price_pages.yaml), etsii mallin nimen ja vertaa sen jälkeen tulevia hintoja
+Hakee sivut ja rajapinnat (config/price_pages.yaml), etsii mallin nimen ja vertaa sen hintoja
 kirjattuun. Komento ei muuta hintoja: muuttuneet, kadonneet ja lukukelvottomat rivit listataan
 ihmisen tarkistettaviksi. Vahvistettujen rivien `checked`-päivän voi päivittää erikseen.
 
 Sääntö on tarkoituksella tiukka, koska väärä "ennallaan" piilottaisi muutoksen. Hinta vahvistuu
-kolmella tavalla:
+neljällä tavalla:
+- myyjän rajapinta (JSON): täsmälleen yhdellä myynnissä olevalla mallilla on sama nimi ja
+  kirjatut hinnat; alennus on omassa kentässään, ja hinta on listahinta;
 - hinnastotaulukko: mallin nimen ensimmäisen hinnallisen esiintymän jälkeen ensimmäinen hinta on
   kirjattu syötehinta ja jokin sitä seuraavista kirjattu vastaushinta;
 - mallin oma sivu: nimi on sivun otsikossa, ja sivun ensimmäiset hinnat täsmäävät samoin;
@@ -22,13 +24,14 @@ Rajoitukset, joissa rivi voi vahvistua virheellisesti:
 from __future__ import annotations
 
 import html
+import json
 import re
 import time
 from collections import defaultdict
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
@@ -159,8 +162,80 @@ def _judge(p: VendorPrice, windows: list[str], page: PricePage) -> tuple[str, st
     return GONE, "sivulla ei ole hintaa tälle mallille"
 
 
-def check(rows: list[Row], cfg: PricePagesFile, fetch: Fetch) -> list[Result]:
+@dataclass(frozen=True)
+class Offer:
+    """Mallin listahinta myyjän rajapinnasta."""
+
+    name: str
+    input: float
+    output: float
+    discount: float = 0.0  # osuus listahinnasta
+    discount_ends: str = ""
+    deprecated: float | None = None  # poistumisaika (Unix-aika), voi olla tulevaisuudessa
+
+
+def api_offers(source: str, fmt: str) -> list[Offer]:
+    """Tekstimallien hinnat rajapinnan vastauksesta, USD / 1M tokenia. Puuttuva kenttä tai
+    tyhjä hintaluettelo nostaa poikkeuksen, jolloin rivit jäävät käsin tarkistettaviksi."""
+    data = json.loads(source)
+    if fmt == "wafer":  # hinta sentin miljoonasosina
+        offers = [
+            Offer(
+                m["id"],
+                p["input_microcents_per_million"] / 1e8,
+                p["output_microcents_per_million"] / 1e8,
+            )
+            for m in data["data"]
+            for p in [m["wafer"]["pricing"]]
+        ]
+    else:  # deepinfra: sentteinä yhdeltä tokenilta
+        offers = [
+            Offer(
+                m["model_name"],
+                p["cents_per_input_token"] * 1e4,
+                p["cents_per_output_token"] * 1e4,
+                p.get("discount") or 0.0,
+                str(p.get("discount_ends_at") or ""),
+                m.get("deprecated"),
+            )
+            for m in data
+            for p in [m["pricing"]]
+            if p["type"] == "tokens"
+        ]
+    if not offers:
+        raise ValueError("ei yhtään tokenihintaa")
+    return offers
+
+
+def _judge_api(p: VendorPrice, name: str, offers: list[Offer], now: datetime) -> tuple[str, str]:
+    """Nimen on vastattava koko tunnistetta tai sen viimeistä osaa (zai-org/GLM-5.3)."""
+    own = name_pattern(name)
+    hits = [o for o in offers if own.fullmatch(o.name) or own.fullmatch(o.name.rsplit("/", 1)[-1])]
+    live = [o for o in hits if o.deprecated is None or o.deprecated > now.timestamp()]
+    if not live:
+        return GONE, "malli on poistettu myynnistä" if hits else "rajapinnassa ei ole tätä mallia"
+    if len(live) > 1:
+        return MANUAL, f"usea malli sopii nimeen: {', '.join(o.name for o in live)}"
+    [o] = live
+    status, notes = OK, []
+    if not (_same(o.input, p.input) and _same(o.output, p.output)):
+        shown = f"${o.input:.6g} / ${o.output:.6g}"
+        status = CHANGED
+        notes.append(f"kirjattu ${p.input:g} / ${p.output:g}, rajapinnassa {shown}")
+    if o.discount:
+        until = f"päättyy {o.discount_ends}" if o.discount_ends else "ei päättymispäivää"
+        now_price = f"${o.input * (1 - o.discount):.4g} / ${o.output * (1 - o.discount):.4g}"
+        notes.append(f"alennus {o.discount:.0%} ({until}), hinta nyt {now_price}")
+    if o.deprecated:
+        notes.append(f"myynti päättyy {datetime.fromtimestamp(o.deprecated, UTC):%Y-%m-%d}")
+    return status, "; ".join(notes)
+
+
+def check(
+    rows: list[Row], cfg: PricePagesFile, fetch: Fetch, now: datetime | None = None
+) -> list[Result]:
     """Vertaa rivit sivuihin. fetch kutsutaan kerran osoitetta kohden."""
+    now = now or datetime.now(UTC)
     special = {(m.model_id, m.host): m for m in cfg.models}
 
     def name(r: Row) -> str:
@@ -170,8 +245,8 @@ def check(rows: list[Row], cfg: PricePagesFile, fetch: Fetch) -> list[Result]:
     def pages(r: Row) -> list[tuple[str, PricePage]]:
         out = []
         for page in cfg.pages.get(r.seller, []):
-            if page.table:
-                out.append((page.table, page))
+            if page.table or page.api:
+                out.append((page.table or page.api, page))
             elif page.model == "source":
                 if r.price.source not in {p.table for p in cfg.pages[r.seller]}:
                     out.append((r.price.source, page))
@@ -196,7 +271,7 @@ def check(rows: list[Row], cfg: PricePagesFile, fetch: Fetch) -> list[Result]:
             missing = [t for t in s.text if t not in texts[s.url]]
             if missing:
                 return Result(r, CHANGED, f"teksti puuttuu: {missing[0]!r}", s.url)
-            return Result(r, OK, "kampanja yhä voimassa" if s.promo else "", s.url)
+            return Result(r, OK, "", s.url)
         tried: list[Result] = []
         for url, page in pages(r):
             got = fetched[url]
@@ -205,6 +280,13 @@ def check(rows: list[Row], cfg: PricePagesFile, fetch: Fetch) -> list[Result]:
                 continue
             if got[0] != 200:
                 tried.append(Result(r, GONE, f"sivua ei enää ole ({got[0]})", url))
+                continue
+            if page.api:
+                try:
+                    status, detail = _judge_api(p, name(r), api_offers(got[1], page.format), now)
+                except (ValueError, KeyError, TypeError) as exc:
+                    status, detail = MANUAL, f"rajapinnan vastausta ei voitu lukea ({exc!r})"
+                tried.append(Result(r, status, detail, p.source))
                 continue
             text = texts[url]
             if page.gone_text and page.gone_text in text:
