@@ -19,6 +19,23 @@ here, whether or not it later turns out to be right.
   These forecasts have their own method version (`R1b`). `baselines` (missing from the first files)
   gives the simple comparison values known at the time: the mean score on each test and the score
   of the same provider's previous model.
+- `experiments/*.json`: separate experiments, not the project's forecasts. `investment_2027.json`
+  asks whether the capital expenditure of five companies predicts the θ of record-setting models
+  better than time does. It gives the predicted θ of a new record-setting model for each day until
+  the end of 2027 from three straight-line fits: `time` (all record-setting models since 2023),
+  `recent_time` (the last two years only) and `investment` (log of accumulated investment 12 months
+  earlier). They have no intervals. Investment is capital expenditure accumulated since 2012 with
+  20% yearly depreciation; quarters not yet reported are extrapolated, and the figures include
+  spending that has nothing to do with AI. The rules, written down before the forecasts were
+  computed, are item A53 of the
+  [project plan](https://github.com/tapiotorsti/ai-benchmark-forecaster/blob/1c3eda0/TOTEUTUSSUUNNITELMA.md)
+  (in Finnish), and `rules_commit` is the version of the rules, code and settings. The experiment
+  covers record-setting models released after `as_of` and by 2027-12-31. It will be resolved with
+  the first converged overall model fit on or after 2028-03-31; if the anchors or the model have
+  changed by then, those of `rules_commit` are fitted to the data of that time. `investment` counts
+  as better only if its mean absolute error is at least 15% smaller than that of both time fits, a
+  bootstrap condition holds and there are at least 5 models. Otherwise the result is "not shown to
+  be better". Neither outcome shows what causes progress.
 - `index.csv`: one row per file with its SHA-256.
 - θ is a relative capability scale: GPT-4 (June 2023) = 0, GPT-5 = 3.5. `frontier` lists the
   record-setting models and their θ as estimated when the forecast was made. Their release dates are
@@ -41,7 +58,8 @@ here, whether or not it later turns out to be right.
   project's database, and only the latest test-result forecasts are kept there. Versions replaced
   before the ledger was started are therefore missing. If recording fails, a version can also be
   missing later.
-- Cost forecasts are not included, because they use price sources that may not be republished.
+- Cost forecasts are not included. Those made before 2026-12-30 used price sources that may not
+  be republished.
 
 ## Checking a file
 
@@ -51,4 +69,5 @@ here, whether or not it later turns out to be right.
 
 Benchmark data: [Epoch AI](https://epoch.ai/data), licence
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: scores were normalised, and the
-θ values and forecasts were computed from them.
+θ values and forecasts were computed from them. The investment experiment also uses capital
+expenditure from company filings, source: SEC (data.sec.gov).
