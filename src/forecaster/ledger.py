@@ -8,6 +8,7 @@ eikä vanhoja tiedostoja muuteta, joten ulkopuolinen voi tarkistaa, mitä ennust
   (results/, A40). Kustannusennusteita ei kirjata: ennen 2026-12-30 ne nojasivat
   hintalähteisiin, joita ei saa julkaista (A49).
   Kentät poimitaan sallittujen luettelosta (FORECAST_FIELDS).
+- experiments/ sisältää erilliset kokeet (A53), jotka eivät ole projektin varsinaisia ennusteita.
 - Tunnisteessa on luontiaika: uusinta-ajo samalla IRT-ajolla ja päivällä korvaa kannan rivin
   (run_forecasts), mutta kirjaan jäävät molemmat, koska `forecast` ja `update` kirjaavat
   tuloksensa heti (pusku voi tulla myöhemmin).
@@ -36,7 +37,9 @@ BRANCH = "forecast-ledger"
 LEDGER_URL = f"https://github.com/tapiotorsti/ai-benchmark-forecaster/tree/{BRANCH}"
 FORMAT_VERSION = 1
 GIT_TIMEOUT_S = 180
-FOLDERS = ("forecasts", "results")
+FOLDERS = ("forecasts", "results", "experiments")
+INVESTMENT_FILE = "investment_forecast.json"  # scripts/investment_forecast.py, data-kansiossa
+INVESTMENT_RULES = "1c3eda0e6fdcc2ef7b5d74e609e279e2626202c6"  # säännöt (A53), koodi ja asetukset
 RETROACTIVE_AFTER = timedelta(days=1)
 INDEX_FIELDS = ["file", "as_of", "created_at_utc", "recorded_at_utc", "retroactive",
                 "method_version", "sha256"]  # fmt: skip
@@ -67,6 +70,23 @@ here, whether or not it later turns out to be right.
   These forecasts have their own method version (`R1b`). `baselines` (missing from the first files)
   gives the simple comparison values known at the time: the mean score on each test and the score
   of the same provider's previous model.
+- `experiments/*.json`: separate experiments, not the project's forecasts. `investment_2027.json`
+  asks whether the capital expenditure of five companies predicts the θ of record-setting models
+  better than time does. It gives the predicted θ of a new record-setting model for each day until
+  the end of 2027 from three straight-line fits: `time` (all record-setting models since 2023),
+  `recent_time` (the last two years only) and `investment` (log of accumulated investment 12 months
+  earlier). They have no intervals. Investment is capital expenditure accumulated since 2012 with
+  20% yearly depreciation; quarters not yet reported are extrapolated, and the figures include
+  spending that has nothing to do with AI. The rules, written down before the forecasts were
+  computed, are item A53 of the
+  [project plan](https://github.com/tapiotorsti/ai-benchmark-forecaster/blob/1c3eda0/TOTEUTUSSUUNNITELMA.md)
+  (in Finnish), and `rules_commit` is the version of the rules, code and settings. The experiment
+  covers record-setting models released after `as_of` and by 2027-12-31. It will be resolved with
+  the first converged overall model fit on or after 2028-03-31; if the anchors or the model have
+  changed by then, those of `rules_commit` are fitted to the data of that time. `investment` counts
+  as better only if its mean absolute error is at least 15% smaller than that of both time fits, a
+  bootstrap condition holds and there are at least 5 models. Otherwise the result is "not shown to
+  be better". Neither outcome shows what causes progress.
 - `index.csv`: one row per file with its SHA-256.
 - θ is a relative capability scale: GPT-4 (June 2023) = 0, GPT-5 = 3.5. `frontier` lists the
   record-setting models and their θ as estimated when the forecast was made. Their release dates are
@@ -100,7 +120,8 @@ here, whether or not it later turns out to be right.
 
 Benchmark data: [Epoch AI](https://epoch.ai/data), licence
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: scores were normalised, and the
-θ values and forecasts were computed from them.
+θ values and forecasts were computed from them. The investment experiment also uses capital
+expenditure from company filings, source: SEC (data.sec.gov).
 """
 
 
@@ -179,6 +200,27 @@ def result_entry(row: dict) -> tuple[str, dict]:
     return f"results/{created:%Y%m%dT%H%M%SZ}.json", _clean(entry)
 
 
+def experiment_entry(path: Path) -> tuple[str, dict]:
+    """(tiedostonimi, sisältö) lukitulle investointikokeelle (A53). Nimi on kiinteä: koe
+    kirjataan kerran, eikä myöhempi tiedosto voi tuottaa toista riviä."""
+    locked = json.loads(path.read_text(encoding="utf-8"))
+    created = datetime.fromtimestamp(path.stat().st_mtime, UTC)
+    entry = {
+        "ledger_format": FORMAT_VERSION,
+        "forecast_id": "investment_2027",
+        "as_of": locked["locked"],
+        "created_at_utc": _iso(created),
+        "method_version": "A53",
+        "rules_commit": INVESTMENT_RULES,
+        "irt_run": {"run_id": locked["irt_run_id"]},
+        "anchors": {"gpt-4-jun-2023": 0.0, "gpt-5": 3.5},
+        "frontier": [{"model_id": m, "release_date": d, "theta": t}
+                     for m, d, t in locked["frontier"]],
+        **{k: locked[k] for k in ("investments_read", "n_recent", "forecast")},
+    }  # fmt: skip
+    return "experiments/investment_2027.json", _clean(entry)
+
+
 def collect_entries(repo: Repository) -> dict[str, dict]:
     """Kaikki kannan julkaistavat ennusteet: tiedostonimi → sisältö."""
     out: dict[str, dict] = {}
@@ -236,7 +278,11 @@ def append_entries(folder: Path, entries: dict[str, dict], now: datetime) -> lis
     for name in new:
         e = entries[name]
         # Testitulosennusteita on tuhansia, joten ne kirjoitetaan tiiviisti
-        layout = {"separators": (",", ":")} if name.startswith("results/") else {"indent": 1}
+        layout = (
+            {"separators": (",", ":")}
+            if name.startswith(("results/", "experiments/"))
+            else {"indent": 1}
+        )
         text = json.dumps(e, ensure_ascii=False, allow_nan=False, **layout) + "\n"
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
         data = text.encode("utf-8")
@@ -313,6 +359,9 @@ def update_ledger(paths: Paths, *, push: bool = False, now: datetime | None = No
     root, folder = paths.root.resolve(), paths.data_dir.resolve() / "forecast_ledger"
     with Repository.connect(paths.db_path, read_only=True, wait_seconds=120.0) as repo:
         entries = collect_entries(repo)
+    if (experiment := paths.data_dir / INVESTMENT_FILE).exists():
+        name, entry = experiment_entry(experiment)
+        entries[name] = entry
     # ls-remote erottaa puuttuvan haaran (tyhjä tulos) verkkovirheestä (poikkeus): muuten
     # verkkokatko aloittaisi uuden, tyhjän historian.
     remote = bool(git(root, "ls-remote", "--heads", "origin", f"refs/heads/{BRANCH}"))

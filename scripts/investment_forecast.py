@@ -4,8 +4,8 @@ Laskee kolme suoraa samoista rintamamalleista: koko jakson aikasuora, tuoreimman
 aikasuora ja investointisuora θ = α + β·ln K(t − 12 kk). Säännöt on kirjattu suunnitelman kohtaan
 A53 ennen kuin tätä ajettiin oikealla datalla. Ei muuta varsinaista ennustetta. Ensimmäinen ajo
 on lukitus: ennusteet jokaiselle vuoden 2027 päivälle tallennetaan tiedostoon
-data/investment_forecast.json, eikä skripti aja uudelleen, jos tiedosto on olemassa. Mitään ei
-julkaista.
+data/investment_forecast.json, eikä skripti aja uudelleen, jos tiedosto on olemassa. Ennustekirja
+(forecaster ledger) julkaisee tiedoston kansiossa experiments/.
 
 Käyttö: python scripts/investment_forecast.py [--fetch]
 --fetch hakee investointiluvut SEC:n rajapinnasta kansioon data/raw/sec/<pvm>/.

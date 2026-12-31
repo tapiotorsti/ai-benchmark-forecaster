@@ -192,3 +192,24 @@ def test_rerun_keeps_both_versions(repo):
     assert "yhteensä 2" in ledger.update_ledger(paths, push=True, now=NOW + timedelta(hours=6))
     files = _git(origin, "ls-tree", "-r", "--name-only", "forecast-ledger")
     assert files.count("forecasts/") == 2
+
+
+def test_experiment_is_recorded_once(tmp_path):
+    """Lukittu koe saa kiinteän nimen, joten muutettu tiedosto ei tuota toista riviä."""
+    path = tmp_path / ledger.INVESTMENT_FILE
+    locked = {"locked": f"{date.today()}", "irt_run_id": "irt_1", "investments_read": "2026-12-30",
+              "frontier": [["m1", "2025-12-01", 6.0]], "n_recent": 5,
+              "forecast": [{"date": "2027-01-01", "time": 5.9, "recent_time": 6.1,
+                            "investment": 6.5}]}  # fmt: skip
+    path.write_text(json.dumps(locked), encoding="utf-8")
+    book, now = tmp_path / "book", datetime.now(UTC)
+    book.mkdir()
+    assert append_entries(book, dict([ledger.experiment_entry(path)]), now) == [
+        "experiments/investment_2027.json"
+    ]
+    before = (book / "experiments/investment_2027.json").read_bytes()
+    assert json.loads(before)["forecast"] == locked["forecast"]
+    path.write_text(json.dumps(locked | {"n_recent": 9}), encoding="utf-8")
+    assert append_entries(book, dict([ledger.experiment_entry(path)]), now) == []
+    assert (book / "experiments/investment_2027.json").read_bytes() == before
+    assert verify(book) == 1 and read_index(book)[0]["retroactive"] == "false"
