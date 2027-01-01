@@ -76,13 +76,15 @@ def paragraphs(lang: str) -> list[str]:
             "0 = ei yhteyttä, 1 = sama järjestys). Katsoimme myös mallipareja, jotka "
             "julkaistiin enintään puolen "
             f"vuoden välein ja joiden ero Arenassa oli epävarmuutta suurempi. Testit valitsivat "
-            f"saman mallin {same} %:ssa pareista, kun pelkkä uudemman mallin valinta osui {newer} %:iin.",
+            f"saman mallin {same} %:ssa pareista, kun pelkkä "
+            f"uudemman mallin valinta osui {newer} %:iin.",
             "Newer models are usually better on both measures. The link still shows when the "
             "effect of the release date is removed: the rank correlation is "
             f"{num(m['partial_spearman'])} (uncertainty interval {num(low)}–{num(high)}; 0 = no "
             "link, 1 = the same order). We also looked at pairs of models released at most half a "
             "year apart whose Arena scores differed by more than their uncertainty. The tests "
-            f"picked the same model in {same}% of the pairs, while simply picking the newer model was right in {newer}%.",
+            f"picked the same model in {same}% of the pairs, while simply "
+            f"picking the newer model was right in {newer}%.",
         ),
         tr(
             lang,
