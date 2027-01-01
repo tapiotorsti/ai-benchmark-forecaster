@@ -528,6 +528,7 @@ def test_sources_page_collects_every_source(app_env):
     text = " ".join(m.value for m in at.markdown)
     for source in ("epoch.ai", "CC BY 4.0", "CC0", "ecb.europa.eu", "sec.gov", "lmarena-ai"):
         assert source in text, source
+    assert len(at.get("plotly_chart")) == 1 and at.dataframe[0].value.shape[0] == 219
 
 
 def test_english_texts_match_finnish_keys():

@@ -11,6 +11,7 @@ from datetime import date
 import plotly.graph_objects as go
 import polars as pl
 
+from forecaster.dashboard import arena
 from forecaster.dashboard.i18n import tr
 
 BLUE = "#2a78d6"
@@ -162,6 +163,34 @@ def scorecard_scatter(rows: pl.DataFrame, lang: str = "fi") -> go.Figure:
     fig.update_layout(**_LAYOUT, height=460)
     fig.update_xaxes(title_text=tr(lang, "Ennuste, %", "Forecast, %"), range=[-2, 102])
     fig.update_yaxes(title_text=tr(lang, "Tulos, %", "Score, %"), range=[-2, 102])
+    return _static(fig)
+
+
+def arena_scatter(rows: pl.DataFrame, slope: float, level: float, lang: str = "fi") -> go.Figure:
+    """Arena-koe (A54): testeistä laskettu θ ja ihmisten äänistä lasketut pisteet."""
+    ends = [rows["theta"].min(), rows["theta"].max()]
+    fig = go.Figure(go.Scatter(
+        x=ends, y=[level + slope * v for v in ends], mode="lines", showlegend=False,
+        line=dict(color=MUTED, width=1, dash="dash"), hoverinfo="skip",
+    ))  # fmt: skip
+    for far, name, color, size in zip(
+        (False, True), arena.group_names(lang), (MUTED, BLUE), (7, 10), strict=True
+    ):
+        sub = rows.filter(pl.col("far") == far)
+        fig.add_trace(go.Scatter(
+            x=sub["theta"], y=sub["rating"], mode="markers+text", name=name,
+            text=[r["name"] if r["named"] else "" for r in sub.iter_rows(named=True)],
+            textposition=["middle left" if z > 0 else "middle right" for z in sub["z"]],
+            cliponaxis=False,
+            marker=dict(color=color, size=size, line=dict(width=1, color="white")),
+            customdata=sub["name"].to_list(),
+            hovertemplate="<b>%{customdata}</b><br>θ %{x:.1f}<br>"
+            + arena.axis_titles(lang)[1] + " %{y:.0f}<extra></extra>",
+        ))  # fmt: skip
+    fig.update_layout(**_LAYOUT, height=460)
+    x_title, y_title = arena.axis_titles(lang)
+    fig.update_xaxes(title_text=x_title)
+    fig.update_yaxes(title_text=y_title)
     return _static(fig)
 
 

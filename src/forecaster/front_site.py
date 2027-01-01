@@ -21,7 +21,7 @@ from urllib.parse import quote
 import polars as pl
 
 from forecaster.config import Paths, load_forecast, load_vendor_prices
-from forecaster.dashboard import data, profile, scorecard, sources
+from forecaster.dashboard import arena, data, profile, scorecard, sources
 from forecaster.dashboard import weekly_text as wt
 from forecaster.dashboard.i18n import tr
 from forecaster.db.repository import Repository
@@ -775,6 +775,77 @@ def model_page(d: SiteData, info: dict, row: dict | None, lang: str) -> str:
 # --- Koko sivusto
 
 
+def _arena_chart(rows: pl.DataFrame, lang: str, w: int, h: int, cls: str, pages: set) -> str:
+    """Arena-koe (A54): θ vaaka-akselilla, ihmisten äänistä lasketut pisteet pystyakselilla."""
+    left, right, top, bottom = 42, 14, 14, 42
+    x0, x1 = rows["theta"].min() - 0.4, rows["theta"].max() + 0.4
+    y0, y1 = rows["rating"].min() - 30, rows["rating"].max() + 30
+
+    def x(v: float) -> float:
+        return left + (w - left - right) * (v - x0) / (x1 - x0)
+
+    def y(v: float) -> float:
+        return top + (h - top - bottom) * (y1 - v) / (y1 - y0)
+
+    x_title, y_title = arena.axis_titles(lang)
+    out = []
+    for v in range(1000, int(y1) + 1, 100):
+        out.append(f'<line class="grid" x1="{left}" x2="{w - right}" y1="{y(v):.1f}" '
+                   f'y2="{y(v):.1f}"/><text x="{left - 6}" y="{y(v) + 4:.1f}" '
+                   f'text-anchor="end">{v}</text>')  # fmt: skip
+    for v in range(-4, int(x1) + 1, 2):
+        label = str(v).replace("-", "−")
+        out.append(f'<text x="{x(v):.1f}" y="{h - 24}" text-anchor="middle">{label}</text>')
+    out.append(f'<text x="{w - right}" y="{h - 5}" text-anchor="end">{x_title}</text>')
+    slope, level = arena.line(rows)
+    a, b = rows["theta"].min(), rows["theta"].max()
+    out.append(f'<polyline class="fit" points="{x(a):.1f},{y(level + slope * a):.1f} '
+               f'{x(b):.1f},{y(level + slope * b):.1f}"/>')  # fmt: skip
+    names = []
+    for r in rows.sort("far", "model_id").iter_rows(named=True):
+        px, py = x(r["theta"]), y(r["rating"])
+        info = f"θ {r['theta']:.1f} · {y_title} {r['rating']:.0f}"
+        link = f'data-id="{r["model_id"]}" ' if r["model_id"] in pages else ""
+        out.append(
+            f'<circle class="{"top" if r["far"] else "dot"}" cx="{px:.1f}" cy="{py:.1f}" '
+            f'r="{5 if r["far"] else 3.5}" {link}data-name="{escape(r["name"])}" '
+            f'data-info="{escape(info)}"/>'
+        )
+        if r["named"]:
+            side = "start" if px < w / 4 else "end" if r["z"] > 0 else "start"
+            shift = 9 if side == "start" else -9
+            names.append(f'<text class="name" x="{px + shift:.1f}" y="{py + 4:.1f}" '
+                         f'text-anchor="{side}">{escape(r["name"])}</text>')  # fmt: skip
+    out += names
+    out.append('<circle class="focus" r="8" style="display:none"/>')
+    return (
+        f'<svg class="{cls}" data-points viewBox="0 0 {w} {h}" role="img" '
+        f'aria-label="{escape(arena.alt(lang))}">\n' + "\n".join(out) + "\n</svg>"
+    )
+
+
+def _arena_figure(d: SiteData, lang: str) -> str:
+    rows, pages = arena.models(), set(d.catalog["model_id"])
+    near, far = arena.group_names(lang)
+    x_title, y_title = arena.axis_titles(lang)
+    axes = tr(lang, f"Pystyakseli: {y_title}.", f"Vertical axis: {y_title}.")
+    listing = table(
+        [(tr(lang, "Malli", "Model"), ""), (x_title, "n"), (y_title, "n")],
+        [[escape(r["name"]), f"{r['theta']:.1f}", f"{r['rating']:.0f}"]
+         for r in rows.sort("rating", descending=True).iter_rows(named=True)],
+    )  # fmt: skip
+    return (
+        f'<figure><ul class="legend"><li><span class="key"></span>{near}</li>'
+        f'<li><span class="key top"></span>{far}</li></ul>'
+        + _arena_chart(rows, lang, 960, 460, "wide-chart", pages)
+        + _arena_chart(rows, lang, 380, 380, "narrow", pages)
+        + f'<div class="tip" hidden></div><figcaption>{axes} '
+        + f"{escape(arena.caption(lang))}</figcaption></figure>\n<details><summary>"
+        + tr(lang, "Mallit taulukkona", "The models as a table")
+        + f"</summary>{listing}</details>"
+    )
+
+
 def sources_page(d: SiteData, lang: str) -> str:
     title = sources.TITLE[lang]
     parts = [f"<h1>{title}</h1>"]
@@ -787,6 +858,8 @@ def sources_page(d: SiteData, lang: str) -> str:
     ):
         parts.append(f"<h2>{heading}</h2>")
         parts += [f"<p>{inline(p)}</p>" for p in paragraphs]
+        if heading == sources.EXPERIMENTS[lang]:
+            parts.append(_arena_figure(d, lang))
     intro = tr(lang, "Mistä testitulokset ja hinnat tulevat, kuinka tuoreita ne ovat ja millä "
                "lisenssillä niitä käytetään.",
                "Where the test results and prices come from, how fresh they are and under which "

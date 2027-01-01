@@ -87,3 +87,25 @@ def test_compare_finds_agreement_and_the_odd_model(monkeypatch):
     assert out["verdict"] == "supports" and out["n_providers"] == 15
     assert out["far_from_line"][-1]["model_id"] == "m7" and out["far_from_line"][-1]["z"] > 2
     assert out["pairs_same_order"] / out["pairs"] > 0.9
+
+
+def test_published_result_can_be_recomputed():
+    """Julkaistu tiedosto riittää tuloksen toistamiseen, ja tekstien luvut tulevat siitä."""
+    from forecaster.dashboard import arena as page
+
+    saved = page.result()
+    d = pl.DataFrame(saved["models"]).with_columns(pl.col("release_date").str.to_date())
+    again = arena.compare(d)
+    for name, value in saved["main"].items():
+        if isinstance(value, float) or name == "interval":
+            assert again[name] == pytest.approx(value, abs=0.002), name
+        elif name != "far_from_line":
+            assert again[name] == value, name
+    rows = page.models()
+    assert set(rows.filter("far")["model_id"]) == {
+        r["model_id"] for r in saved["main"]["far_from_line"]
+    }
+    for lang, figures in (("fi", ("0,68", "0,57–0,77", "81 %", "66 %")),
+                          ("en", ("0.68", "0.57–0.77", "81%", "66%"))):  # fmt: skip
+        text = " ".join(page.paragraphs(lang))
+        assert all(f in text for f in figures), text

@@ -9,7 +9,9 @@ from __future__ import annotations
 from datetime import date
 
 from forecaster.config import VendorPricesFile
+from forecaster.dashboard import arena
 from forecaster.dashboard import weekly_text as wt
+from forecaster.dashboard.arena import CC_BY_URL
 from forecaster.dashboard.i18n import tr
 from forecaster.dashboard.switch import ECB_DATE
 from forecaster.ledger import LEDGER_URL
@@ -17,13 +19,12 @@ from forecaster.weekly_site import DATA_URL
 
 REPO_URL = "https://github.com/tapiotorsti/ai-benchmark-forecaster"
 EPOCH_URL = "https://epoch.ai/benchmarks"
-CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/"
 CC0_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
 SEC_URL = "https://www.sec.gov/search-filings/edgar-application-programming-interfaces"
-ARENA_URL = "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
 ECB_URL = "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/"
 
 TITLE = {"fi": "Data ja lähteet", "en": "Data and sources"}
+EXPERIMENTS = {"fi": "Kokeet", "en": "Experiments"}  # tämän osion loppuun Arena-kokeen kuva
 
 
 def prices_checked(files: list[VendorPricesFile]) -> date | None:
@@ -136,7 +137,7 @@ def sections(
             ],
         ),
         (
-            t("Kokeet", "Experiments"),
+            EXPERIMENTS[lang],
             [
                 t(
                     "Kokeet ovat erillään kaikista muista luvuista, eivätkä ne vaikuta "
@@ -154,18 +155,7 @@ def sections(
                     f"[SEC filings]({SEC_URL}). The forecasts are locked in the "
                     f"[forecast ledger]({LEDGER_URL}/experiments) and will be assessed in 2028.",
                 ),
-                t(
-                    "**Ihmisten äänet:** järjestävätkö testit mallit samoin kuin ihmiset, jotka "
-                    f"vertaavat vastauksia sokkona? Äänistä lasketut pisteet ovat "
-                    f"[Arenan]({ARENA_URL}) datasta "
-                    f"([CC BY 4.0]({CC_BY_URL})). Säännöt on kirjattu, mutta tuloksia ei ole "
-                    "vielä laskettu.",
-                    "**Human votes:** do the tests rank models the same way as people who compare "
-                    f"answers blind? The scores computed from the votes come from "
-                    f"[Arena's]({ARENA_URL}) data "
-                    f"([CC BY 4.0]({CC_BY_URL})). The rules are written down, but the results "
-                    "have not been computed yet.",
-                ),
+                *arena.paragraphs(lang),
             ],
         ),
         (

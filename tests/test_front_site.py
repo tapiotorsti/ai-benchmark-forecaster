@@ -78,6 +78,7 @@ def test_sources_are_on_one_page_and_credited_on_every_page(site_data):
         body = files[name]
         assert body.count("<h2>") == 6 and "CC0" in body and "SEC" in body and "Arena" in body
         assert "](" not in body and "**" not in body
+        assert body.count("<svg") == 2 and body.count('class="dot"') > 300  # Arena-koe
 
 
 def test_front_page_uses_forecast_and_ranks(site_data):
