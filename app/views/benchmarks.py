@@ -90,6 +90,7 @@ else:
         ).select("model", "benchmark", "y"),
         hide_index=True,
         width="stretch",
+        alt=tr("Poikkeavat tulokset", "Outlier results"),
         column_config={"model": tr("Malli", "Model"), "benchmark": "Benchmark"},
     )
     st.caption(

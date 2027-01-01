@@ -102,6 +102,7 @@ else:
         u.select("kind", "name"),
         hide_index=True,
         width="stretch",
+        alt=tr("Tunnistamattomat nimet", "Unrecognised names"),
         column_config={"kind": tr("Tyyppi", "Type"), "name": tr("Nimi", "Name")},
     )
     st.caption(
@@ -121,4 +122,6 @@ st.subheader(tr("Karanteeni", "Quarantine"))
 if quarantine.is_empty():
     st.write(tr("Karanteeni on tyhjä.", "The quarantine is empty."))
 else:
-    st.dataframe(quarantine, hide_index=True, width="stretch")
+    st.dataframe(
+        quarantine, hide_index=True, alt=tr("Karanteenissa olevat rivit", "Quarantined rows")
+    )

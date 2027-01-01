@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import posixpath
+import re
 import tempfile
 from dataclasses import dataclass
 from datetime import date
@@ -20,17 +21,17 @@ from urllib.parse import quote
 import polars as pl
 
 from forecaster.config import Paths, load_forecast, load_vendor_prices
-from forecaster.dashboard import data, profile, scorecard
+from forecaster.dashboard import data, profile, scorecard, sources
 from forecaster.dashboard import weekly_text as wt
 from forecaster.dashboard.i18n import tr
 from forecaster.db.repository import Repository
 from forecaster.ledger import LEDGER_URL
 from forecaster.models.forecaster import add_months, prospective_calibration
 from forecaster.models.scorecard import accuracy, frame, frontier_rows, vintage_rows
-from forecaster.weekly_site import APP_LANG, APP_URL, DATA_URL, FOLDER, SITE_URL, site_files
+from forecaster.weekly_site import APP_LANG, APP_URL, FOLDER, SITE_URL, site_files
 
 ASSETS = Path(__file__).parent / "site_assets"
-REPO_URL = "https://github.com/tapiotorsti/ai-benchmark-forecaster"
+REPO_URL = sources.REPO_URL
 NAME = "AI Capability Forecast"
 CHART_MONTHS = 12
 N_TOP = 10
@@ -56,8 +57,11 @@ class SiteData:
     band: pl.DataFrame
     leader: dict | None
     live: dict | None
+    live_hits: str | None
     vintage: dict | None
     reviews: list[dict]
+    fitted: date  # milloin arviot laskettiin
+    prices_at: date | None
     # Vain avoimeen dataan (open_data.py)
     irt_run_id: str
     params: pl.DataFrame
@@ -115,9 +119,12 @@ def load(paths: Paths, today: date, db: Path) -> SiteData:
         forecast=forecast,
         band=band,
         leader=data.frontier_leader(forecast, scores, ff.max_theta_se),
-        live=accuracy(live, group="model_id"),
+        live=(live_acc := accuracy(live, group="model_id")),
+        live_hits=scorecard.hits(live_acc, live) if live_acc else None,
         vintage=accuracy(old, group="date", cross="date"),
         reviews=reviews,
+        fitted=info["created_at"].date(),
+        prices_at=sources.prices_checked(files),
         irt_run_id=run,
         params=params,
         live_rows=live,
@@ -169,13 +176,6 @@ def shell(path: str, title: str, body: str, lang: str, description: str) -> str:
         for x in FOLDER
     )
     canonical = e(folder + ("" if tail == "index.html" else tail))
-    source = tr(
-        lang,
-        "Testitulokset: Epoch AI (CC BY 4.0), muokattu. Arviot, ennusteet ja hintakanta ovat "
-        "tämän projektin.",
-        "Test results: Epoch AI (CC BY 4.0), modified. The estimates, forecasts and price "
-        "collection are this project's own.",
-    )
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -202,7 +202,8 @@ data-rank="{tr(lang, "arvioitu sija", "estimated rank")}" \
 data-none="{tr(lang, "Ei osumia", "No matches")}">
 <ul id="hits" role="listbox" aria-label="{tr(lang, "Mallit", "Models")}" hidden></ul>
 </form>
-<nav>{nav(folder + "models.html", tr(lang, "Mallit", "Models"))}\
+<nav aria-label="{tr(lang, "Päävalikko", "Main menu")}">\
+{nav(folder + "models.html", tr(lang, "Mallit", "Models"))}\
 {nav(folder + "weekly.html", tr(lang, "Viikot", "Weekly"))}\
 <a class="wide" href="{e(app_url("", lang))}">{tr(lang, "Sovellus", "App")}</a>\
 <a href="{rel(path, FOLDER[other] + tail)}" lang="{other}" hreflang="{other}">\
@@ -211,12 +212,17 @@ data-none="{tr(lang, "Ei osumia", "No matches")}">
 <main id="main">
 {body}
 </main>
-<footer>{source} <a href="https://epoch.ai/benchmarks">epoch.ai</a> · \
-<a href="{REPO_URL}">{tr(lang, "Lähdekoodi ja menetelmä", "Source code and method")}</a> · \
-<a href="{DATA_URL}">{tr(lang, "Avoin data", "Open data")}</a></footer>
+<footer>{inline(sources.credit(lang))} · \
+<a href="{rel(path, folder + "sources.html")}">{sources.TITLE[lang]}</a></footer>
 </body>
 </html>
 """
+
+
+def inline(text: str) -> str:
+    """sources.py:n tekstit HTML:ksi: linkit ja lihavointi."""
+    text = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2">\1</a>', escape(text))
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
 
 
 def table(head: list[tuple[str, str]], rows: list[list[str]]) -> str:
@@ -272,7 +278,8 @@ def _chart(d: SiteData, lang: str, w: int, h: int, cls: str) -> str:
                        f'text-anchor="end">{v}</text>')  # fmt: skip
     for year in range(start.year, end.year + 1):
         day = date(year, 1, 1)
-        if start <= day <= end:
+        # Leveys noin 32: alkuvuodesta viimeinen vuosiluku leikkautuisi reunaan ("20")
+        if start <= day <= end and x(day) + 34 <= w:
             out.append(f'<text x="{x(day):.1f}" y="{h - 6}">{year}</text>')
     ahead = d.band.filter((pl.col("date") > d.today) & (pl.col("date") < end))
     edge = [(r["date"], r["pred_p10"], r["trend_p50"], r["pred_p90"])
@@ -342,10 +349,13 @@ def _reliability(d: SiteData, lang: str) -> str:
                          "made in advance."))  # fmt: skip
     if d.live:
         v = d.live
-        rows.append(tr(lang, f"<b>Etukäteen tehdyissä ennusteissa</b> osuvuus on toistaiseksi "
-                       f"{pct(v['coverage'], lang)}. ",
-                       f"<b>For forecasts made in advance</b>, the figure is "
-                       f"{pct(v['coverage'], lang)} so far. ")
+        pairs = tr(lang, "ennusteen ja toteuman paria; samasta mallista voi olla useita",
+                   "pairs of a forecast and an outcome; one model can have several")  # fmt: skip
+        share = f"{d.live_hits} ({pairs})" if d.live_hits else pct(v["coverage"], lang)
+        rows.append(tr(lang, "<b>Etukäteen tehdyissä ennusteissa</b> osumia on toistaiseksi "
+                       f"{share}. ",
+                       "<b>For forecasts made in advance</b>, the hits so far are "
+                       f"{share}. ")
                     + escape(scorecard.verdict(v, lang)))  # fmt: skip
     return "<ul>" + "".join(f"<li>{x}</li>" for x in rows) + "</ul>"
 
@@ -765,6 +775,25 @@ def model_page(d: SiteData, info: dict, row: dict | None, lang: str) -> str:
 # --- Koko sivusto
 
 
+def sources_page(d: SiteData, lang: str) -> str:
+    title = sources.TITLE[lang]
+    parts = [f"<h1>{title}</h1>"]
+    for heading, paragraphs in sources.sections(
+        lang,
+        n_models=d.ranked.height,
+        n_tests=d.params.height,
+        results_at=d.fitted,
+        prices_at=d.prices_at,
+    ):
+        parts.append(f"<h2>{heading}</h2>")
+        parts += [f"<p>{inline(p)}</p>" for p in paragraphs]
+    intro = tr(lang, "Mistä testitulokset ja hinnat tulevat, kuinka tuoreita ne ovat ja millä "
+               "lisenssillä niitä käytetään.",
+               "Where the test results and prices come from, how fresh they are and under which "
+               "licences they are used.")  # fmt: skip
+    return shell(f"{FOLDER[lang]}sources.html", f"{title} – {NAME}", "\n".join(parts), lang, intro)
+
+
 def _week_page(title: str, body: str, lang: str, other: str, description: str) -> str:
     """weekly_site-sivu tämän sivuston rungossa, linkit suhteellisina."""
     tail = other.removeprefix(f"{SITE_URL}/").removeprefix("fi/") or "weekly.html"
@@ -781,6 +810,7 @@ def build(d: SiteData) -> dict[str, str]:
         files[f"{folder}weekly.html"] = files.pop(f"{folder}index.html")
         files[f"{folder}index.html"] = front_page(d, lang)
         files[f"{folder}models.html"] = models_page(d, lang)
+        files[f"{folder}sources.html"] = sources_page(d, lang)
         for info in d.catalog.iter_rows(named=True):
             mid = info["model_id"]
             files[model_path(mid, lang)] = model_page(d, info, rows.get(mid), lang)

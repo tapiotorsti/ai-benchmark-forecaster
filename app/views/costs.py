@@ -257,7 +257,15 @@ st.caption(
 )
 
 with st.expander(tr("Hintaennätykset", "Price records")):
-    st.dataframe(pl.DataFrame(fc["record_lows"]), hide_index=True, width="stretch")
+    st.dataframe(
+        pl.DataFrame(fc["record_lows"]),
+        hide_index=True,
+        alt=tr("Hintaennätykset", "Price records"),
+    )
 with st.expander(tr("Ennuste horisonteittain", "Forecast by horizon")):
-    st.dataframe(fc["horizons_df"], hide_index=True, width="stretch")
+    st.dataframe(
+        fc["horizons_df"],
+        hide_index=True,
+        alt=tr("Hintaennuste horisonteittain", "Price forecast by horizon"),
+    )
 ui.license_note()

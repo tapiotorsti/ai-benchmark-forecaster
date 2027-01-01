@@ -45,6 +45,8 @@ pages = {
     for f, (title, icon) in ui.page_files(public, lang).items()
 }
 ui.register_pages(pages)
+# Streamlit himmentää selitetekstit 60 %:iin, jolloin niiden linkkien kontrasti jäisi alle 4,5:1
+st.html('<style>[data-testid="stCaptionContainer"]:has(a) { opacity: 0.8; }</style>')
 nav = st.navigation(list(pages.values()))
 
 # DuckDB:n tiedostolukko on prosessien välillä poissulkeva: kun `forecaster update` kirjoittaa

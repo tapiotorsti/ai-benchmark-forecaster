@@ -32,7 +32,9 @@ def share(x: float) -> str:
     return f"{100 * x:.0f} %" if lang == "fi" else f"{100 * x:.0f}%"
 
 
-def metrics(acc: dict, *, unit: str, error_help: str, base_label: str, base_help: str) -> None:
+def metrics(
+    acc: dict, rows: pl.DataFrame, *, unit: str, error_help: str, base_label: str, base_help: str
+) -> None:
     """Osuvuus, virhe ja vertailukohdan virhe samassa järjestyksessä joka osiossa."""
 
     def err(x: float | None) -> str:
@@ -40,7 +42,17 @@ def metrics(acc: dict, *, unit: str, error_help: str, base_label: str, base_help
 
     grid = ui.metrics_grid()
     grid.metric(tr("Luvattu osuvuus", "Promised accuracy"), share(0.8))
-    grid.metric(tr("Toteutunut osuvuus", "Actual accuracy"), share(acc["coverage"]))
+    if few := scorecard.hits(acc, rows):
+        grid.metric(
+            tr("Osumat toistaiseksi", "Hits so far"),
+            few,
+            help=tr(
+                "Ennusteen ja toteuman paria. Samasta mallista voi olla useita.",
+                "Pairs of a forecast and an outcome. One model can have several.",
+            ),
+        )
+    else:
+        grid.metric(tr("Toteutunut osuvuus", "Actual accuracy"), share(acc["coverage"]))
     grid.metric(tr("Ennusteen virhe", "Forecast error"), err(acc["error"]), help=error_help)
     grid.metric(base_label, err(acc["base_error"]), help=base_help)
 
@@ -114,6 +126,7 @@ if acc is None:
 else:
     metrics(
         acc,
+        rows,
         unit="θ",
         error_help=tr(
             "Keskimääräinen etäisyys ennusteen keskikohdasta.",
@@ -132,12 +145,17 @@ else:
     still = tr("oletus, ettei kärki liiku", "assuming that the frontier stands still")
     st.markdown(scorecard.verdict(acc, lang) + compared(acc, still))
     if mode == "live":
+        weight = (
+            tr("Virheissä jokainen malli", "In the errors, every model")
+            if scorecard.hits(acc, rows)
+            else tr("Jokainen malli", "Every model")
+        )
         st.caption(
             tr(
-                f"{acc['n']} ennusteen ja toteuman paria, {acc['n_models']} mallia. Jokainen "
-                "malli painaa yhtä paljon." + versions(rows),
-                f"{acc['n']} pairs of a forecast and an outcome, {acc['n_models']} models. Every "
-                "model has the same weight." + versions(rows),
+                f"{acc['n']} ennusteen ja toteuman paria, {acc['n_models']} mallia. {weight} "
+                "painaa yhtä paljon." + versions(rows),
+                f"{acc['n']} pairs of a forecast and an outcome, {acc['n_models']} models. "
+                f"{weight} has the same weight." + versions(rows),
             ),
             help=term("prospective"),
         )
@@ -155,15 +173,19 @@ else:
             ),
             help=term("vintage_backtest"),
         )
-    adj = accuracy(shift_adjusted(rows), group="model_id" if mode == "live" else "date")
+    adj_rows = shift_adjusted(rows)
+    adj = accuracy(adj_rows, group="model_id" if mode == "live" else "date")
+    few = scorecard.hits(adj, adj_rows)
+    adj_fi = f"osumia on {few}" if few else f"osuvuus on {share(adj['coverage'])}"
+    adj_en = f"the hits are {few}" if few else f"the accuracy is {share(adj['coverage'])}"
     st.caption(
         tr(
             f"Toteumat poikkesivat ennusteen keskikohdasta keskimäärin {acc['bias']:+.2f} θ. Jos "
-            f"θ-asteikon arvioitu siirtymä poistetaan, osuvuus on {share(adj['coverage'])} ja "
+            f"θ-asteikon arvioitu siirtymä poistetaan, {adj_fi} ja "
             f"virhe {adj['error']:.2f} θ.",
             f"The outcomes deviated from the midpoint of the forecast by {acc['bias']:+.2f} θ on "
-            "average. If the estimated shift of the θ scale is removed, the accuracy is "
-            f"{share(adj['coverage'])} and the error {adj['error']:.2f} θ.",
+            f"average. If the estimated shift of the θ scale is removed, {adj_en} "
+            f"and the error {adj['error']:.2f} θ.",
         ),
         help=tr(
             "Mallien θ voi muuttua, kun uusia tuloksia lisätään. Siirtymä arvioidaan "
@@ -233,6 +255,7 @@ else:
         unit = tr("%-yks.", "pp")
         metrics(
             tacc,
+            trows,
             unit=unit,
             error_help=tr(
                 "Neliöllinen keskivirhe (RMSE) prosenttiyksikköinä testin maksimista. Suuret "

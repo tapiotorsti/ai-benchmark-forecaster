@@ -47,7 +47,8 @@
     if (!clean(input.value)) return close();
     if (!hits.length) {
       const li = document.createElement("li");
-      li.className = "none"; li.textContent = input.dataset.none;
+      li.className = "none"; li.role = "option"; li.setAttribute("aria-disabled", "true");
+      li.textContent = input.dataset.none;
       list.append(li);
     }
     list.hidden = false; input.setAttribute("aria-expanded", "true"); mark(-1);

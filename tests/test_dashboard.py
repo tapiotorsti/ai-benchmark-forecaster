@@ -517,6 +517,19 @@ def test_every_page_has_reading_guide(app_env):
         assert any(e.label == "Miten tätä luetaan" for e in at.expander), page
 
 
+def test_sources_page_collects_every_source(app_env):
+    """Lähteet ovat yhdellä sivulla; muilla sivuilla on vain lyhyt rivi."""
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "sources.py"), default_timeout=120)
+    at.run()
+    assert not at.exception, at.exception
+    assert at.title[0].value == "Data ja lähteet" and len(at.header) == 6
+    text = " ".join(m.value for m in at.markdown)
+    for source in ("epoch.ai", "CC BY 4.0", "CC0", "ecb.europa.eu", "sec.gov", "lmarena-ai"):
+        assert source in text, source
+
+
 def test_english_texts_match_finnish_keys():
     """jokaisella termillä ja sivuohjeella on englanninkielinen vastine."""
     from forecaster.dashboard import guide
@@ -885,10 +898,17 @@ def test_scorecard_page_shows_outcomes(project, tmp_path, monkeypatch):
     at.run()
     assert not at.exception, at.exception
     values = [m.value for m in at.metric if m.label == "Toteutunut osuvuus"]
-    assert values == ["100 %", "0 %"]  # backtest (ei etukäteisiä toteumia) ja ratkennut huti
+    assert values == []  # malleja on alle viisi, joten prosenttilukua ei näytetä
+    few = [m.value for m in at.metric if m.label == "Osumat toistaiseksi"]
+    assert few == ["1/1", "0/1"]  # backtest (ei etukäteisiä toteumia) ja ratkennut huti
     text = " ".join(m.value for m in at.markdown)
     assert "**late – t**: tulos 90 %, ennuste 40–60 %" in text and "vasta 1 mallista" in text
     at.session_state["sc_tests"] = "test"
     at.run()
     assert not at.exception, at.exception
-    assert [m.value for m in at.metric if m.label == "Toteutunut osuvuus"] == ["100 %", "100 %"]
+    assert [m.value for m in at.metric if m.label == "Toteutunut osuvuus"] == ["100 %"]
+    at.session_state["lang"] = "en"
+    at.run()
+    assert not at.exception, at.exception
+    shown = " ".join(m.value for m in [*at.markdown, *at.caption])
+    assert "the hits are 1/1 and the error" in shown and "{" not in shown

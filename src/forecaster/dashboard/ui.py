@@ -19,7 +19,7 @@ import polars as pl
 import streamlit as st
 
 from forecaster.config import ForecastFile, Paths, get_paths, load_anchors, load_forecast
-from forecaster.dashboard import data, i18n
+from forecaster.dashboard import data, i18n, weekly_text
 from forecaster.db.repository import Repository
 
 ROOT_ENV = "FORECASTER_ROOT"
@@ -78,6 +78,7 @@ PAGES = {
     "costs.py": ("Kustannukset", "Costs", ":material/payments:"),
     "simulator.py": ("Simulaattori", "Simulator", ":material/tune:"),
     "data_quality.py": ("Datan laatu", "Data quality", ":material/fact_check:"),
+    "sources.py": ("Data ja lähteet", "Data and sources", ":material/database:"),
     "help.py": ("Ohje", "Guide", ":material/menu_book:"),
 }
 LOCAL_ONLY_PAGES = {"data_quality.py"}
@@ -425,28 +426,14 @@ def pipeline_runs(token) -> pl.DataFrame:
 
 
 def status_banner() -> None:
-    """Uusimman päivitysajon hälytykset ja datan ikä jokaisen sivun yläreunaan (K7)."""
+    """Uusimman päivitysajon hälytykset jokaisen sivun yläreunaan (K7), vain paikallisesti."""
     from forecaster.update import health_alerts
 
     token = db_token()
     if token[1] == 0.0:
         return
-    if (pub := public_info()) is not None:
-        irt = f"{pub['irt_at']:%Y-%m-%d}" if pub["irt_at"] else None
-        exported = f"{pub['exported_at']:%Y-%m-%d}"
-        st.caption(
-            tr(
-                "Julkinen versio: benchmark-data vain Epoch AI:lta ja hinnat vain omasta "
-                "hintakannasta (CC0). "
-                + (f"IRT-sovitus {irt}, " if irt else "")
-                + f"julkinen kanta viety {exported}.",
-                "Public version: benchmark data from Epoch AI only, and prices from our own "
-                "price collection (CC0) only. "
-                + (f"IRT fit {irt}, " if irt else "")
-                + f"public database exported {exported}.",
-            )
-        )
-        return
+    if public_info() is not None:
+        return  # lähteet ja päiväys ovat alareunassa (license_note)
     show = {
         "critical": lambda m: st.error(m, icon=":material/error:"),
         "warning": lambda m: st.warning(m, icon=":material/warning:"),
@@ -529,29 +516,13 @@ def page_guide(page: str) -> None:
 
 
 def license_note() -> None:
-    if public_info() is not None:
-        st.caption(
-            tr(
-                "Data: Epoch AI, https://epoch.ai/data, lisenssi CC BY 4.0 "
-                "(https://creativecommons.org/licenses/by/4.0/). Tulokset on normalisoitu, ja "
-                "θ-arvot, ennusteet ja vertailut on laskettu tästä datasta (IRT-sovitus). "
-                "Hinnat: oma hintakanta (config/vendor_prices, CC0 1.0), joka on koottu "
-                "valmistajien ja isäntien hinnastoista; lähde on merkitty jokaiselle riville. "
-                "θ-asteikko: GPT-4 (kesäkuu 2023) = 0, GPT-5 = 3.5.",
-                "Data: Epoch AI, https://epoch.ai/data, licence CC BY 4.0 "
-                "(https://creativecommons.org/licenses/by/4.0/). Scores are normalised, and the "
-                "θ values, forecasts and comparisons are computed from this data (IRT fit). "
-                "Prices: our own price collection (config/vendor_prices, CC0 1.0), compiled "
-                "from the price lists of model makers and hosts, with the source recorded on "
-                "every row. θ scale: GPT-4 (June 2023) = 0, GPT-5 = 3.5.",
-            )
-        )
-        return
-    st.caption(
-        tr(
-            "Data: Epoch AI (CC BY 4.0), oma hintakanta (CC0). θ-asteikko: "
-            "GPT-4 (kesäkuu 2023) = 0, GPT-5 = 3.5.",
-            "Data: Epoch AI (CC BY 4.0), own price collection (CC0). θ scale: "
-            "GPT-4 (June 2023) = 0, GPT-5 = 3.5.",
-        )
-    )
+    """Lyhyt lähderivi sivun loppuun; kaikki tiedot ovat Data ja lähteet -sivulla."""
+    from forecaster.dashboard import sources
+
+    parts = [sources.credit(lang())]
+    if (pub := public_info()) is not None and pub["irt_at"]:
+        day = weekly_text.day_text(pub["irt_at"], lang())
+        parts.append(tr(f"Päivitetty {day}", f"Updated {day}"))
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.caption(" · ".join(parts), width="content")
+        page_link("sources.py", sources.TITLE[lang()], ":material/database:")

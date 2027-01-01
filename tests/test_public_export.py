@@ -208,7 +208,7 @@ def test_dashboard_public_mode(source, public, tmp_path, monkeypatch):
         assert "llm-prices" not in captions and "OpenRouter" not in captions
         if page == "dashboard.py":
             # oletuskieli julkisessa versiossa: englanti
-            assert "Public version" in captions and "IRT fit 20" in captions
+            assert "modified · Updated " in captions
         if page == "views/costs.py":
             assert any("own price collection" in i.value for i in at.info)
 
@@ -227,7 +227,7 @@ def test_public_mode_defaults_to_english(source, public, tmp_path, monkeypatch):
     assert not at.exception, at.exception
     assert at.session_state["lang"] == "en"
     captions = " ".join(c.value for c in at.caption)
-    assert "Public version" in captions and "creativecommons.org/licenses/by/4.0" in captions
+    assert "Test results: " in captions and "creativecommons.org/licenses/by/4.0" in captions
 
 
 def test_public_pages_exclude_data_quality_only():

@@ -271,7 +271,8 @@ PAGE_GUIDES: dict[str, str] = {
   tai korkeita. Selvästi suurempi tarkoittaa liian leveitä välejä.
 - **Epävarmuusväli** lasketaan malleittain, koska saman mallin tulokset riippuvat toisistaan.
   Testituloksilla otetaan huomioon myös se, että saman testin virheet voivat olla samansuuntaisia.
-  Alle viidestä mallista väliä ei lasketa.
+  Alle viidestä mallista väliä ei lasketa, ja osuvuuden sijaan näytetään osumien
+  määrä toteutuneista ennusteista.
 - **Vertailukohta** on yksinkertainen arvaus, joka olisi voitu tehdä samana päivänä. Ennusteesta on
   hyötyä vain, jos sen virhe on pienempi.
 - **Hudit:** selitys kertoo, sopiiko huti mittausvirheeseen tai näkyykö sama poikkeama mallin tai
@@ -659,7 +660,8 @@ PAGE_GUIDES_EN: dict[str, str] = {
   low or too high. A clearly higher one means that the intervals are too wide.
 - **The uncertainty interval** is computed by model, because the results of one model depend on each
   other. For test results it also accounts for errors on the same test pointing the same way. It is
-  not computed for fewer than five models.
+  not computed for fewer than five models, and the number of hits out of the resolved
+  forecasts is shown instead of the accuracy.
 - **The baseline** is a simple guess that could have been made on the same day. The forecast is
   useful only if its error is smaller.
 - **Misses:** the explanation tells whether the miss is compatible with measurement error or whether
@@ -807,6 +809,7 @@ HELP_TASKS: dict[str, tuple[str, str]] = {
         "Kokeile omia painotuksia",
         "Miten arviot muuttuvat, jos testejä painotetaan toisin.",
     ),
+    "sources.py": ("Tarkista lähteet", "Mistä data tulee, kuinka tuoretta se on ja lisenssit."),
 }
 HELP_TASKS_EN: dict[str, tuple[str, str]] = {
     "model.py": ("Look up one model", "Level, test results, forecasts and prices."),
@@ -824,6 +827,7 @@ HELP_TASKS_EN: dict[str, tuple[str, str]] = {
         "Try your own weights",
         "How the estimates change if tests are weighted differently.",
     ),
+    "sources.py": ("Check the sources", "Where the data comes from, how fresh it is and licences."),
 }
 
 # Aiheet välilehdittäin: avain → (otsikko, lyhyt selitys, tarkennus "Lue lisää" -osioon tai "").
@@ -916,7 +920,7 @@ vastaustokeneita.
         "page_help": (
             "Apua sivuilla",
             """
-Jokaisella muulla sivulla on yläosassa osio "Miten tätä luetaan". Lukujen vieressä oleva
+Lähes jokaisella sivulla on yläosassa osio "Miten tätä luetaan". Lukujen vieressä oleva
 ?-kuvake selittää luvun.
 """,
             "",
@@ -1143,7 +1147,7 @@ depends on usage, and reasoning models, for example, produce many output tokens.
         "page_help": (
             "Help on the pages",
             """
-Every other page has a "How to read this" section at the top. The ? icon next to a figure
+Almost every page has a "How to read this" section at the top. The ? icon next to a figure
 explains it.
 """,
             "",

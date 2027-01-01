@@ -1,7 +1,12 @@
 # Dashboardin teema: korostusväri kuvaajien sinisestä (charts.BLUE). Oletuspunainen sai
 # saturaatiopalkit ja valinnat näyttämään varoituksilta. Vaalea/tumma tila seuraa käyttäjää.
 [theme]
-primaryColor = "#2a78d6"
+primaryColor = "#1b64be"
+
+# Kontrasti vähintään 4,5:1 (WCAG AA): selitetekstit ovat himmennettyä tekstiväriä, ja valitun
+# painikkeen teksti on korostusväriä vaalealla pohjalla. Testi valvoo.
+[theme.light]
+textColor = "#111111"
 
 [theme.dark]
-primaryColor = "#3987e5"
+primaryColor = "#5a9dec"

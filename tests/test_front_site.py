@@ -66,6 +66,20 @@ def test_pages_search_and_feeds(site_data):
     assert 'href="2026-12-21.html"' in files["weekly.html"]
 
 
+def test_sources_are_on_one_page_and_credited_on_every_page(site_data):
+    """CC BY 4.0: tekijä, lisenssi, muokkaus ja linkki tarkempiin tietoihin joka sivulla."""
+    files = front_site.build(site_data[0])
+    for name, text in files.items():
+        if name.endswith(".html"):
+            foot = text[text.index("<footer>") :]
+            assert "Epoch AI" in foot and "creativecommons.org/licenses/by/4.0" in foot, name
+            assert "sources.html" in foot and ("modified" in foot or "muokattu" in foot), name
+    for name in ("sources.html", "fi/sources.html"):
+        body = files[name]
+        assert body.count("<h2>") == 6 and "CC0" in body and "SEC" in body and "Arena" in body
+        assert "](" not in body and "**" not in body
+
+
 def test_front_page_uses_forecast_and_ranks(site_data):
     d, _ = site_data
     en, fi = (front_site.front_page(d, x) for x in ("en", "fi"))
@@ -76,6 +90,16 @@ def test_front_page_uses_forecast_and_ranks(site_data):
     assert d.leader["name"] in en
     assert "The results have been updated since the review" in en  # katsauksen kärki on toinen
     assert "nan" not in en.lower().replace("nano", "") and "None" not in en
+
+
+@pytest.mark.parametrize("today", [date(2027, 1, 1), date(2027, 2, 1), date(2027, 12, 31)])
+def test_year_labels_fit_in_the_chart(site_data, today):
+    """Vuodenvaihteessa 2027 viimeinen vuosiluku leikkautui reunaan ("20")."""
+    d = replace(site_data[0], today=today)
+    for w, h in ((960, 430), (380, 330)):
+        svg = front_site._chart(d, "en", w, h, "")
+        years = re.findall(r'<text x="([\d.]+)" y="\d+">(\d{4})</text>', svg)
+        assert years and all(float(x) + 32 <= w for x, _ in years)
 
 
 def test_model_without_results_says_so(site_data):

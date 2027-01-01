@@ -129,6 +129,11 @@ def test_misses(rows: pl.DataFrame, lang: str, top: int = 5) -> list[str]:
     return out
 
 
+def hits(acc: dict, rows: pl.DataFrame) -> str | None:
+    """Osumat muodossa "3/6", kun malleja on liian vähän prosenttiluvulle (ei epävarmuusväliä)."""
+    return f"{rows['inside'].sum()}/{rows.height}" if acc["coverage_ci"] is None else None
+
+
 def verdict(acc: dict, lang: str) -> str:
     """Yhden virkkeen tulkinta osuvuudesta tavoitteeseen (80 %) nähden."""
     ci = acc["coverage_ci"]
