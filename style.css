@@ -1,15 +1,18 @@
 :root {
   color-scheme: light dark;
   --bg: #ffffff; --panel: #f6f6f5; --line: #dededb; --text: #191919; --soft: #5f5f5f;
-  --accent: #257de0; --link: #1b64be; --dot: #a9a9a5; --button: #1b64be;
+  --accent: #257de0; --link: #1b64be; --dot: #8a8a86; --button: #1b64be; --edge: #85857f;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #191919; --panel: #232323; --line: #3a3a3a; --text: #efefef; --soft: #ababab;
-    --accent: #338ced; --link: #84b9f3; --dot: #6d6d6a; --button: #2370cd;
+    --accent: #338ced; --link: #84b9f3; --dot: #7d7d79; --button: #2370cd; --edge: #7d7d79;
   }
 }
 * { box-sizing: border-box; }
+/* Kiinteä yläpalkki ei saa peittää kohtaa, johon siirrytään näppäimistöllä tai linkillä. */
+html { scroll-padding-top: 5rem; }
+@media (max-width: 52rem) { html { scroll-padding-top: 8rem; } }
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 system-ui, sans-serif; }
 a { color: var(--link); }
 main, footer, .bar { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem; }
@@ -36,7 +39,7 @@ header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bot
 .search { position: relative; flex: 1; min-width: 0; margin: 0; }
 .search input {
   width: 100%; height: 2.6rem; padding: 0 1rem; font: inherit; color: inherit;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 1.3rem;
+  background: var(--panel); border: 1px solid var(--edge); border-radius: 1.3rem;
 }
 .search input::placeholder { color: var(--soft); opacity: 1; }
 .search ul {
@@ -99,7 +102,7 @@ svg { display: block; width: 100%; height: auto; }
 svg text { fill: var(--soft); font-size: 13px; }
 svg text.name { fill: var(--text); font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
 svg .grid { stroke: var(--line); stroke-width: 1; }
-svg .dot { fill: var(--dot); fill-opacity: .7; }
+svg .dot { fill: var(--dot); }
 svg .top { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
 svg .record { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
 svg .mid { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }

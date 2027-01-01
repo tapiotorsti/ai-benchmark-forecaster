@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data ja lähteet – AI Capability Forecast</title>
+<meta name="description" content="Mistä testitulokset ja hinnat tulevat, kuinka tuoreita ne ovat ja millä lisenssillä niitä käytetään.">
+<link rel="canonical" href="https://www.capabilityforecast.com/fi/sources.html">
+<link rel="alternate" hreflang="en" href="https://www.capabilityforecast.com/sources.html">
+<link rel="alternate" hreflang="fi" href="https://www.capabilityforecast.com/fi/sources.html">
+<link rel="alternate" type="application/rss+xml" title="AI Capability Forecast" href="feed.xml">
+<link rel="stylesheet" href="../style.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-root="../" data-home="">
+<a class="skip" href="#main">Siirry sisältöön</a>
+<header><div class="bar">
+<a class="brand" href="index.html">AI Capability Forecast</a>
+<form class="search" role="search" action="models.html">
+<input id="q" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" aria-label="Hae mallia" placeholder="Hae mallia, esim. gpt5" data-rank="arvioitu sija" data-none="Ei osumia">
+<ul id="hits" role="listbox" aria-label="Mallit" hidden></ul>
+</form>
+<nav aria-label="Päävalikko"><a href="models.html">Mallit</a><a href="weekly.html">Viikot</a><a class="wide" href="https://app.capabilityforecast.com/?lang=Suomi">Sovellus</a><a href="../sources.html" lang="en" hreflang="en">English</a></nav>
+</div></header>
+<main id="main">
+<h1>Data ja lähteet</h1>
+<h2>Testitulokset</h2>
+<p>Kaikki kyvykkyysarvioiden testitulokset tulevat <a href="https://epoch.ai/benchmarks">Epoch AI:lta</a>, lisenssillä <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Epoch ajaa osan testeistä itse ja kokoaa muut tulokset <a href="https://epoch.ai/benchmarks/about">virallisilta tulossivuilta ja alkuperäislähteistä</a>. Osa luvuista on siis mallien tekijöiden itse ilmoittamia.</p>
+<p>Muokkaamme tuloksia: muunnamme ne samalle asteikolle nollasta yhteen, otamme toistuvista tuloksista parhaan ja jätämme pois selvästi poikkeavat tulokset sekä mallit ja testit, joista on liian vähän dataa.</p>
+<h2>Hinnat</h2>
+<p>Hinnat ovat omasta hintakannastamme, joka on vapaasti käytettävissä (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>). Ne on koottu pääosin mallien valmistajien ja muutaman palveluntarjoajan hinnastoista ja hintatiedotteista, ja lähde on merkitty jokaiselle hinnalle.</p>
+<p>Kaikkia myyjiä ei ole mukana, joten avoimen mallin voi saada jostain halvemmalla. Mallin tiedoissa näkyy, milloin hinta on viimeksi luettu lähteestä.</p>
+<p>Eurohinnoissa oletuksena on <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/">Euroopan keskuspankin viitekurssi</a>, 22.12.2026.</p>
+<h2>Omat laskelmamme</h2>
+<p>Kyvykkyysluvut (θ), sijat, ennusteet ja vertailut ovat tämän projektin laskelmia, eivät Epoch AI:n. Asteikko on kiinnitetty kahteen malliin: GPT-4 (kesäkuu 2023) on 0 ja GPT-5 on 3,5. <a href="https://github.com/tapiotorsti/ai-benchmark-forecaster/blob/main/docs/metodologia.md">Menetelmä ja rajoitukset</a></p>
+<p>Kun arvioimme, miten hyvin ennusteet olisivat osuneet aiemmin, käytämme Epochin vanhoja datapaketteja <a href="https://web.archive.org/">Internet Archivesta</a>.</p>
+<h2>Kokeet</h2>
+<p>Kokeet ovat erillään kaikista muista luvuista, eivätkä ne vaikuta kyvykkyysarvioihin tai ennusteisiin.</p>
+<p><strong>Investoinnit:</strong> ennustavatko suurten teknologiayhtiöiden investoinnit kehitystä paremmin kuin aika? Luvut ovat yhtiöiden tilinpäätöksistä (<a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">SEC</a>). Ennusteet on lukittu <a href="https://github.com/tapiotorsti/ai-benchmark-forecaster/tree/forecast-ledger/experiments">ennustekirjaan</a>, ja ne arvioidaan vuonna 2028.</p>
+<p><strong>Ihmisten äänet:</strong> järjestävätkö testit mallit samoin kuin ihmiset, jotka vertaavat vastauksia sokkona? Äänistä lasketut pisteet ovat <a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset">Arenan</a> datasta (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Säännöt on kirjattu, mutta tuloksia ei ole vielä laskettu.</p>
+<h2>Kuinka tuoretta data on</h2>
+<p>Kyvykkyysarviot on laskettu 29.12.2026. Mukana on 366 mallia ja 63 testiä. Uudet tulokset haetaan yleensä kerran viikossa.</p>
+<p>Hintoja on viimeksi tarkistettu 30.12.2026. Kaikkia ei tarkisteta samana päivänä.</p>
+<h2>Lataa ja tarkista itse</h2>
+<p><a href="https://huggingface.co/datasets/torget/capability-forecast-data">Avoin data</a>: kyvykkyysarviot, ennusteet ja hinnat taulukkoina.</p>
+<p><a href="https://github.com/tapiotorsti/ai-benchmark-forecaster/tree/forecast-ledger">Ennustekirja</a>: tallennetut kyvykkyys- ja testitulosennusteet, ei hintaennusteita. Kirjaan vain lisätään, eikä vanhoja ennusteita muuteta.</p>
+<p><a href="https://github.com/tapiotorsti/ai-benchmark-forecaster">Lähdekoodi</a>: koko laskenta (MIT-lisenssi).</p>
+</main>
+<footer>Testitulokset: <a href="https://epoch.ai/benchmarks">Epoch AI</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), muokattu · <a href="sources.html">Data ja lähteet</a></footer>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data and sources – AI Capability Forecast</title>
+<meta name="description" content="Where the test results and prices come from, how fresh they are and under which licences they are used.">
+<link rel="canonical" href="https://www.capabilityforecast.com/sources.html">
+<link rel="alternate" hreflang="en" href="https://www.capabilityforecast.com/sources.html">
+<link rel="alternate" hreflang="fi" href="https://www.capabilityforecast.com/fi/sources.html">
+<link rel="alternate" type="application/rss+xml" title="AI Capability Forecast" href="feed.xml">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body data-root="" data-home="">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+<a class="brand" href="index.html">AI Capability Forecast</a>
+<form class="search" role="search" action="models.html">
+<input id="q" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" aria-label="Search for a model" placeholder="Search for a model, e.g. gpt5" data-rank="estimated rank" data-none="No matches">
+<ul id="hits" role="listbox" aria-label="Models" hidden></ul>
+</form>
+<nav aria-label="Main menu"><a href="models.html">Models</a><a href="weekly.html">Weekly</a><a class="wide" href="https://app.capabilityforecast.com/?lang=English">App</a><a href="fi/sources.html" lang="fi" hreflang="fi">Suomi</a></nav>
+</div></header>
+<main id="main">
+<h1>Data and sources</h1>
+<h2>Test results</h2>
+<p>All test results behind the capability estimates come from <a href="https://epoch.ai/benchmarks">Epoch AI</a>, under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> licence. Epoch runs some of the tests itself and collects the other results from <a href="https://epoch.ai/benchmarks/about">official leaderboards and primary sources</a>. Some of the figures are therefore reported by the model makers themselves.</p>
+<p>We modify the results: we convert them to the same scale from zero to one, take the best of repeated results, and leave out clear outliers as well as models and tests with too little data.</p>
+<h2>Prices</h2>
+<p>Prices come from our own price collection, which is free to use (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>). They are compiled mostly from the price lists and price announcements of model makers and a few hosting providers, and the source is recorded for every price.</p>
+<p>Not every seller is included, so an open model may be available more cheaply elsewhere. Each model&#x27;s details show when its price was last read from the source.</p>
+<p>Prices in euros use the <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/">European Central Bank reference rate</a> of 22 Dec 2026 by default.</p>
+<h2>Our own calculations</h2>
+<p>The capability values (θ), ranks, forecasts and comparisons are this project&#x27;s calculations, not Epoch AI&#x27;s. The scale is fixed at two models: GPT-4 (June 2023) is 0 and GPT-5 is 3.5. <a href="https://github.com/tapiotorsti/ai-benchmark-forecaster/blob/main/docs/metodologia.en.md">Method and limitations</a></p>
+<p>To assess how well the forecasts would have done in the past, we use old versions of Epoch&#x27;s data from the <a href="https://web.archive.org/">Internet Archive</a>.</p>
+<h2>Experiments</h2>
+<p>Experiments are kept apart from all other figures and do not affect the capability estimates or the forecasts.</p>
+<p><strong>Investment:</strong> does capital spending by large technology companies predict progress better than time does? The figures come from the companies&#x27; <a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">SEC filings</a>. The forecasts are locked in the <a href="https://github.com/tapiotorsti/ai-benchmark-forecaster/tree/forecast-ledger/experiments">forecast ledger</a> and will be assessed in 2028.</p>
+<p><strong>Human votes:</strong> do the tests rank models the same way as people who compare answers blind? The scores computed from the votes come from <a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset">Arena&#x27;s</a> data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). The rules are written down, but the results have not been computed yet.</p>
+<h2>How fresh the data is</h2>
+<p>The capability estimates were computed on 29 Dec 2026. They cover 366 models and 63 tests. New results are usually fetched once a week.</p>
+<p>Prices were last checked on 30 Dec 2026. They are not all checked on the same day.</p>
+<h2>Download and check for yourself</h2>
+<p><a href="https://huggingface.co/datasets/torget/capability-forecast-data">Open data</a>: capability estimates, forecasts and prices as tables.</p>
+<p><a href="https://github.com/tapiotorsti/ai-benchmark-forecaster/tree/forecast-ledger">Forecast ledger</a>: saved capability and test-result forecasts, not price forecasts. Entries are only added, and old forecasts are not changed.</p>
+<p><a href="https://github.com/tapiotorsti/ai-benchmark-forecaster">Source code</a>: the whole calculation (MIT licence).</p>
+</main>
+<footer>Test results: <a href="https://epoch.ai/benchmarks">Epoch AI</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), modified · <a href="sources.html">Data and sources</a></footer>
+</body>
+</html>
