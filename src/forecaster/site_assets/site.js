@@ -109,3 +109,17 @@
     });
   });
 })();
+
+// Kävijälaskuri (GoatCounter) ilman evästeitä ja ulkopuolista koodia. Vain oma verkkotunnus.
+// Osoitteesta lähetetään vain polku, jotta hakusanat (?q=) eivät lähde.
+(() => {
+  if (location.hostname !== "www.capabilityforecast.com" || window.top !== window) return;
+  if (navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
+  const data = { p: location.pathname, t: document.title, s: screen.width };
+  try {
+    const from = new URL(document.referrer);
+    if (from.hostname !== location.hostname) data.r = from.origin;
+  } catch { /* ei edellistä sivua */ }
+  data.rnd = Math.random().toString(36).slice(2, 7);
+  navigator.sendBeacon("https://capabilityforecast.goatcounter.com/count?" + new URLSearchParams(data));
+})();

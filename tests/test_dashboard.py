@@ -524,7 +524,7 @@ def test_sources_page_collects_every_source(app_env):
     at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "sources.py"), default_timeout=120)
     at.run()
     assert not at.exception, at.exception
-    assert at.title[0].value == "Data ja lähteet" and len(at.header) == 6
+    assert at.title[0].value == "Data ja lähteet" and len(at.header) == 7
     text = " ".join(m.value for m in at.markdown)
     for source in ("epoch.ai", "CC BY 4.0", "CC0", "ecb.europa.eu", "sec.gov", "lmarena-ai"):
         assert source in text, source

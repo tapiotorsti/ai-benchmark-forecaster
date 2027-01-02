@@ -76,9 +76,22 @@ def test_sources_are_on_one_page_and_credited_on_every_page(site_data):
             assert "sources.html" in foot and ("modified" in foot or "muokattu" in foot), name
     for name in ("sources.html", "fi/sources.html"):
         body = files[name]
-        assert body.count("<h2>") == 6 and "CC0" in body and "SEC" in body and "Arena" in body
+        assert body.count("<h2>") == 7 and "CC0" in body and "SEC" in body and "Arena" in body
         assert "](" not in body and "**" not in body
         assert body.count("<svg") == 2 and body.count('class="dot"') > 300  # Arena-koe
+
+
+def test_visitor_counter_sends_no_search_terms(site_data):
+    """Laskuri toimii vain omassa osoitteessa eikä lähetä osoitteen hakuosaa."""
+    files = front_site.build(site_data[0])
+    js = files["site.js"]
+    counter = js[js.index("// Kävijälaskuri") :]
+    assert f'"{weekly_site.SITE_URL.removeprefix("https://")}"' in counter
+    assert "location.search" not in counter and "location.href" not in counter
+    assert "globalPrivacyControl" in counter and "doNotTrack" in counter
+    # Ulkopuolista koodia ei ladata, ja lähdesivu kertoo mittauksesta
+    assert not any('<script src="http' in x for p, x in files.items() if p.endswith(".html"))
+    assert "GoatCounter" in files["sources.html"] and "GoatCounter" in files["fi/sources.html"]
 
 
 def test_front_page_uses_forecast_and_ranks(site_data):

@@ -20,6 +20,7 @@ from forecaster.weekly_site import DATA_URL
 
 REPO_URL = "https://github.com/tapiotorsti/ai-benchmark-forecaster"
 EPOCH_URL = "https://epoch.ai/benchmarks"
+COUNTER_URL = "https://www.goatcounter.com/help/privacy"
 CC0_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
 SEC_URL = "https://www.sec.gov/search-filings/edgar-application-programming-interfaces"
 ECB_URL = "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/"
@@ -203,6 +204,35 @@ def sections(
                 t(
                     f"[Lähdekoodi]({REPO_URL}): koko laskenta (MIT-lisenssi).",
                     f"[Source code]({REPO_URL}): the whole calculation (MIT licence).",
+                ),
+            ],
+        ),
+        (
+            t("Kävijälaskuri", "Visitor statistics"),
+            [
+                t(
+                    "Sivustolla www.capabilityforecast.com on kävijälaskuri "
+                    f"([GoatCounter]({COUNTER_URL})). Sovelluksessa ja avustajatyökalussa sitä ei "
+                    "ole. Laskuri kertoo, mitä sivuja katsotaan ja milloin, mistä maasta tai "
+                    "alueelta ja miltä sivustolta kävijät tulevat sekä mikä selain, "
+                    "käyttöjärjestelmä, kieli ja näytön leveys heillä on. Hakusanoja ei lähetetä.",
+                    "The website www.capabilityforecast.com has a visitor counter "
+                    f"([GoatCounter]({COUNTER_URL})). The app and the assistant tool do not. It "
+                    "shows which pages are viewed and when, which country or region and which "
+                    "website visitors come from, and their browser, operating system, language "
+                    "and screen width. Search terms are not sent.",
+                ),
+                t(
+                    "Laskuri ei käytä evästeitä. GoatCounterin mukaan IP-osoitetta ei tallenneta: "
+                    "se pidetään muistissa enintään 8 tuntia, jotta saman kävijän sivunlatauksia "
+                    "ei lasketa eri käynneiksi. Tiedot ovat palvelimilla Suomessa ja Saksassa. Jos "
+                    "selaimesi pyytää, ettei sinua seurata (Do Not Track tai Global Privacy "
+                    "Control), käyntiäsi ei lasketa.",
+                    "The counter uses no cookies. According to GoatCounter, IP addresses are not "
+                    "stored: they are kept in memory for up to 8 hours so that page views by the "
+                    "same visitor are not counted as separate visits. The data is on servers in "
+                    "Finland and Germany. If your browser asks not to be tracked (Do Not Track "
+                    "or Global Privacy Control), your visit is not counted.",
                 ),
             ],
         ),
