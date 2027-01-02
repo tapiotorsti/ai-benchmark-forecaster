@@ -2,7 +2,7 @@
 
 _Generoitu 2026-12-29 komennolla `forecaster fit --report`. Ajo `irt_overall_20261229T182708058575_10254d05`._
 
-> Data: [Epoch AI](https://epoch.ai/data), lisenssi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tämä raportti on johdettu aineistosta: tulokset on normalisoitu, aggregoitu ja niihin on sovitettu IRT-malli.
+> Data: [Epoch AI](https://epoch.ai/data), lisenssi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tämä raportti on johdettu aineistosta: tulokset on normalisoitu, aggregoitu ja niihin on sovitettu IRT-malli. [Source: Mercor, APEX-Agents](https://www.mercor.com/apex/apex-agents-leaderboard/).
 
 ## 1. Ajo
 - Domain: **overall**

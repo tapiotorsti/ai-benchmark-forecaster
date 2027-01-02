@@ -15,6 +15,7 @@ from forecaster.dashboard.arena import CC_BY_URL
 from forecaster.dashboard.i18n import tr
 from forecaster.dashboard.switch import ECB_DATE
 from forecaster.ledger import LEDGER_URL
+from forecaster.owner_credits import links
 from forecaster.weekly_site import DATA_URL
 
 REPO_URL = "https://github.com/tapiotorsti/ai-benchmark-forecaster"
@@ -33,12 +34,14 @@ def prices_checked(files: list[VendorPricesFile]) -> date | None:
 
 
 def credit(lang: str) -> str:
-    """Lyhyt lähdemaininta jokaisen sivun alareunaan (CC BY 4.0: tekijä, lisenssi, muokkaus)."""
-    return tr(
+    """Lyhyt lähdemaininta jokaisen sivun alareunaan (CC BY 4.0: tekijä, lisenssi, muokkaus) ja
+    testien omistajien vaatimat merkinnät."""
+    epoch = tr(
         lang,
         f"Testitulokset: [Epoch AI]({EPOCH_URL}) ([CC BY 4.0]({CC_BY_URL})), muokattu",
         f"Test results: [Epoch AI]({EPOCH_URL}) ([CC BY 4.0]({CC_BY_URL})), modified",
     )
+    return " · ".join([epoch, *links()])
 
 
 def sections(
@@ -80,6 +83,12 @@ def sections(
                     "We modify the results: we convert them to the same scale from zero to one, "
                     "take the best of repeated results, and leave out clear outliers as well as "
                     "models and tests with too little data.",
+                ),
+                t(
+                    "Näiden testien omistajat ovat antaneet luvan näyttää tulokset, kun lähde "
+                    f"mainitaan: {', '.join(links())}.",
+                    "The owners of these tests have given permission to show the results with "
+                    f"credit: {', '.join(links())}.",
                 ),
             ],
         ),

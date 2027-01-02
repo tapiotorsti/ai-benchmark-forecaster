@@ -32,6 +32,7 @@ from pathlib import Path
 
 from forecaster.config import Paths
 from forecaster.db.repository import Repository
+from forecaster.owner_credits import links
 
 BRANCH = "forecast-ledger"
 LEDGER_URL = f"https://github.com/tapiotorsti/ai-benchmark-forecaster/tree/{BRANCH}"
@@ -123,6 +124,7 @@ Benchmark data: [Epoch AI](https://epoch.ai/data), licence
 θ values and forecasts were computed from them. The investment experiment also uses capital
 expenditure from company filings, source: SEC (data.sec.gov).
 """
+README += "".join(f"\n{link}\n" for link in links())
 
 
 class LedgerError(RuntimeError):

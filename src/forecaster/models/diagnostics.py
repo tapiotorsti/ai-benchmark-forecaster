@@ -18,12 +18,14 @@ from forecaster.models.quality import (
     connectivity,
     leave_one_benchmark_out,
 )
+from forecaster.owner_credits import links
 
 # CC BY 4.0 vaatii lähteen, lisenssilinkin ja maininnan muutoksista (julkinen repo)
 EPOCH_ATTRIBUTION = (
     "> Data: [Epoch AI](https://epoch.ai/data), lisenssi "
     "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tämä raportti on johdettu "
     "aineistosta: tulokset on normalisoitu, aggregoitu ja niihin on sovitettu IRT-malli."
+    + "".join(f" {link}." for link in links())
 )
 
 # Siltabenchmarkit, joiden varassa vanhan ja uuden aikakauden yhteys on (datakokeilu)

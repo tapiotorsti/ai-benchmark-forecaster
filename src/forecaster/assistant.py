@@ -20,6 +20,7 @@ import polars as pl
 from forecaster.config import Paths, VendorPrice, load_forecast, load_vendor_prices
 from forecaster.dashboard import data, profile, switch
 from forecaster.db.repository import Repository
+from forecaster.owner_credits import OWNER_CREDITS
 from forecaster.weekly_site import APP_URL
 
 USES = ("coding", "agentic", "math", "reasoning")  # samat käytöt kuin Mallin vaihto -sivulla
@@ -33,6 +34,7 @@ VERDICTS = {
 SOURCES = (
     "Test results: Epoch AI (CC BY 4.0), modified. Prices: own collection (CC0). Capability "
     f"estimates and forecasts: AI Capability Forecast, {APP_URL}"
+    + "".join(f". {c.text}, {c.url}" for c in OWNER_CREDITS.values())
 )
 THETA_NOTE = (
     "Capability theta is a relative scale (GPT-4 of June 2023 = 0, GPT-5 = 3.5), not a "

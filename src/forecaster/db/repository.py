@@ -19,6 +19,7 @@ import polars as pl
 
 from forecaster.config import BenchmarkConfig
 from forecaster.db.models import AliasRow, EvaluationRow, ModelRow, PriceRow
+from forecaster.owner_credits import OWNER_CREDITS
 
 SCHEMA_VERSION = 5
 # Oman hintakannan lähteet: suljetut mallit ('vendor') ja avoimet mallit (isäntärivi tai
@@ -974,9 +975,10 @@ class Repository:
     def export_public(self, src_path: Path | str) -> dict[str, int]:
         """Kopioi lähdekannasta julkaistavissa oleva osa tähän (uuteen, tyhjään) kantaan.
 
-        Ks. PUBLIC_EXPORT_TABLES. Lisää taulun public_export (vientiaika), josta dashboard
-        tunnistaa julkisen tilan. Palauttaa rivimäärät tauluittain. Virhe, jos kohde ei ole
-        tyhjä, lähteen skeemaversio poikkeaa tai tulokseen jää hintalähteiden nimiä.
+        Ks. PUBLIC_EXPORT_TABLES. Lisää taulut public_export (vientiaika), josta dashboard
+        tunnistaa julkisen tilan, ja source_credits (omistajien vaatimat
+        lähdemerkinnät). Palauttaa rivimäärät tauluittain. Virhe, jos kohde ei ole tyhjä,
+        lähteen skeemaversio poikkeaa tai tulokseen jää hintalähteiden nimiä.
         """
         if self.schema_version() is not None:
             raise ValueError("Julkisen kannan vienti vaatii tyhjän kohdekannan")
@@ -1012,6 +1014,15 @@ class Repository:
                     "INSERT INTO main.public_export VALUES (CURRENT_TIMESTAMP::TIMESTAMP, ?)",
                     [SCHEMA_VERSION],
                 )
+                # Omistajien vaatimat lähdemerkinnät kulkevat tulosten mukana
+                self._run(
+                    "CREATE TABLE main.source_credits (benchmark_id VARCHAR PRIMARY KEY, "
+                    "credit VARCHAR NOT NULL, url VARCHAR NOT NULL)"
+                )
+                for bid, c in OWNER_CREDITS.items():
+                    self._run(
+                        "INSERT INTO main.source_credits VALUES (?, ?, ?)", [bid, c.text, c.url]
+                    )
         finally:
             self._run("DETACH src")
         self._check_public_text()

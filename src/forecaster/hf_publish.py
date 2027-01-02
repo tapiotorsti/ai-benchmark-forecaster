@@ -23,6 +23,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from forecaster.config import Paths
+from forecaster.owner_credits import links
 from forecaster.weekly_site import ASSISTANT_URL, write_site
 
 SITE_SPACE = "capability-forecast"
@@ -41,7 +42,8 @@ CREDIT = (
     "- Benchmark results: [Epoch AI](https://epoch.ai/data), "
     "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified: scores were "
     "normalised, and the capability estimates and forecasts were computed from them.\n"
-    "- Prices: this project's own collection, "
+    + "".join(f"- {link}\n" for link in links())
+    + "- Prices: this project's own collection, "
     "[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).\n"
     "- Code: MIT, https://github.com/tapiotorsti/ai-benchmark-forecaster\n"
 )

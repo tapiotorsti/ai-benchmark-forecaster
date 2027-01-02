@@ -208,7 +208,8 @@ def test_dashboard_public_mode(source, public, tmp_path, monkeypatch):
         assert "llm-prices" not in captions and "OpenRouter" not in captions
         if page == "dashboard.py":
             # oletuskieli julkisessa versiossa: englanti
-            assert "modified · Updated " in captions
+            assert " · Updated " in captions
+        assert "Source: Mercor, APEX-Agents" in captions, page
         if page == "views/costs.py":
             assert any("own price collection" in i.value for i in at.info)
 
