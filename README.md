@@ -71,3 +71,5 @@ Benchmark data: [Epoch AI](https://epoch.ai/data), licence
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: scores were normalised, and the
 θ values and forecasts were computed from them. The investment experiment also uses capital
 expenditure from company filings, source: SEC (data.sec.gov).
+
+[Source: Mercor, APEX-Agents](https://www.mercor.com/apex/apex-agents-leaderboard/)
