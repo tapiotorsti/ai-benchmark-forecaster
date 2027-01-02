@@ -727,14 +727,14 @@ def test_overview_shows_prospective_calibration(project, tmp_path, monkeypatch):
 
 
 def test_overview_chart_as_table_and_csv(app_env):
-    """Kaavion tiedot taulukkona ja latauksina; molemmat noudattavat aikaväliä."""
+    """Kaavion tiedot taulukkona; ladattavana vain kyvykkyysarviot. Aikaväliä noudatetaan."""
     import pandas as pd
     from streamlit.testing.v1 import AppTest
 
     at = AppTest.from_file(str(PROJECT_ROOT / "app" / "views" / "overview.py"), default_timeout=120)
     at.run()
     assert not at.exception, at.exception
-    assert len(at.get("download_button")) == 2
+    assert len(at.get("download_button")) == 1
     n_before = len(at.dataframe)
     at.segmented_control(key="overview_view").set_value("table").run()
     assert not at.exception, at.exception
@@ -747,6 +747,17 @@ def test_overview_chart_as_table_and_csv(app_env):
     narrow = at.dataframe[0].value
     assert 0 < len(narrow) < len(models)
     assert narrow["release_date"].astype(str).min() >= str(mid)
+
+
+def test_table_csv_button_is_hidden():
+    """Tyylisäännön on vastattava Streamlitin painikkeen nimeä, tai CSV-lataus palaisi näkyviin."""
+    import streamlit
+
+    css = (PROJECT_ROOT / "app" / "dashboard.py").read_text(encoding="utf-8")
+    assert 'button[aria-label^="Download as CSV"]' in css
+    bundle = Path(streamlit.__file__).parent / "static" / "static" / "js"
+    text = "".join(p.read_text(encoding="utf-8") for p in bundle.glob("*.js"))
+    assert "label:`Download as CSV`" in text and "stElementToolbar" in text
 
 
 def test_overview_front_shows_answer_and_vintage_backtest(project, tmp_path, monkeypatch):

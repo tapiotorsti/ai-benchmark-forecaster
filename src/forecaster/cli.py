@@ -628,7 +628,8 @@ def open_data_(
     paths = get_paths(root)
     tables = open_data.build(paths, load_public(paths))
     open_data.write(tables, out)
-    for name, df in tables.items():
+    for name in open_data.PUBLISHED:
+        df = tables[name]
         typer.echo(f"{name}: {df.height} riviä, {df.width} saraketta")
 
 

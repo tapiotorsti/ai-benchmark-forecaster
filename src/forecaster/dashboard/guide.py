@@ -182,9 +182,9 @@ PAGE_GUIDES: dict[str, str] = {
 - **Kuvaaja:** jokainen piste on malli julkaisupäivän ja kyvykkyyden θ mukaan. Siniset pisteet
   ovat rintama eli mallit, jotka ylittivät kaikki aiemmat; niissä virhepalkki on ± SE.
 - **Taulukko ja lataus:** kaavion yläpuolelta voi vaihtaa mallit, trendin ja ennustevälin
-  taulukoksi tai ladata ne CSV-tiedostoina (mitattavuusraja näkyy vain kaaviossa). Molemmat
-  noudattavat valittua aikaväliä. Kaavion kulman kamerapainike tallentaa kuvan. Jos jaat
-  tietoja eteenpäin, mainitse lähde ja muutokset: "Data: Epoch AI (https://epoch.ai/data),
+  taulukoksi (mitattavuusraja näkyy vain kaaviossa) ja ladata mallien kyvykkyysarviot
+  CSV-tiedostona. Molemmat noudattavat valittua aikaväliä. Jos jaat tietoja
+  eteenpäin, mainitse lähde ja muutokset: "Data: Epoch AI (https://epoch.ai/data),
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), muokattu". θ-arvot ja ennusteet
   ovat tämän projektin laskemia, eivät Epochin.
 - **Kaistat:** tummempi kaista on trendin epävarmuus, vaaleampi väli yksittäiselle tulevalle
@@ -566,10 +566,9 @@ PAGE_GUIDES_EN: dict[str, str] = {
 - **Chart:** each point is a model by release date and capability θ. Blue points are the
   frontier, i.e. models that exceeded all earlier ones; their error bar is ± SE.
 - **Table and download:** above the chart you can switch the models, the trend and the
-  prediction interval to a table or download them as CSV files (the measurability limit is
-  shown only in the chart). Both follow the selected time range. The camera button in the
-  corner of the chart saves an image. If you share the data, credit the source and note the
-  changes: "Data: Epoch AI (https://epoch.ai/data),
+  prediction interval to a table (the measurability limit is shown only in the chart) and
+  download the models' capability estimates as a CSV file. Both follow the selected time
+  range. If you share the data, credit the source and note the changes: "Data: Epoch AI (https://epoch.ai/data),
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified". The θ values and
   forecasts are computed by this project, not by Epoch.
 - **Bands:** the darker band is the uncertainty of the trend, the lighter one the interval for a

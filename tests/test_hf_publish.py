@@ -121,7 +121,8 @@ def test_upload_never_deletes_weekly_reviews(source, tmp_path, monkeypatch):
     done = hf_publish.publish(get_paths(tmp_path))
     assert done == ", ".join(calls) and len(calls) == 4
     data, delete = calls["owner/capability-forecast-data"]
-    assert data == {"data/models.parquet", "README.md", "LICENSE"} and delete is None
+    assert data == {"data/models.parquet", "README.md", "LICENSE"}
+    assert delete == ["data/*.parquet"]  # poistuneet taulut pois myös datajoukosta
     files, delete = calls["owner/capability-forecast"]
     assert "models/a.html" in files
     assert delete == ["models/*.html", "fi/models/*.html"]

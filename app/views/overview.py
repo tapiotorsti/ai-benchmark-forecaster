@@ -122,17 +122,10 @@ with chart_slot:
         )
         ui.csv_button(
             in_range,
-            tr("Lataa mallit (CSV)", "Download models (CSV)"),
+            tr("Lataa kyvykkyysarviot (CSV)", "Download capability estimates (CSV)"),
             f"{file_base}-models.csv",
             "dl_models",
         )
-        if forecast_rows is not None and forecast_rows.height:
-            ui.csv_button(
-                forecast_rows,
-                tr("Lataa ennuste (CSV)", "Download forecast (CSV)"),
-                f"{file_base}-forecast.csv",
-                "dl_forecast",
-            )
 max_se = ui.forecast_file().max_theta_se
 if view == "chart":
     with chart_slot:
@@ -145,7 +138,6 @@ if view == "chart":
                 "mitattavuusraja",
                 "Model capability by release date, frontier, forecast band and measurability limit",
             ),
-            image_name=f"{file_base}-chart",
         )
         st.caption(
             tr(

@@ -130,16 +130,14 @@ def test_unlicensed_price_source_stops_the_build(built):
         open_data.build(paths, replace(d, ranked=bad))
 
 
-def test_card_describes_every_table(built, tmp_path):
+def test_only_capability_estimates_are_published(built, tmp_path):
+    """Muut taulut, myös pistekirjan testitulokset, eivät ole ladattavissa (päätös 2027-01-02)."""
     _, _, tables = built
     open_data.write(tables, tmp_path)
+    files = {p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*") if p.is_file()}
+    assert files == {"data/models.parquet", "README.md", "LICENSE"}
+    assert pl.read_parquet(tmp_path / "data/models.parquet").equals(tables["models"])
     text = (tmp_path / "README.md").read_text(encoding="utf-8")
     meta = yaml.safe_load(text.split("---")[1])
-    assert [c["config_name"] for c in meta["configs"]] == list(tables)
-    for c in meta["configs"]:
-        assert pl.read_parquet(tmp_path / c["data_files"][0]["path"]).equals(
-            tables[c["config_name"]]
-        )
-        assert f"| `{c['config_name']}` |" in text
+    assert [c["config_name"] for c in meta["configs"]] == ["models"]
     assert "{{AI Capability Forecast}}" in text and "{configs}" not in text
-    assert "prices.parquet" in (tmp_path / "LICENSE").read_text(encoding="utf-8")

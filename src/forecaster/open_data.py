@@ -4,6 +4,9 @@ Mallit, testit ja toteumat tulevat julkisesta kannasta (front_site.load_public, 
 export_publicin sallima data), ennusteet ennustekirjasta (data/forecast_ledger) ja hinnat omasta
 hintakannasta (config/vendor_prices). Sarakkeiden nimet ovat julkinen rajapinta: uusia saa lisätä,
 mutta vanhoja ei nimetä uudelleen eikä poisteta. Julkaisu: hf_publish.py.
+
+Julkaistaan vain taulut PUBLISHED: 2027-01-02 alkaen ladattavana ovat toistaiseksi vain
+kyvykkyysarviot (käyttäjän päätös). Muut taulut kootaan, mutta niitä ei kirjoiteta tiedostoihin.
 """
 
 from __future__ import annotations
@@ -21,6 +24,7 @@ from forecaster.front_site import REPO_URL, SiteData
 from forecaster.weekly_site import APP_URL, DATA_URL, SITE_URL
 
 BAND = ("p10", "p50", "p90")
+PUBLISHED = ("models",)
 
 
 def models(d: SiteData) -> pl.DataFrame:
@@ -191,27 +195,21 @@ def build(paths: Paths, d: SiteData) -> dict[str, pl.DataFrame]:
 
 
 def write(tables: dict[str, pl.DataFrame], out: Path) -> None:
+    """Kirjoittaa vain julkaistavat taulut (PUBLISHED)."""
     (out / "data").mkdir(parents=True, exist_ok=True)
-    for name, df in tables.items():
-        df.write_parquet(out / "data" / f"{name}.parquet")
-    (out / "README.md").write_bytes(card(list(tables)).encode("utf-8"))
+    for name in PUBLISHED:
+        tables[name].write_parquet(out / "data" / f"{name}.parquet")
+    (out / "README.md").write_bytes(card(list(PUBLISHED)).encode("utf-8"))
     (out / "LICENSE").write_bytes(LICENSE.encode("utf-8"))
 
 
-LICENSE = """This dataset has two licences.
+LICENSE = """Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
 
-1. data/prices.parquet and data/price_retirements.parquet
-   CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
-
-2. All other files in data/
-   Creative Commons Attribution 4.0 International (CC BY 4.0):
-   https://creativecommons.org/licenses/by/4.0/
-   They are derived from benchmark data by Epoch AI (https://epoch.ai/data, CC BY 4.0).
-   Changes: scores were normalised, and the capability estimates, forecasts and scorecard were
-   computed from them.
-
-In prices.parquet, valid_from of rows with is_launch_price = true is the model's release date, which
-mostly comes from Epoch AI's metadata (CC BY 4.0).
+The capability estimates are computed from benchmark data collected by Epoch AI
+(https://epoch.ai/data, CC BY 4.0). Epoch AI's collection includes results from other projects,
+which keep their original licences. Changes: scores were normalised and the estimates were
+computed from them. The test results themselves are not included.
 """
 
 
@@ -227,39 +225,30 @@ def card(names: list[str]) -> str:
 
 CARD = f"""---
 pretty_name: AI Capability Forecast
-license: other
-license_name: cc-by-4.0-and-cc0-1.0
-license_link: LICENSE
+license: cc-by-4.0
 language:
 - en
 tags:
 - tabular
 - benchmark
 - evaluation
-- forecasting
-- llm-pricing
 configs:
 {{configs}}
 ---
 
-# AI Capability Forecast: open data
+# AI Capability Forecast: capability estimates
 
-Capability estimates for AI models on one scale, forecasts of where the frontier is heading, the
-outcomes of those forecasts, and a hand-collected history of API prices with sources. This is the
-data behind [capabilityforecast.com]({SITE_URL}) and
-[the app]({APP_URL}). It is normally updated once a week.
-
-## Tables
+Capability estimates for AI models on one scale, computed by
+[capabilityforecast.com]({SITE_URL}) and shown in [the app]({APP_URL}). Normally updated once a
+week.
 
 | Table | One row is | Licence |
 |---|---|---|
 | `models` | a model on the capability scale: θ, standard error, plausible ranks | CC BY 4.0 |
-| `tests` | a benchmark: difficulty, discrimination, guessing floor | CC BY 4.0 |
-| `capability_forecasts` | a forecast for one target date, made on `as_of` | CC BY 4.0 |
-| `test_result_forecasts` | a forecast for a test result missing from Epoch AI's data | CC BY 4.0 |
-| `scorecard` | a forecast whose outcome is now known, with the outcome | CC BY 4.0 |
-| `prices` | a list price from one seller, valid from a date | CC0 1.0 |
-| `price_retirements` | the date a model was, or will be, withdrawn by its maker | CC0 1.0 |
+
+Until 2 January 2027 the dataset also had tables of tests, forecasts, outcomes and prices. They are
+no longer included in new versions. The forecasts can be checked in the
+[forecast ledger]({ledger.LEDGER_URL}).
 
 ```python
 from datasets import load_dataset
@@ -285,49 +274,10 @@ ORDER BY theta DESC LIMIT 10;
   simulations it was too small.
 - **`rank_low`–`rank_high`** is a 90% range for the rank among the models that can be compared with
   each other. It is empty for the others, for example models with results from only one area.
-- **`p10`, `p50`, `p90`**: the range from p10 to p90 is meant to contain the outcome 80% of
-  the time.
-- **`quantity`**: `record_model` is the θ of a single new record-setting model, `trend` is the
-  trend line. For `trend`, the range is the uncertainty of the line itself, not of any model's
-  result. The forecasts concern record-setting models, not all models.
-- **`method_version`** is the version of the forecasting method; `0` means before versioning began
-  (24 November 2026). Test-result forecasts have their own versions.
-- **Test scores** in `test_result_forecasts` and `scorecard` are on a 0–1 scale (share of the
-  test's maximum). In `scorecard`, rows with `forecast_type = record_model` are in θ instead.
-- **`data_date`** is the date of the Epoch AI data package that the forecast was made from.
-- **`outcome`** in `scorecard` is the current estimate or score, so it can change. For
-  `record_model`, part of the error can come from the θ scale shifting after the forecast.
-  `resolved_date` is the model's release date for `record_model`, and the date of the first data
-  package with the result for `test_result`.
-- **`baseline`** is a simple comparison known when the forecast was made: the frontier staying where
-  it was, or the mean score on the test.
-- **Prices** are list prices in US dollars per million tokens for standard processing. When
-  `valid_from` is not a launch date it is often the day we first saw the price, so the real change
-  may be earlier. A row applies until the same seller's next row for the model, `ended`, or the date
-  in `price_retirements`, and all of these dates can be in the future. A discount shown without an
-  end date may be left out, so the price actually charged can be lower. `verified` means that the
-  price was read from the linked source. `ended` is the day from which the seller no longer
-  offered the model at a token price, as announced or as first noticed by us. `checked` is the day
-  the price was last read, or, for an ended price, the day the end was noticed.
+- **`n_tests`** and **`n_areas`** are the number of tests and areas behind the estimate.
 
-## What to be careful about
-
-- `recorded_afterwards = true` means that a forecast was added to the public record more than a day
-  after it was made. This data does not prove that such a forecast was made in advance. The original
-  files with checksums are in the [forecast ledger]({ledger.LEDGER_URL}).
-  It was started on 22 December 2026, so earlier `forecast_date`s in `scorecard` are of this kind.
-- `scorecard` covers forecasts with monthly ranges (made from 19 November 2026), at most one per
-  calendar week and method version, and only the tests that were run after the forecast. Accuracy on
-  those tests need not hold for the rest.
-- The same model and test can appear in several runs of `test_result_forecasts`. `scorecard` uses
-  only the first forecast for each pair. In `scorecard`, the same record-setting model can
-  be the outcome of several earlier capability forecasts, so those rows are not independent.
-- All test results come from Epoch AI, so gaps and delays there carry over. The test results
-  themselves are not included, except the outcomes in `scorecard`: get them from [Epoch AI](https://epoch.ai/data).
-- The price collection covers selected models and sellers, not the whole market, and some of its
-  models are not in `models`. Where a price depends on prompt length, region or time of day, the
-  row has one of them: the shortest prompts, the peak price, and the international or global price
-  without regional surcharges.
+The estimates are based on test results collected by Epoch AI, so gaps and delays there carry over.
+The test results themselves are not included: get them from [Epoch AI](https://epoch.ai/data).
 
 The method and its known limitations are described in the
 [documentation]({REPO_URL}/blob/main/docs/metodologia.en.md).
@@ -339,19 +289,19 @@ it with `revision="<commit>"`.
 
 ```bibtex
 @misc{{capabilityforecast,
-  title  = {{AI Capability Forecast: open data}},
+  title  = {{AI Capability Forecast: capability estimates}},
   author = {{{{AI Capability Forecast}}}},
   year   = {{2026}},
   url    = {{{DATA_URL}}},
-  note   = {{Derived from Epoch AI benchmark data (CC BY 4.0). Commit <commit>.}}
+  note   = {{Computed from benchmark data collected by Epoch AI (CC BY 4.0). Commit <commit>.}}
 }}
 ```
 
 ## Sources
 
-- Benchmark results: [Epoch AI](https://epoch.ai/data),
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: scores were normalised, and
-  the capability estimates, forecasts and scorecard were computed from them.
-- Prices: this project's own collection, mostly from the sellers' own pages, linked on every row.
+- Benchmark results: collected by [Epoch AI](https://epoch.ai/data),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The collection includes results from
+  other projects, which keep their original licences. Changes: scores were normalised, and the
+  capability estimates were computed from them.
 - Code: [MIT]({REPO_URL}).
 """

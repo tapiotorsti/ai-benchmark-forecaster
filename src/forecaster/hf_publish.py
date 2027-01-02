@@ -233,7 +233,8 @@ def publish(paths: Paths, only: str | None = None) -> str:
         if "data" in todo:
             folder = Path(tmp) / "data"
             open_data.write(open_data.build(paths, public), folder)
-            done.append(_upload(api, owner, DATASET, None, folder, None))
+            # Taulut, joita ei enää julkaista, poistuvat myös datajoukosta
+            done.append(_upload(api, owner, DATASET, None, folder, ["data/*.parquet"]))
         if "assistant" in todo:
             folder = Path(tmp) / "assistant"
             build_assistant(paths.data_dir.resolve() / "public_site", folder)

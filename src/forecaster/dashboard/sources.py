@@ -177,12 +177,11 @@ def sections(
             ],
         ),
         (
-            t("Lataa ja tarkista itse", "Download and check for yourself"),
+            t("Tarkista itse", "Check for yourself"),
             [
                 t(
-                    f"[Avoin data]({DATA_URL}): kyvykkyysarviot, ennusteet ja hinnat taulukkoina.",
-                    f"[Open data]({DATA_URL}): capability estimates, forecasts and prices as "
-                    "tables.",
+                    f"[Avoin data]({DATA_URL}): kyvykkyysarviot ladattavana taulukkona.",
+                    f"[Open data]({DATA_URL}): capability estimates as a downloadable table.",
                 ),
                 t(
                     f"[Ennustekirja]({LEDGER_URL}): tallennetut kyvykkyys- ja "

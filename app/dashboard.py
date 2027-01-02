@@ -47,6 +47,10 @@ pages = {
 ui.register_pages(pages)
 # Streamlit himmentää selitetekstit 60 %:iin, jolloin niiden linkkien kontrasti jäisi alle 4,5:1
 st.html('<style>[data-testid="stCaptionContainer"]:has(a) { opacity: 0.8; }</style>')
+# Vain kyvykkyysarviot saa ladata (ui.csv_button): taulukoiden oma CSV-painike piiloon.
+# Painikkeen nimen perässä on taulukon alt-kuvaus.
+st.html('<style>[data-testid="stElementToolbar"] button[aria-label^="Download as CSV"] '
+        "{ display: none; }</style>")  # fmt: skip
 nav = st.navigation(list(pages.values()))
 
 # DuckDB:n tiedostolukko on prosessien välillä poissulkeva: kun `forecaster update` kirjoittaa
